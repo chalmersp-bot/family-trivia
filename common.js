@@ -68,6 +68,10 @@ function ranked(players) {
   list.forEach((p, i) => { if (p.score !== prev) { rank = i + 1; prev = p.score; } p.rank = rank; });
   return list;
 }
+function pctRows(answers, names) {
+  const t = tally(answers), total = names.reduce((n, k) => n + (t[k] || 0), 0);
+  return names.map(n => ({ n, c: t[n] || 0, p: total ? Math.round((t[n] || 0) / total * 100) : 0, total }));
+}
 function tally(answers) { const m = {}; answers.forEach(a => m[a.choice] = (m[a.choice] || 0) + 1); return m; }
 function answerText(s) { return s.q.opts ? `${L[s.q.a]}) ${s.q.opts[s.q.a]}` : s.q.ans; }
 

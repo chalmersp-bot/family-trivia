@@ -9,8 +9,8 @@ const ROUNDS = [
  { title:"Kitchen and Table", blurb:"Food, fire and the occasional cricket.", qs:[
   {q:"After Thanksgiving dinner, which brother stuffed his pockets with turkey?", opts:["Scott","Larry","Paul","Kent","Keith"], a:1, fixed:true},
   {q:'Where did the turkey carcass supposedly end up "for later"?', opts:["The freezer","Under his bed","The garage","The dog"], a:1, img:"turkey.jpg"},
-  {q:"Official ruling: did the turkey carcass under the bed really happen?", ans:"Mom and Dad, the floor is yours.", note:"Still disputed to this day.", noauto:true},
-  {q:"On a family camping trip, what kept jumping into the hot oil?", ans:"Crickets", accept:["crickets", "cricket"]},
+  {q:"Official ruling: did the turkey carcass under the bed really happen?", vote:true, pct:true, names:["Yes","No"], ans:"Mom and Dad, the floor is yours.", note:"Still disputed to this day."},
+  {q:"On a family camping trip, what kept jumping into the hot oil?", opts:["Grasshoppers","Flies","Crickets","Moths"], a:2, fixed:true},
   {q:"What was the name of the campground where the crickets attacked?", opts:["Pine Hollow","Cedar Bluff","Juniper Flats","Aspen Ridge"], a:1, note:"Named for the one cedar tree there."},
   {q:"What were we cooking when the crickets attacked?", opts:["Pancakes","Tacos","Fish","Hot dogs"], a:1, img:"img/crickets.jpg"},
   {q:"Larry learned you can make microwave popcorn in a paper lunch bag. What did he use instead?", opts:["A lunch bag","A full grocery bag","A pillowcase","A garbage bag"], a:1, note:"He liked to eat."},

@@ -70,8 +70,8 @@ const ROUNDS = [
  { title:"Kitchen and Table", blurb:"Food, fire and the occasional cricket.", qs:[
   {q:"After Thanksgiving dinner, which brother stuffed his pockets with turkey?", opts:["Scott","Larry","Paul","Kent","Keith"], a:1, fixed:true},
   {q:'Where did the turkey carcass supposedly end up "for later"?', opts:["The freezer","Under his bed","The garage","The dog"], a:1, img:"turkey.jpg"},
-  {q:"Official ruling: did the turkey carcass under the bed really happen?", ans:"Mom and Dad, the floor is yours.", note:"Still disputed to this day.", noauto:true},
-  {q:"On a family camping trip, what kept jumping into the hot oil?", ans:"Crickets", accept:["crickets", "cricket"]},
+  {q:"Official ruling: did the turkey carcass under the bed really happen?", vote:true, pct:true, names:["Yes","No"], ans:"Mom and Dad, the floor is yours.", note:"Still disputed to this day."},
+  {q:"On a family camping trip, what kept jumping into the hot oil?", opts:["Grasshoppers","Flies","Crickets","Moths"], a:2, fixed:true},
   {q:"What was the name of the campground where the crickets attacked?", opts:["Pine Hollow","Cedar Bluff","Juniper Flats","Aspen Ridge"], a:1, note:"Named for the one cedar tree there."},
   {q:"What were we cooking when the crickets attacked?", opts:["Pancakes","Tacos","Fish","Hot dogs"], a:1, img:"img/crickets.jpg"},
   {q:"Larry learned you can make microwave popcorn in a paper lunch bag. What did he use instead?", opts:["A lunch bag","A full grocery bag","A pillowcase","A garbage bag"], a:1, note:"He liked to eat."},
@@ -211,6 +211,8 @@ function matchOpen(q, text) {
     return false;
   });
 }
+const votes = {};
+const canVote = s => s.type === "q" && !!s.q.pct;
 const canPick = s => s.type === "q" && !s.r.vote && !s.q.vote && !!s.q.opts;
 const canType = s => s.type === "q" && !s.r.vote && !s.q.vote && !s.q.opts && !s.q.noauto && !!(s.q.accept && s.q.accept.length);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -234,9 +236,12 @@ function render(){
     if (q.qimg) h += `<img src="${esc(q.qimg)}" alt="" style="display:block;max-width:100%;max-height:30vh;width:auto;height:auto;border-radius:10px;margin:0 auto 18px">`;
     if (q.opts && canPick(s)) h += `<div class="opts">${q.opts.map((o,k)=>`<button class="opt" data-k="${k}" onclick="pick(${k})"><b>${L[k]}</b>${esc(o)}</button>`).join("")}</div>`;
     else if (q.opts) h += `<div class="opts">${q.opts.map((o,k)=>`<div class="opt" data-k="${k}"><b>${L[k]}</b>${esc(o)}</div>`).join("")}</div>`;
+    if (canVote(s)) h += `<div class="opts">${q.names.map((n,k)=>`<button class="opt" data-n="${esc(n)}" onclick="castVote(this.dataset.n)"><b>${L[k]}</b>${esc(n)}</button>`).join("")}</div><div class="result" id="res"></div>`;
     if (canType(s)) h += `<form class="guess" id="guess" onsubmit="event.preventDefault();check()"><input id="gin" type="text" placeholder="Type your answer" autocomplete="off" autocapitalize="sentences" maxlength="120"><button type="submit">Check</button></form>`;
     if (canPick(s) || canType(s)) h += `<div class="result" id="res"></div>`;
-    if (q.vote && q.names) {
+    if (q.pct) {
+      h += `<div class="answer" id="ans">${esc(q.ans||"")}${q.note?`<div class="note">${esc(q.note)}</div>`:""}${q.by?`<div class="tag">Shared by ${esc(q.by)}</div>`:""}</div>`;
+    } else if (q.vote && q.names) {
       h += `<div class="answer" id="ans"><b>Vote out loud!</b> On the count of three, everyone shout ${q.names.length<2?esc(q.names[0]||""):q.names.slice(0,-1).map(esc).join(", ")+" or "+esc(q.names[q.names.length-1])}.${q.by?`<div class="tag">Shared by ${esc(q.by)}</div>`:""}</div>`;
     } else if (!s.r.vote) {
       const a = q.opts ? `${L[q.a]}) ${q.opts[q.a]}` : q.ans;
@@ -248,14 +253,22 @@ function render(){
   } else {
     h = `<div class="round">That's the game</div><h1>We love you, Mom and Dad.</h1>
       <p class="sub">Thank you for raising ten kids who survived the Pit, the crickets, the couch fire and each other.<br><br>Merry Christmas.</p>
-      <div class="btns"><button class="ghost" onclick="for (const k in picks) delete picks[k]; i=0; render()">Play again</button></div>`;
+      <div class="btns"><button class="ghost" onclick="for (const k in picks) delete picks[k]; for (const k in votes) delete votes[k]; i=0; render()">Play again</button></div>`;
   }
   card.innerHTML = h;
   if (picks[i]) showResult();
+  if (votes[i]) showVote();
+}
+function castVote(n){ if (revealed || votes[i]) return; votes[i] = n; render(); }
+function showVote(){
+  const r = document.getElementById("res");
+  if (r) { r.className = "result show good"; r.textContent = "Vote counted"; }
+  document.querySelectorAll("button.opt").forEach(el => { el.disabled = true; el.classList.add(el.dataset.n === votes[i] ? "right" : "dim"); });
+  reveal();
 }
 function nav(isRound){
   return `<div class="btns">${i>0?`<button class="ghost" onclick="go(-1)">Back</button>`:""}
-    ${isRound?`<button class="primary" onclick="go(1)">Let's go</button>`:`<button class="primary" id="main" onclick="step()">${canPick(slides[i]) || canType(slides[i]) ? "Just show me" : "Reveal"}</button>`}</div>`;
+    ${isRound?`<button class="primary" onclick="go(1)">Let's go</button>`:`<button class="primary" id="main" onclick="step()">${canPick(slides[i]) || canType(slides[i]) || canVote(slides[i]) ? "Just show me" : "Reveal"}</button>`}</div>`;
 }
 function reveal(){
   const s = slides[i]; revealed = true;
