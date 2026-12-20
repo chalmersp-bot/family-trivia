@@ -72,6 +72,8 @@ const ROUNDS = [
     {q:"Which grandkid looks best in glasses?", vote:true, pct:true, names:["A","B","C","D"], qimg:"img/grandkids_glasses.jpg", by:"Scott"},
     {q:"Who wears the outfit better, Keith or Kent?", vote:true, pct:true, names:["Keith","Kent"], qimg:"img/outfit.jpg", by:"Scott"},
     {q:"Who rocked the '70s hairstyle better?", vote:true, pct:true, names:["A","B","C","D","E"], qimg:"img/hair70s.jpg", by:"Scott"},
+    {q:"What was carved into the piano?", opts:["A Superman symbol","A heart","A Z","Keith's initial (K)"], a:2, fixed:true, img:"img/piano.jpg", by:"Scott"},
+    {q:"Who carved it into the piano?", vote:true, pct:true, names:["Keith","Becky","Larry","Kent","Scott"], ans:"Scott, who did it?", by:"Scott"},
     {q:"Name That Baby! Who is this?", vote:true, pct:true, names:["Michelle","Becky","Jenni","Scott","Larry","Kim","Lynette","Paul","Kent","Keith"], ans:"Mom, who is it?", note:"Mom has the final word.", qimg:"img/baby1.jpg", by:"Scott"},
     {q:"Name That Baby! Who is this one?", vote:true, pct:true, names:["Michelle","Becky","Jenni","Scott","Larry","Kim","Lynette","Paul","Kent","Keith"], ans:"Mom, who is it?", note:"Mom has the final word.", qimg:"img/baby2.jpg", by:"Scott"},
     {q:"What did the license plate on the Plymouth Voyager say when we lived in California?", ans:"WERELDS", img:"img/plate.jpg", by:"Michelle", accept:["werelds", "were elds"]},
