@@ -63,7 +63,8 @@ const ROUNDS = [
   {q:"Counting spouses and grandkids, how many in the family followed Grandpa's example and became teachers?", opts:["4","5","7","9"], a:2, fixed:true, note:"Scott, Jenni, Marcia, Kim, Nate, Michelle and Kent.", by:"Scott"},
     {q:"Counting spouses and grandkids, how many in the family followed Grandma's example into the medical field?", opts:["3","5","7","8"], a:2, fixed:true, note:"Michelle, Lynette, Stacy, Lauren, Hannah, Kaley and Dennis.", by:"Scott"},
     {q:"What's the most people the family ever fit in the Plymouth Voyager 12-seater van?", opts:["12","18","24","30"], a:3, fixed:true, note:"Thirty. In a 12-seater.", qimg:"img/van.jpg", by:"Scott"},
-    {q:"Where did we live when all five boys shared one room?", ans:"Santa Barbara, California", note:"Five boys, one bedroom.", by:"Scott"}
+    {q:"Where did we live when all five boys shared one room?", ans:"Santa Barbara, California", note:"Five boys, one bedroom.", by:"Scott"},
+    {q:"What did Mom and Dad use to lock us in our rooms?", opts:["Chair under the doorknob","Rope tied to the knob","Hook and eye lock","Deadbolt on the outside"], a:2, img:"img/hookeye.jpg", by:"Scott"}
  ]},
  { title:"Most Likely To", blurb:"On the count of three, everyone points. Mom and Dad break ties.", vote:true, qs:[
   {q:"Which sibling is most likely to remember your birthday?"},
