@@ -43,7 +43,7 @@ const ROUNDS = [
   {q:"The brothers dug a pool in the backyard. Who got drafted to test it first?", ans:"Paul", accept:["paul"]},
   {q:"The brothers tied Paul upside down in his underwear to what?", opts:["The basketball hoop","The mailbox","The swing set","The clothesline"], a:1, img:"img/mailbox.jpg"},
   {q:"During a family game night, what secret got spilled to Mom and Dad about Paul?", opts:["A speeding ticket","A tattoo","A secret engagement","A wrecked car"], a:1, note:"Fitting, since we're playing a game right now."},
-  {q:"Which sibling spilled it?", ans:"Becky", accept:["becky"]}
+  {q:"Which sibling spilled it?", opts:["Jenni","Becky","Michelle","Kim","Kent"], a:1, fixed:true}
  ]},
  { title:"Grown-Up Mischief", blurb:"We didn't all grow out of it.", qs:[
   {q:"After Paul got kicked out of Rick's, what was his first plan for his couch?", opts:["Sell it","Soak it in gas and push it into an intersection","Leave it on the curb","Donate it"], a:1},
