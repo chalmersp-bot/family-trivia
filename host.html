@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Host: Chalmers Family Trivia</title>
-<link rel="stylesheet" href="game.css?v=rounds1">
+<link rel="stylesheet" href="game.css?v=rounds2">
 <style>
   .card { max-width:1200px; padding:36px 44px; }
   h1 { font-size:clamp(36px,5.5vw,72px); margin:0 0 12px; }
@@ -64,8 +64,8 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="data.js?v=rounds1"></script>
-<script src="common.js?v=rounds1"></script>
+<script src="data.js?v=rounds2"></script>
+<script src="common.js?v=rounds2"></script>
 <script>
 const card = document.getElementById("card");
 const BASE = location.origin + location.pathname.replace(/host\.html.*$/, "");
@@ -236,8 +236,9 @@ function render() {
   } else if (s.type === "board") {
     const pts = roundPoints(code, s, () => { if (viewKey === st.room.phase + ":" + st.room.step) { viewKey = null; render(); } });
     const all = ranked(st.players);
-    h = `<div class="kicker">End of round ${s.gi + 1} of ${GAMES.length}</div><h2>${pts ? (roundRanked(st.players, pts)[0] ? `Round ${s.gi + 1} winner` : "Round scores") : "Adding up the round..."}</h2>
-      ${pts ? podium(roundRanked(st.players, pts), true) : ""}
+    const scored = pts && Object.values(pts).some(v => v > 0);
+    h = `<div class="kicker">End of round ${s.gi + 1} of ${GAMES.length}</div><h2>${!pts ? "Adding up the round..." : scored ? `Round ${s.gi + 1} winner` : "No points this round"}</h2>
+      ${scored ? podium(roundRanked(st.players, pts), true) : ""}
       <div class="kicker" style="margin:12px 0 8px">Overall standings</div>${overall(all)}
       <div class="btns"><button class="ghost" onclick="back()">Back</button>${s.last ? `<button class="primary" id="main" onclick="next()">See the final results</button>` : `<button class="ghost" onclick="if(confirm('End the game now and show the final results?')) setStep(SLIDES.length - 1)">End the game</button><button class="primary" id="main" onclick="next()">Start round ${s.gi + 2}</button>`}</div>`;
   } else if (s.type === "end") {
