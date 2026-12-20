@@ -55,7 +55,7 @@ const ROUNDS = [
  ]},
  { title:"Kitchen and Table", blurb:"Food, fire and the occasional cricket.", qs:[
   {q:"After Thanksgiving dinner, which brother stuffed his pockets with turkey?", ans:"Larry"},
-  {q:'Where did the turkey carcass supposedly end up "for later"?', opts:["The freezer","Under his bed","The garage","The dog"], a:1},
+  {q:'Where did the turkey carcass supposedly end up "for later"?', opts:["The freezer","Under his bed","The garage","The dog"], a:1, img:"turkey.jpg"},
   {q:"Official ruling: did the turkey carcass under the bed really happen?", ans:"Mom and Dad, the floor is yours.", note:"Still disputed to this day."},
   {q:"On a family camping trip, what kept jumping into the hot oil?", ans:"Crickets"},
   {q:"What was the name of the campground where the crickets attacked?", opts:["Pine Hollow","Cedar Bluff","Juniper Flats","Aspen Ridge"], a:1, note:"Named for the one cedar tree there."},
@@ -169,7 +169,7 @@ function render(){
     if (q.opts) h += `<div class="opts">${q.opts.map((o,k)=>`<div class="opt" data-k="${k}"><b>${L[k]}</b>${esc(o)}</div>`).join("")}</div>`;
     if (!s.r.vote) {
       const a = q.opts ? `${L[q.a]}) ${q.opts[q.a]}` : q.ans;
-      h += `<div class="answer" id="ans"><b>Answer:</b> ${esc(a)}${q.note?`<div class="note">${esc(q.note)}</div>`:""}${q.by?`<div class="tag">Shared by ${esc(q.by)}</div>`:""}</div>`;
+      h += `<div class="answer" id="ans"><b>Answer:</b> ${esc(a)}${q.note?`<div class="note">${esc(q.note)}</div>`:""}${q.by?`<div class="tag">Shared by ${esc(q.by)}</div>`:""}${q.img?`<img src="${esc(q.img)}" alt="" style="display:block;max-width:100%;max-height:48vh;width:auto;height:auto;border-radius:10px;margin:12px auto 0">`:""}</div>`;
     } else {
       h += `<div class="answer" id="ans"><b>One, two, three... point!</b></div>`;
     }

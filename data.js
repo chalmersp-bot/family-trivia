@@ -8,7 +8,7 @@ const ROUNDS = [
  ]},
  { title:"Kitchen and Table", blurb:"Food, fire and the occasional cricket.", qs:[
   {q:"After Thanksgiving dinner, which brother stuffed his pockets with turkey?", ans:"Larry"},
-  {q:'Where did the turkey carcass supposedly end up "for later"?', opts:["The freezer","Under his bed","The garage","The dog"], a:1},
+  {q:'Where did the turkey carcass supposedly end up "for later"?', opts:["The freezer","Under his bed","The garage","The dog"], a:1, img:"turkey.jpg"},
   {q:"Official ruling: did the turkey carcass under the bed really happen?", ans:"Mom and Dad, the floor is yours.", note:"Still disputed to this day."},
   {q:"On a family camping trip, what kept jumping into the hot oil?", ans:"Crickets"},
   {q:"What was the name of the campground where the crickets attacked?", opts:["Pine Hollow","Cedar Bluff","Juniper Flats","Aspen Ridge"], a:1, note:"Named for the one cedar tree there."},

@@ -170,6 +170,7 @@ function render() {
       } else {
         h += `<div class="answer"><b>Answer:</b> ${esc(answerText(s))}${s.q.note ? `<div class="note">${esc(s.q.note)}</div>` : ""}${s.q.by ? `<div class="note">Shared by ${esc(s.q.by)}</div>` : ""}</div>`;
       }
+      if (s.q.img) h += `<img src="${esc(s.q.img)}" alt="" style="display:block;max-width:100%;border-radius:10px;margin:10px auto 0">`;
       h += `<p class="me">You have ${fmt(my.score)} points.</p>`;
     }
   } else if (s.type === "board" || s.type === "end") {
