@@ -130,9 +130,9 @@ const ROUNDS = [
     {q:"While hiking at Brighton Ski Resort one summer, the trail got too steep. What did Dad do to make sure Mom got down safely?", opts:["Carried her down piggyback","Held her hand and slid down first","Looped his belt through her belt loop and lowered her down slowly","Flagged down the ski lift"], a:2, note:"Big Al's leash method.", img:"img/brighton.jpg", by:"Keith"},
     {q:"When cross-country road trips got down to just Mom, Dad and Keith, what would Keith blurt out whenever Mom and Dad started losing patience with each other?", opts:['"Are we there yet?"','"I have to go to the bathroom!"','"Liar!"','"I\'m telling Grandma!"'], a:2, note:"Peacekeeping, Keith style.", img:"img/liar.jpg", by:"Keith"},
     {q:"What science experiment was done on these glasses?", opts:["Frozen in the freezer","Put in the microwave","Run through the dishwasher","Left on the dashboard in the sun"], a:1, note:"Don't try this at home.", qimg:"img/glasses.jpg", by:"Scott"},
-    {q:"Which grandkid looks best in glasses?", vote:true, names:["A","B","C","D"], qimg:"img/grandkids_glasses.jpg", by:"Scott"},
-    {q:"Who wears the outfit better, Keith or Kent?", vote:true, names:["Keith","Kent"], qimg:"img/outfit.jpg", by:"Scott"},
-    {q:"Who rocked the '70s hairstyle better?", vote:true, names:["A","B","C","D","E"], qimg:"img/hair70s.jpg", by:"Scott"},
+    {q:"Which grandkid looks best in glasses?", vote:true, pct:true, names:["A","B","C","D"], qimg:"img/grandkids_glasses.jpg", by:"Scott"},
+    {q:"Who wears the outfit better, Keith or Kent?", vote:true, pct:true, names:["Keith","Kent"], qimg:"img/outfit.jpg", by:"Scott"},
+    {q:"Who rocked the '70s hairstyle better?", vote:true, pct:true, names:["A","B","C","D","E"], qimg:"img/hair70s.jpg", by:"Scott"},
     {q:"Name That Baby! Who is this?", ans:"Mom, who is it?", note:"Mom has the final word.", qimg:"img/baby1.jpg", by:"Scott", noauto:true},
     {q:"Name That Baby! Who is this one?", ans:"Mom, who is it?", note:"Mom has the final word.", qimg:"img/baby2.jpg", by:"Scott", noauto:true},
     {q:"What did the license plate on the Plymouth Voyager say when we lived in California?", ans:"WERELDS", img:"img/plate.jpg", by:"Michelle", accept:["werelds", "were elds"]},
@@ -236,11 +236,11 @@ function render(){
     if (q.qimg) h += `<img src="${esc(q.qimg)}" alt="" style="display:block;max-width:100%;max-height:30vh;width:auto;height:auto;border-radius:10px;margin:0 auto 18px">`;
     if (q.opts && canPick(s)) h += `<div class="opts">${q.opts.map((o,k)=>`<button class="opt" data-k="${k}" onclick="pick(${k})"><b>${L[k]}</b>${esc(o)}</button>`).join("")}</div>`;
     else if (q.opts) h += `<div class="opts">${q.opts.map((o,k)=>`<div class="opt" data-k="${k}"><b>${L[k]}</b>${esc(o)}</div>`).join("")}</div>`;
-    if (canVote(s)) h += `<div class="opts">${q.names.map((n,k)=>`<button class="opt" data-n="${esc(n)}" onclick="castVote(this.dataset.n)"><b>${L[k]}</b>${esc(n)}</button>`).join("")}</div><div class="result" id="res"></div>`;
+    if (canVote(s)) h += `<div class="opts">${q.names.map((n,k)=>`<button class="opt" data-n="${esc(n)}" onclick="castVote(this.dataset.n)">${n === L[k] ? `<b>${L[k]}</b>` : `<b>${L[k]}</b>${esc(n)}`}</button>`).join("")}</div><div class="result" id="res"></div>`;
     if (canType(s)) h += `<form class="guess" id="guess" onsubmit="event.preventDefault();check()"><input id="gin" type="text" placeholder="Type your answer" autocomplete="off" autocapitalize="sentences" maxlength="120"><button type="submit">Check</button></form>`;
     if (canPick(s) || canType(s)) h += `<div class="result" id="res"></div>`;
     if (q.pct) {
-      h += `<div class="answer" id="ans">${esc(q.ans||"")}${q.note?`<div class="note">${esc(q.note)}</div>`:""}${q.by?`<div class="tag">Shared by ${esc(q.by)}</div>`:""}</div>`;
+      h += `<div class="answer" id="ans">${q.ans?esc(q.ans):"<b>Thanks for voting!</b>"}${q.note?`<div class="note">${esc(q.note)}</div>`:""}${q.by?`<div class="tag">Shared by ${esc(q.by)}</div>`:""}</div>`;
     } else if (q.vote && q.names) {
       h += `<div class="answer" id="ans"><b>Vote out loud!</b> On the count of three, everyone shout ${q.names.length<2?esc(q.names[0]||""):q.names.slice(0,-1).map(esc).join(", ")+" or "+esc(q.names[q.names.length-1])}.${q.by?`<div class="tag">Shared by ${esc(q.by)}</div>`:""}</div>`;
     } else if (!s.r.vote) {
