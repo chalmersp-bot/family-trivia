@@ -20,6 +20,8 @@
   .opt b { color:var(--accent); margin-right:8px; font-family:Helvetica,Arial,sans-serif; }
   .opt.right { background:#e7f6ea; border-color:#2e8b57; }
   .opt.dim { opacity:.4; }
+  .namelist { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:0 0 22px; }
+  .namelist span { font-family:Helvetica,Arial,sans-serif; background:#fff; border:2px solid #e2dccb; border-radius:999px; padding:6px 14px; font-size:clamp(15px,2vw,22px); }
   .answer { display:none; background:#fff6dd; border-left:6px solid var(--gold); border-radius:10px; padding:16px 18px; font-size: clamp(19px, 2.8vw, 30px); text-align:left; margin-bottom:18px; }
   .answer.show { display:block; }
   .note { font-size: clamp(15px, 2vw, 21px); color:var(--muted); font-style:italic; margin-top:6px; }
@@ -99,7 +101,9 @@ const ROUNDS = [
  ]},
  { title:"Family Firsts", blurb:"Somebody had to go first.", qs:[
   {q:"Which of the kids was the first to get married?", ans:"Jenni"},
-  {q:"And which of the kids was the first to have a baby?", ans:"Jenni", note:"Jenni, leading the way."}
+  {q:"And which of the kids was the first to have a baby?", ans:"Jenni", note:"Jenni, leading the way."},
+  {q:"Mom and Dad took each of the kids to an amusement park, just Mom, Dad and one kid. Which park did each kid go to?", list:["Michelle","Becky","Jenni","Scott","Larry","Kim","Lynette","Paul","Kent","Keith"], ans:"Go down the list and have each kid say which park was theirs.", note:"One kid, two parents, a whole day of rides.", by:"Scott"},
+  {q:"Every kid had their own food rule. Which kid would never eat a sandwich with mustard on it?", opts:["Kent","Larry","Scott","Keith"], a:2, note:"Hold the mustard.", by:"Scott"}
  ]},
  { title:"Most Likely To", blurb:"On the count of three, everyone points. Mom and Dad break ties.", vote:true, qs:[
   {q:"Which sibling is most likely to remember your birthday?"},
@@ -158,6 +162,7 @@ function render(){
     const q = s.q;
     h = `<div class="round">${esc(s.r.title)}</div><div class="num">Question ${s.n} of ${TOTAL}</div>
       <p class="q">${esc(q.q)}</p>`;
+    if (q.list) h += `<div class="namelist">${q.list.map(n=>`<span>${esc(n)}</span>`).join("")}</div>`;
     if (q.opts) h += `<div class="opts">${q.opts.map((o,k)=>`<div class="opt" data-k="${k}"><b>${L[k]}</b>${esc(o)}</div>`).join("")}</div>`;
     if (!s.r.vote) {
       const a = q.opts ? `${L[q.a]}) ${q.opts[q.a]}` : q.ans;

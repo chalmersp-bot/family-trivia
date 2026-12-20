@@ -146,6 +146,7 @@ function render() {
     h = `<div class="meta"><span>Question ${s.n} of ${TOTAL_Q}</span><span id="secs"></span></div>`;
     if (r.phase === "question" && s.kind !== "open") h += `<div class="tbar"><div class="tfill" id="tfill"></div></div>`;
     h += `<p class="q">${esc(s.q.q)}</p>`;
+    if (s.q.list) h += `<p class="sub" style="margin-top:-6px">${s.q.list.map(esc).join(", ")}</p>`;
     const a = mine();
     if (r.phase === "question") {
       if (s.kind === "mc") {

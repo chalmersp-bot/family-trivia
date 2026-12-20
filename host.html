@@ -170,7 +170,7 @@ function render() {
         <div class="qr" id="qr"></div><div class="small muted">Or scan to join</div>
         <details style="margin-top:18px;text-align:left"><summary class="small">Names for the Most Likely To round</summary>
           <textarea id="names" rows="4"></textarea>
-          <div class="small muted">One name per line or separated by commas. Add the missing sibling here.</div>
+          <div class="small muted">One name per line or separated by commas.</div>
           <button class="ghost small" style="padding:8px 16px;margin-top:6px" id="saveNames">Save names</button> <span class="small" id="namesMsg"></span>
         </details>
       </div></div>
@@ -185,6 +185,7 @@ function render() {
   } else if (s.type === "q") {
     h = `<div class="status"><span>${esc(s.r.title)} &middot; Question ${s.n} of ${TOTAL_Q}</span><span id="answered"></span><span class="timer" id="timer"></span></div>
       <p class="q">${esc(s.q.q)}</p>`;
+    if (s.q.list) h += `<div class="plist" style="justify-content:center;margin:-8px 0 20px">${s.q.list.map(n => `<span class="chip">${esc(n)}</span>`).join("")}</div>`;
     if (s.kind === "mc") h += `<div class="opts">${s.q.opts.map((o, k) => `<div class="opt opt${L[k]}" data-k="${k}"><span class="L">${L[k]}</span><span>${esc(o)}</span><span class="cnt" style="display:none"></span></div>`).join("")}</div>`;
     if (s.kind === "open" && r.phase === "question") h += `<p class="sub">Shout out your answers! Then reveal it and award points to everyone who got it.</p>`;
     if (s.kind === "vote" && r.phase === "question") h += `<p class="sub">Pick a sibling on your phone.</p>`;
