@@ -70,7 +70,8 @@ function ranked(players) {
 }
 function pctRows(answers, names) {
   const t = tally(answers), total = names.reduce((n, k) => n + (t[k] || 0), 0);
-  return names.map(n => ({ n, c: t[n] || 0, p: total ? Math.round((t[n] || 0) / total * 100) : 0, total }));
+  const rows = names.map(n => ({ n, c: t[n] || 0, p: total ? Math.round((t[n] || 0) / total * 100) : 0, total }));
+  return names.length > 5 ? rows.filter(x => x.c).sort((x, y) => y.c - x.c) : rows;
 }
 function tally(answers) { const m = {}; answers.forEach(a => m[a.choice] = (m[a.choice] || 0) + 1); return m; }
 function answerText(s) { return s.q.opts ? `${L[s.q.a]}) ${s.q.opts[s.q.a]}` : s.q.ans; }

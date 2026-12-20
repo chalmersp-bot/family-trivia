@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chalmers Family Trivia</title>
-<link rel="stylesheet" href="game.css?v=pct1">
+<link rel="stylesheet" href="game.css?v=baby1">
 <style>
   .wrap { justify-content:flex-start; padding:16px 14px 28px; }
   .card { max-width:560px; padding:24px 18px; }
@@ -74,9 +74,9 @@
   <div class="links" id="links" style="display:none"><a href="./">Back to the start page</a></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="data.js?v=pct1"></script>
-<script src="common.js?v=pct1"></script>
-<script src="face.js?v=pct1"></script>
+<script src="data.js?v=baby1"></script>
+<script src="common.js?v=baby1"></script>
+<script src="face.js?v=baby1"></script>
 <script>
 const card = document.getElementById("card"), topBar = document.getElementById("top");
 let me = JSON.parse(localStorage.getItem("trivia_player") || "null");
@@ -290,7 +290,7 @@ function render() {
       }
       if (s.q.pct) {
         const rows = pctRows(st.answers, s.q.names);
-        h += rows[0] && rows[0].total ? `<div class="lb">${rows.map(x => `<div class="${a && a.choice === x.n ? "mine" : ""}"><span>${esc(x.n)}</span><span>${x.p}%</span></div>`).join("")}</div>` : `<p class="sub">No votes came in.</p>`;
+        h += rows.length && rows[0].total ? `<div class="lb">${rows.map(x => `<div class="${a && a.choice === x.n ? "mine" : ""}"><span>${esc(x.n)}</span><span>${x.p}%</span></div>`).join("")}</div>` : `<p class="sub">No votes came in.</p>`;
         if (s.q.ans || s.q.note) h += `<div class="answer">${esc(s.q.ans || "")}${s.q.note ? `<div class="note">${esc(s.q.note)}</div>` : ""}</div>`;
       } else if (s.kind === "vote") {
         const t = Object.entries(tally(st.answers)).sort((x, y) => y[1] - x[1]);
