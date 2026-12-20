@@ -1,0 +1,102 @@
+// Shared question data for the group game (host.html and index.html).
+// Copied from solo.html; if you edit questions, edit both files.
+const ROUNDS = [
+ { title:"Things We Heard Every Day", blurb:"Warm up those memories.", qs:[
+  {q:'Finish Mom\'s morning wake-up song: "Wake up, wake up, you sleepy head..."', ans:'"...wake up, wake up, get out of bed!"', note:"Sing it together.", by:"Michelle"},
+  {q:"What did the kids do every morning when Mom started singing it?", opts:["Sang along","Pulled the blankets over their heads","Ran to breakfast","Turned up the radio"], a:1, by:"Michelle"},
+  {q:"What was Grandma's favorite thing to say to Paul, Kent and Keith?", opts:['"Go outside and play"','"I\'m going to knock your teeth out"','"Wait till your father gets home"','"Eat your vegetables"'], a:1}
+ ]},
+ { title:"Kitchen and Table", blurb:"Food, fire and the occasional cricket.", qs:[
+  {q:"After Thanksgiving dinner, which brother stuffed his pockets with turkey?", ans:"Larry"},
+  {q:'Where did the turkey carcass supposedly end up "for later"?', opts:["The freezer","Under his bed","The garage","The dog"], a:1},
+  {q:"Official ruling: did the turkey carcass under the bed really happen?", ans:"Mom and Dad, the floor is yours.", note:"Still disputed to this day."},
+  {q:"On a family camping trip, what kept jumping into the hot oil?", ans:"Crickets"},
+  {q:"What was the name of the campground where the crickets attacked?", opts:["Pine Hollow","Cedar Bluff","Juniper Flats","Aspen Ridge"], a:1, note:"Named for the one cedar tree there."},
+  {q:"What were we cooking when the crickets attacked?", opts:["Pancakes","Tacos","Fish","Hot dogs"], a:1},
+  {q:"Larry learned you can make microwave popcorn in a paper lunch bag. What did he use instead?", opts:["A lunch bag","A full grocery bag","A pillowcase","A garbage bag"], a:1, note:"He liked to eat."},
+  {q:"When the bag caught fire, what did Larry do?", opts:["Used the fire extinguisher","Unplugged the microwave and threw it out on the patio","Dumped water on it","Yelled for Mom"], a:1},
+  {q:"What did Dad keep in the fridge in his closet while we were all drinking powdered milk?", opts:["Root beer","Real milk","Ice cream","A secret candy stash"], a:1},
+  {q:"The family headed to the movies but never saw the movie. Why?", opts:["The car broke down","The show was sold out","Someone got sick","Wrong theater"], a:1},
+  {q:"Where did we rent a movie instead?", opts:["Hollywood Video","Blockbuster","The library","The grocery store"], a:1},
+  {q:"What did we find when we got home?", ans:"The kitchen on fire, from hot oil left on the stove.", note:"A sold-out movie may have saved the house."}
+ ]},
+ { title:"Church and Sundays", blurb:"Reverence not guaranteed.", qs:[
+  {q:"Kent skipped school and said he slept where?", opts:["The barn","A little room upstairs at the church","A friend's car","The library"], a:1},
+  {q:"How did Kent claim he got through the locked door?", ans:"By kicking the corner of the door."},
+  {q:"When Dad made him go to the church and prove it, how many times did the kick work?", ans:"Zero. He kicked it over and over."},
+  {q:"What was our family's name for Sunday afternoon activities?", opts:["The Den","The Pit","Family Hour","The Huddle"], a:1},
+  {q:"What usually happened in the Pit?", opts:["Board games","Wrestling","Scripture study","Naps"], a:1},
+  {q:'At a youth activity spaghetti dinner with everyone\'s hands tied together, boy, girl, boy, girl, which brother yelled "Food fight!"?', ans:"Keith"},
+  {q:"What ended up all over the church walls?", opts:["Jell-O","Spaghetti","Mashed potatoes","Whipped cream"], a:1}
+ ]},
+ { title:"Lost and Found", blurb:"Headcount, anyone?", qs:[
+  {q:'Leaving a water park, we heard a child screaming and Mom said, "That poor child\'s parents." Who was it?', ans:"Kent, left behind at the water park and chasing after us."},
+  {q:"On a camping trip in Missouri, who disappeared in the middle of the night and needed a search party?", ans:"Kimberly"},
+  {q:"When the search party found Kimberly, what was she doing?", opts:["Sleeping in the car","Hanging out with boys","Lost in the woods","At the camp store"], a:1}
+ ]},
+ { title:"The House Took a Beating", blurb:"Mom and Dad, we're sorry about the house.", qs:[
+  {q:"Two brothers were fighting and Dad broke it up. What did one of them cut his head on?", opts:["The doorknob","The bolt lock","The coffee table","The stair railing"], a:1},
+  {q:"One brother hid behind a door. What did the other brother use to poke holes through it?", opts:["His fists","A broom handle","A baseball bat","A hockey stick"], a:1},
+  {q:"Scott was so upset about one chore that he punched through a window. Which chore?", opts:["Doing the dishes","Mowing the lawn","Cleaning his room","Weeding the garden"], a:1, note:"He cut his arm."},
+  {q:"The brothers were locked in their room (lock on the outside, so the older kids could babysit). Which neighbor climbed onto the patio roof and stuck his face in the window?", ans:"Mickey"},
+  {q:"How was Mickey's face painted when he yelled at us to shut up?", opts:["Like a clown","Like the devil","Like a zombie","Camo face paint"], a:1}
+ ]},
+ { title:"Poor Paul", blurb:"The brothers' favorite target.", qs:[
+  {q:"Playing hide and go seek, where was Paul hiding when Mom and Dad came home?", ans:"Hanging off the balcony."},
+  {q:"What did Dad spank him with that day?", ans:"His shoe, still on his foot."},
+  {q:"The brothers dug a pool in the backyard. Who got drafted to test it first?", ans:"Paul"},
+  {q:"The brothers tied Paul upside down in his underwear to what?", opts:["The basketball hoop","The mailbox","The swing set","The clothesline"], a:1},
+  {q:"During a family game night, what secret got spilled to Mom and Dad about Paul?", opts:["A speeding ticket","A tattoo","A secret engagement","A wrecked car"], a:1, note:"Fitting, since we're playing a game right now."},
+  {q:"Which sibling spilled it?", ans:"Becky"}
+ ]},
+ { title:"Grown-Up Mischief", blurb:"We didn't all grow out of it.", qs:[
+  {q:"After Paul got kicked out of Rick's, what was his first plan for his couch?", opts:["Sell it","Soak it in gas and push it into an intersection","Leave it on the curb","Donate it"], a:1},
+  {q:"The brothers talked him out of that. What did they do instead?", opts:["Set it on fire on top of a snow pile","Took it to the dump","Moved it into Mom and Dad's basement","Sank it in a pond"], a:0},
+  {q:"Who showed up?", ans:"The whole town fire department."}
+ ]},
+ { title:"Family Firsts", blurb:"Somebody had to go first.", qs:[
+  {q:"Which of the kids was the first to get married?", ans:"Jenni"},
+  {q:"And which of the kids was the first to have a baby?", ans:"Jenni", note:"Jenni, leading the way."}
+ ]},
+ { title:"Most Likely To", blurb:"On the count of three, everyone points. Mom and Dad break ties.", vote:true, qs:[
+  {q:"Which sibling is most likely to remember your birthday?"},
+  {q:"If you're in jail, which sibling (not your spouse) is your one call?"},
+  {q:"Which sibling is most likely to show up late to family dinner?"},
+  {q:"Which sibling would Mom call first with family news?"},
+  {q:"Which sibling is most likely to start a food fight at a church activity?"},
+  {q:"Which sibling would survive longest on a deserted island?"},
+  {q:"Which sibling still has the most childhood stuff at Mom and Dad's house?"},
+  {q:"Which sibling is most likely to give the longest talk in sacrament meeting?"}
+ ]},
+ { title:"Final Question", blurb:"For all the marbles.", qs:[
+  {q:"Which grandkids wrote a school paper about these family stories and got accused of making them up?", ans:"Jenni's kids", note:"Everything in tonight's game is true."}
+ ]}
+];
+
+// Reorder options so the right answer lands on varied letters (fixed pattern, same every load).
+const PATTERN = [2,0,3,1,0,2,1,3,2,0,3,1];
+let pi = 0;
+ROUNDS.forEach(r => r.qs.forEach(q => {
+  if (!q.opts) return;
+  const target = PATTERN[pi++ % PATTERN.length] % q.opts.length;
+  const right = q.opts[q.a];
+  const others = q.opts.filter((_, i) => i !== q.a);
+  others.splice(target, 0, right);
+  q.opts = others; q.a = target;
+}));
+
+
+// Group-game slide list: title, then each round intro, its questions, and a scoreboard after the round.
+const SLIDES = [{type:"title"}];
+let QN = 0;
+ROUNDS.forEach((r, ri) => {
+  SLIDES.push({type:"round", r, ri});
+  r.qs.forEach((q, qi) => {
+    const kind = r.vote ? "vote" : (q.opts ? "mc" : "open");
+    SLIDES.push({type:"q", r, ri, q, qi, n: ++QN, kind, key: ri + "-" + qi});
+  });
+  if (ri < ROUNDS.length - 1) SLIDES.push({type:"board", r, ri});
+});
+SLIDES.push({type:"end"});
+const TOTAL_Q = QN;
+const DEFAULT_NAMES = ["Paul","Kent","Keith","Larry","Scott","Jenni","Kimberly","Becky","Michelle"];

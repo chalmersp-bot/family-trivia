@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Host: Chalmers Family Trivia</title>
+<link rel="stylesheet" href="game.css">
+<style>
+  .card { max-width:1200px; padding:36px 44px; }
+  h1 { font-size:clamp(36px,5.5vw,72px); margin:0 0 12px; }
+  h2 { font-size:clamp(30px,4.4vw,58px); margin:0 0 14px; line-height:1.15; }
+  .kicker { font-size:clamp(14px,1.4vw,20px); margin-bottom:10px; }
+  .sub { font-size:clamp(18px,2.2vw,28px); color:var(--muted); margin:0 0 24px; line-height:1.4; }
+  .q { font-size:clamp(28px,3.6vw,50px); line-height:1.25; margin:6px 0 24px; }
+  .btns { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-top:18px; }
+  .btns button { font-size:20px; padding:14px 30px; }
+  .lobby { display:grid; grid-template-columns: 1.2fr 1fr; gap:28px; text-align:left; align-items:start; }
+  .code { font-family:Helvetica,Arial,sans-serif; font-size:clamp(64px,10vw,140px); font-weight:800; letter-spacing:.12em; color:var(--accent); line-height:1; margin:6px 0 10px; }
+  .url { font-family:Helvetica,Arial,sans-serif; font-size:clamp(18px,2vw,28px); }
+  .qr svg { width:220px; height:220px; background:#fff; border-radius:12px; padding:8px; }
+  .plist { display:flex; flex-wrap:wrap; gap:10px; margin-top:10px; }
+  .chip { font-family:Helvetica,Arial,sans-serif; background:#fff; border:2px solid #e2dccb; border-radius:999px; padding:8px 16px; font-size:clamp(16px,1.6vw,22px); }
+  .chip.on { background:#e7f6ea; border-color:#2e8b57; }
+  button.chip { cursor:pointer; }
+  textarea { width:100%; font-size:16px; font-family:Helvetica,Arial,sans-serif; border-radius:10px; border:2px solid #e2dccb; padding:10px; }
+  .opts { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:0 0 20px; text-align:left; }
+  .opt { color:#fff; border-radius:14px; padding:18px 20px; font-family:Helvetica,Arial,sans-serif; font-size:clamp(20px,2.4vw,32px); font-weight:600; display:flex; align-items:center; gap:14px; transition:opacity .3s, transform .3s; }
+  .opt .L { background:rgba(255,255,255,.25); border-radius:8px; padding:2px 12px; }
+  .opt .cnt { margin-left:auto; background:rgba(0,0,0,.2); border-radius:999px; padding:2px 14px; font-size:.8em; }
+  .opt.dim { opacity:.3; } .opt.right { transform:scale(1.03); box-shadow:0 0 0 5px #fff, 0 0 0 9px var(--d); }
+  .status { display:flex; justify-content:space-between; align-items:center; font-family:Helvetica,Arial,sans-serif; font-size:clamp(18px,2vw,26px); color:var(--muted); margin-bottom:6px; }
+  .timer { font-weight:800; color:var(--accent); font-size:clamp(36px,4vw,56px); min-width:80px; text-align:right; }
+  .answer { padding:18px 22px; font-size:clamp(22px,2.6vw,34px); margin-bottom:14px; }
+  .note { font-size:clamp(17px,1.9vw,24px); margin-top:6px; }
+  .tag { font-family:Helvetica,Arial,sans-serif; font-size:16px; color:var(--muted); margin-top:4px; }
+  .bars { text-align:left; margin:8px auto 10px; max-width:900px; }
+  .barrow { display:flex; align-items:center; gap:12px; margin:6px 0; font-family:Helvetica,Arial,sans-serif; font-size:clamp(17px,2vw,26px); }
+  .barrow .nm { width:28%; text-align:right; }
+  .barrow .track { flex:1; background:#eee6d2; border-radius:8px; height:34px; overflow:hidden; }
+  .barrow .fill { height:100%; background:var(--gold); border-radius:8px; transition:width .6s; }
+  .barrow .val { width:110px; font-weight:700; }
+  .barrow.top .fill { background:var(--accent); }
+  .podium { display:flex; justify-content:center; align-items:flex-end; gap:16px; margin:10px 0 18px; font-family:Helvetica,Arial,sans-serif; }
+  .podium div { background:#fff6dd; border-radius:12px 12px 0 0; width:200px; padding:12px; }
+  .podium b { display:block; font-size:28px; }
+  .small { font-size:15px; font-family:Helvetica,Arial,sans-serif; }
+  .foot { color:rgba(255,255,255,.55); font-family:Helvetica,Arial,sans-serif; font-size:14px; margin-top:12px; text-align:center; }
+  @media (max-width:800px){ .lobby{grid-template-columns:1fr;} .opts{grid-template-columns:1fr;} .card{padding:24px 18px;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card" id="card"><p class="sub">Loading...</p></div>
+  <div class="foot" id="foot">Space or right arrow moves forward. Left arrow goes back.</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="data.js"></script>
+<script src="common.js"></script>
+<script>
+const card = document.getElementById("card");
+const BASE = location.origin + location.pathname.replace(/host\.html.*$/, "");
+let code = null, token = null, st = { room:null, players:[], answers:[] };
+let viewKey = "", busy = false, awarded = {};
+
+function save() { localStorage.setItem("trivia_host", JSON.stringify({ code, token })); }
+
+async function start() {
+  await syncClock();
+  const saved = JSON.parse(localStorage.getItem("trivia_host") || "null");
+  if (saved && saved.code) {
+    const { data } = await sb.from("trivia_rooms").select("code,phase,step").eq("code", saved.code).maybeSingle();
+    if (data) {
+      card.innerHTML = `<div class="kicker">Welcome back</div><h2>Pick up room ${esc(saved.code)}?</h2>
+        <p class="sub">You were hosting a game on this device. You can keep going or start fresh.</p>
+        <div class="btns"><button class="primary" id="resume">Resume ${esc(saved.code)}</button><button class="ghost" id="fresh">Start a new game</button></div>`;
+      document.getElementById("resume").onclick = () => { code = saved.code; token = saved.token; go(); };
+      document.getElementById("fresh").onclick = newRoom;
+      return;
+    }
+  }
+  newRoom();
+}
+async function newRoom() {
+  card.innerHTML = `<p class="sub">Making a room...</p>`;
+  const { data, error } = await sb.rpc("trivia_create_room", { p_names: DEFAULT_NAMES });
+  if (error || !data || !data[0]) { card.innerHTML = `<p class="err">Couldn't make a room: ${esc(error && error.message)}</p><div class="btns"><button class="primary" onclick="newRoom()">Try again</button></div>`; return; }
+  code = data[0].code; token = data[0].host_token; save(); go();
+}
+function go() { watchRoom(code, refresh); refresh(); setInterval(tick, 250); }
+
+async function refresh() {
+  const s = await fetchState(code);
+  if (!s.room) return;
+  st = s; render();
+}
+const slide = () => SLIDES[st.room.step] || SLIDES[0];
+
+async function call(fn, args) {
+  const { error } = await sb.rpc(fn, Object.assign({ p_code: code, p_token: token }, args));
+  if (error) { alert("Something went wrong: " + error.message); return false; }
+  return true;
+}
+async function setStep(n) {
+  if (busy) return; n = Math.max(0, Math.min(SLIDES.length - 1, n));
+  busy = true;
+  const s = SLIDES[n];
+  const phase = s.type === "q" ? "question" : (s.type === "board" ? "leaderboard" : s.type);
+  awarded = {};
+  await call("trivia_set_state", { p_phase: phase, p_step: n, p_q_key: s.type === "q" ? s.key : null, p_duration: s.type === "q" ? (DUR[s.kind] || null) : null });
+  busy = false; refresh();
+}
+async function reveal() {
+  if (busy || st.room.phase !== "question") return;
+  busy = true; const s = slide();
+  await call("trivia_reveal", { p_q_key: s.key, p_correct: s.kind === "mc" ? String(s.q.a) : null });
+  busy = false; refresh();
+}
+async function back() {
+  const n = st.room.step - 1; if (n < 0 || busy) return;
+  const s = SLIDES[n];
+  if (s.type === "q") {   // step back to a question already played: show its answer, no re-scoring
+    busy = true;
+    await call("trivia_set_state", { p_phase: "reveal", p_step: n, p_q_key: s.key, p_duration: DUR[s.kind] || null });
+    await call("trivia_reveal", { p_q_key: s.key, p_correct: s.kind === "mc" ? String(s.q.a) : null });
+    busy = false; refresh();
+  } else setStep(n);
+}
+function next() {
+  if (!st.room) return;
+  if (st.room.phase === "lobby") return setStep(0);
+  if (st.room.phase === "question") return reveal();
+  setStep(st.room.step + 1);
+}
+async function toggleAward(pid) {
+  const on = !awarded[pid]; awarded[pid] = on; renderAward();
+  await call("trivia_award", { p_player: pid, p_points: on ? 500 : -500 });
+}
+
+function tick() {
+  if (!st.room) return;
+  const el = document.getElementById("timer");
+  const left = secondsLeft(st.room);
+  if (el) el.textContent = left == null ? "" : Math.ceil(left);
+  const s = slide();
+  if (st.room.phase === "question" && s.type === "q" && s.kind !== "open" && !busy) {
+    const everyone = st.players.length > 0 && st.answers.length >= st.players.length;
+    if ((left !== null && left <= 0) || everyone) reveal();
+  }
+}
+
+function render() {
+  const r = st.room, s = slide();
+  const key = r.phase + ":" + r.step;
+  if (key === viewKey) return dynamic();
+  viewKey = key;
+  let h = "";
+  if (r.phase === "lobby") {
+    const join = BASE.replace(/^https?:\/\//, "").replace(/\/$/, "");
+    h = `<div class="lobby"><div>
+        <div class="kicker">Merry Christmas, Mom and Dad</div>
+        <h2 style="margin-bottom:6px">The Chalmers Family Trivia</h2>
+        <div class="url">On your phone, go to <b>${esc(join)}</b> and enter</div>
+        <div class="code">${esc(code)}</div>
+        <div class="kicker" style="margin-top:18px">Players (<span id="pcount">0</span>)</div>
+        <div class="plist" id="plist"></div>
+      </div><div style="text-align:center">
+        <div class="qr" id="qr"></div><div class="small muted">Or scan to join</div>
+        <details style="margin-top:18px;text-align:left"><summary class="small">Names for the Most Likely To round</summary>
+          <textarea id="names" rows="4"></textarea>
+          <div class="small muted">One name per line or separated by commas. Add the missing sibling here.</div>
+          <button class="ghost small" style="padding:8px 16px;margin-top:6px" id="saveNames">Save names</button> <span class="small" id="namesMsg"></span>
+        </details>
+      </div></div>
+      <div class="btns"><button class="primary" onclick="setStep(0)">Start the game</button></div>`;
+  } else if (s.type === "title") {
+    h = `<div class="kicker">Merry Christmas, Mom and Dad</div><h1>The Chalmers Family Trivia</h1>
+      <p class="sub">${TOTAL_Q} questions from your kids. Every story is true. Some are still disputed.<br>Answer on your phone. Faster right answers score more.</p>${nav("Let's go")}`;
+  } else if (s.type === "round") {
+    const how = s.r.vote ? "Vote on your phone. Results show on the TV. No points this round, just bragging rights." : "";
+    h = `<div class="kicker">Round ${s.ri + 1} of ${ROUNDS.length}</div><h2>${esc(s.r.title)}</h2><p class="sub">${esc(s.r.blurb)}${how ? "<br>" + how : ""}</p>${nav("Start round")}`;
+  } else if (s.type === "q") {
+    h = `<div class="status"><span>${esc(s.r.title)} &middot; Question ${s.n} of ${TOTAL_Q}</span><span id="answered"></span><span class="timer" id="timer"></span></div>
+      <p class="q">${esc(s.q.q)}</p>`;
+    if (s.kind === "mc") h += `<div class="opts">${s.q.opts.map((o, k) => `<div class="opt opt${L[k]}" data-k="${k}"><span class="L">${L[k]}</span><span>${esc(o)}</span><span class="cnt" style="display:none"></span></div>`).join("")}</div>`;
+    if (s.kind === "open" && r.phase === "question") h += `<p class="sub">Shout out your answers! Then reveal it and award points to everyone who got it.</p>`;
+    if (s.kind === "vote" && r.phase === "question") h += `<p class="sub">Pick a sibling on your phone.</p>`;
+    h += `<div id="revealBox"></div>`;
+    h += r.phase === "question"
+      ? nav(s.kind === "open" ? "Reveal answer" : "Reveal now")
+      : nav(st.room.step + 1 < SLIDES.length && SLIDES[st.room.step + 1].type === "board" ? "Show scores" : "Next");
+  } else if (s.type === "board") {
+    h = `<div class="kicker">After round ${s.ri + 1}: ${esc(s.r.title)}</div><h2>Scoreboard</h2>${bars(ranked(st.players).slice(0, 10))}${nav("Next round")}`;
+  } else if (s.type === "end") {
+    const top = ranked(st.players);
+    const pod = [top[1], top[0], top[2]].map((p, i) => p ? `<div style="height:${[150, 200, 120][i]}px"><b>${["2nd","1st","3rd"][i]}</b>${esc(p.name)}<br>${fmt(p.score)}</div>` : "").join("");
+    h = `<div class="kicker">That's the game</div><h1>We love you, Mom and Dad.</h1>
+      <p class="sub">Thank you for raising ten kids who survived the Pit, the crickets, the couch fire and each other. Merry Christmas.</p>
+      ${top.length ? `<div class="podium">${pod}</div>${bars(top.slice(3, 10))}` : ""}
+      <div class="btns"><button class="ghost" onclick="back()">Back</button><button class="ghost" onclick="if(confirm('Start a brand new game? Scores reset.')){localStorage.removeItem('trivia_host');location.reload()}">New game</button></div>`;
+  }
+  card.innerHTML = h;
+  if (r.phase === "lobby") lobbySetup();
+  dynamic();
+}
+function nav(label) {
+  return `<div class="btns">${st.room.step > 0 ? `<button class="ghost" onclick="back()">Back</button>` : ""}<button class="primary" id="main" onclick="next()">${label}</button></div>`;
+}
+function bars(list) {
+  if (!list.length) return `<p class="sub">No players yet.</p>`;
+  const max = Math.max(1, ...list.map(p => p.score));
+  return `<div class="bars">${list.map((p, i) => `<div class="barrow ${p.rank === 1 ? "top" : ""}"><span class="nm">${ord(p.rank)} ${esc(p.name)}</span><span class="track"><span class="fill" style="display:block;width:${Math.max(2, p.score / max * 100)}%"></span></span><span class="val">${fmt(p.score)}</span></div>`).join("")}</div>`;
+}
+function lobbySetup() {
+  const qr = qrcode(0, "M"); qr.addData(BASE + "?room=" + code); qr.make();
+  document.getElementById("qr").innerHTML = qr.createSvgTag({ scalable: true, margin: 2 });
+  const ta = document.getElementById("names"); ta.value = (st.room.names || []).join("\n");
+  document.getElementById("saveNames").onclick = async () => {
+    const names = ta.value.split(/[\n,]+/).map(x => x.trim()).filter(Boolean).slice(0, 30);
+    if (await call("trivia_set_names", { p_names: names })) document.getElementById("namesMsg").textContent = "Saved";
+  };
+}
+function dynamic() {
+  const r = st.room, s = slide();
+  if (r.phase === "lobby") {
+    document.getElementById("pcount").textContent = st.players.length;
+    document.getElementById("plist").innerHTML = st.players.length ? st.players.map(p => `<span class="chip">${esc(p.name)}</span>`).join("") : `<span class="muted sans">Waiting for players to join...</span>`;
+    return;
+  }
+  if (s.type !== "q") return;
+  const a = document.getElementById("answered");
+  if (a) a.textContent = s.kind === "open" ? "" : `${st.answers.length} of ${st.players.length} answered`;
+  if (r.phase !== "reveal") return;
+  const t = tally(st.answers), box = document.getElementById("revealBox");
+  if (s.kind === "mc") {
+    document.querySelectorAll(".opt").forEach(el => {
+      const k = +el.dataset.k; el.classList.add(k === s.q.a ? "right" : "dim");
+      const c = el.querySelector(".cnt"); c.style.display = ""; c.textContent = t[String(k)] || 0;
+    });
+    const winners = st.answers.filter(x => x.points > 0).sort((x, y) => x.elapsed_ms - y.elapsed_ms);
+    const nameOf = id => (st.players.find(p => p.id === id) || {}).name || "";
+    box.innerHTML = answerBox(s) + (winners.length ? `<div class="tag" style="font-size:20px">Fastest right answer: <b>${esc(nameOf(winners[0].player_id))}</b> (+${fmt(winners[0].points)}). ${winners.length} of ${st.answers.length} got it.</div>` : (st.answers.length ? `<div class="tag" style="font-size:20px">Nobody got this one.</div>` : ""));
+  } else if (s.kind === "vote") {
+    const list = Object.entries(t).sort((x, y) => y[1] - x[1]);
+    const max = Math.max(1, ...list.map(x => x[1]));
+    box.innerHTML = list.length ? `<div class="bars">${list.map(([n, c], i) => `<div class="barrow ${c === max ? "top" : ""}"><span class="nm">${esc(n)}</span><span class="track"><span class="fill" style="display:block;width:${c / max * 100}%"></span></span><span class="val">${c} vote${c === 1 ? "" : "s"}</span></div>`).join("")}</div>` : `<p class="sub">No votes came in. On the count of three, everyone point!</p>`;
+  } else {
+    box.innerHTML = answerBox(s) + `<div class="small muted" style="margin:6px 0">Tap everyone who got it right to give them 500 points. Tap again to take it back.</div><div class="plist" id="award" style="justify-content:center"></div>`;
+    renderAward();
+  }
+}
+function renderAward() {
+  const el = document.getElementById("award"); if (!el) return;
+  el.innerHTML = st.players.map(p => `<button class="chip ${awarded[p.id] ? "on" : ""}" onclick="toggleAward('${p.id}')">${esc(p.name)}${awarded[p.id] ? " +500" : ""}</button>`).join("") || `<span class="muted sans">No players yet.</span>`;
+}
+function answerBox(s) {
+  return `<div class="answer"><b>Answer:</b> ${esc(answerText(s))}${s.q.note ? `<div class="note">${esc(s.q.note)}</div>` : ""}${s.q.by ? `<div class="tag">Shared by ${esc(s.q.by)}</div>` : ""}</div>`;
+}
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "TEXTAREA" || !st.room) return;
+  if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); next(); }
+  if (e.key === "ArrowLeft") back();
+});
+start();
+</script>
+</body>
+</html>

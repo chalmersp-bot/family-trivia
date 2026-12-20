@@ -2,194 +2,193 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chalmers Family Trivia</title>
+<link rel="stylesheet" href="game.css">
 <style>
-  :root { --bg:#14213d; --card:#fdfaf3; --ink:#1d1d1d; --accent:#c0392b; --gold:#e9b949; --muted:#6b6b6b; }
-  * { box-sizing:border-box; }
-  html,body { margin:0; height:100%; background:var(--bg); font-family: Georgia, "Times New Roman", serif; color:var(--ink); }
-  .wrap { min-height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; }
-  .card { background:var(--card); width:100%; max-width:900px; border-radius:18px; padding:40px 36px; box-shadow:0 12px 40px rgba(0,0,0,.35); text-align:center; }
-  .round { font-family: Helvetica, Arial, sans-serif; font-size:14px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); margin-bottom:10px; }
-  .num { font-family: Helvetica, Arial, sans-serif; color:var(--muted); font-size:15px; margin-bottom:18px; }
-  h1 { font-size: clamp(34px, 6vw, 64px); margin:0 0 12px; }
-  h2 { font-size: clamp(26px, 4.4vw, 46px); margin:0 0 14px; line-height:1.2; }
-  .q { font-size: clamp(22px, 3.6vw, 38px); line-height:1.3; margin:0 0 24px; }
-  .opts { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:0 0 22px; text-align:left; }
-  .opt { background:#fff; border:2px solid #e2dccb; border-radius:12px; padding:14px 16px; font-size: clamp(17px, 2.4vw, 26px); transition: all .3s; }
-  .opt b { color:var(--accent); margin-right:8px; font-family:Helvetica,Arial,sans-serif; }
-  .opt.right { background:#e7f6ea; border-color:#2e8b57; }
-  .opt.dim { opacity:.4; }
-  .answer { display:none; background:#fff6dd; border-left:6px solid var(--gold); border-radius:10px; padding:16px 18px; font-size: clamp(19px, 2.8vw, 30px); text-align:left; margin-bottom:18px; }
-  .answer.show { display:block; }
-  .note { font-size: clamp(15px, 2vw, 21px); color:var(--muted); font-style:italic; margin-top:6px; }
-  .tag { font-family:Helvetica,Arial,sans-serif; font-size:14px; color:var(--muted); margin-top:4px; }
-  .btns { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
-  button { font-family: Helvetica, Arial, sans-serif; font-size:18px; border:0; border-radius:999px; padding:14px 26px; cursor:pointer; }
-  .primary { background:var(--accent); color:#fff; }
-  .ghost { background:transparent; color:var(--ink); border:2px solid #cfc7b2; }
-  .sub { font-size: clamp(17px,2.4vw,24px); color:var(--muted); margin:0 0 26px; line-height:1.4; }
-  .progress { width:100%; max-width:900px; height:6px; background:rgba(255,255,255,.15); border-radius:3px; margin-top:18px; overflow:hidden; }
-  .bar { height:100%; background:var(--gold); width:0; transition: width .3s; }
-  .hint { color:rgba(255,255,255,.55); font-family:Helvetica,Arial,sans-serif; font-size:13px; margin-top:10px; }
-  @media (max-width:600px){ .opts{ grid-template-columns:1fr; } .card{ padding:28px 20px; } }
+  .wrap { justify-content:flex-start; padding:16px 14px 28px; }
+  .card { max-width:560px; padding:24px 18px; }
+  h1 { font-size:30px; margin:4px 0 10px; }
+  h2 { font-size:26px; margin:4px 0 10px; line-height:1.2; }
+  .kicker { font-size:13px; margin-bottom:6px; }
+  .sub { font-size:18px; color:var(--muted); line-height:1.4; margin:0 0 16px; }
+  .q { font-size:22px; line-height:1.3; margin:8px 0 16px; }
+  label { display:block; text-align:left; font-family:Helvetica,Arial,sans-serif; font-size:15px; color:var(--muted); margin:12px 0 4px; }
+  input { width:100%; font-size:24px; padding:12px 14px; border-radius:12px; border:2px solid #e2dccb; font-family:Helvetica,Arial,sans-serif; }
+  #code { text-transform:uppercase; letter-spacing:.2em; text-align:center; font-weight:700; }
+  .big { width:100%; font-size:22px; padding:16px; margin-top:16px; }
+  .choices { display:grid; gap:10px; }
+  .choice { color:#fff; border-radius:14px; padding:16px; font-size:19px; font-weight:600; text-align:left; display:flex; gap:12px; align-items:center; min-height:64px; }
+  .choice:disabled { opacity:1; }
+  .choice .L { background:rgba(255,255,255,.25); border-radius:8px; padding:2px 10px; font-size:20px; }
+  .choice.dim { opacity:.35 !important; } .choice.picked { box-shadow:0 0 0 4px #fff, 0 0 0 7px var(--ink); }
+  .names { grid-template-columns:1fr 1fr; }
+  .names .choice { background:var(--b); justify-content:center; text-align:center; font-size:18px; min-height:56px; }
+  .tbar { height:8px; background:#eee6d2; border-radius:4px; overflow:hidden; margin:4px 0 14px; }
+  .tfill { height:100%; background:var(--accent); width:100%; transition:width .25s linear; }
+  .meta { display:flex; justify-content:space-between; font-family:Helvetica,Arial,sans-serif; font-size:14px; color:var(--muted); }
+  .result { font-family:Helvetica,Arial,sans-serif; font-size:30px; font-weight:800; margin:8px 0; }
+  .good { color:var(--d); } .bad { color:var(--accent); }
+  .answer { padding:14px 16px; font-size:19px; margin:12px 0; }
+  .note { font-size:16px; margin-top:6px; }
+  .me { font-family:Helvetica,Arial,sans-serif; font-size:17px; margin-top:14px; }
+  .lb { text-align:left; font-family:Helvetica,Arial,sans-serif; font-size:17px; margin-top:10px; }
+  .lb div { display:flex; justify-content:space-between; padding:8px 4px; border-bottom:1px solid #eee6d2; }
+  .lb .mine { font-weight:800; }
+  .links { color:rgba(255,255,255,.7); font-family:Helvetica,Arial,sans-serif; font-size:14px; margin-top:16px; text-align:center; line-height:1.8; }
+  .links a { color:#fff; }
+  .top { width:100%; max-width:560px; display:flex; justify-content:space-between; color:rgba(255,255,255,.8); font-family:Helvetica,Arial,sans-serif; font-size:14px; margin-bottom:8px; min-height:18px; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="card" id="card"></div>
-  <div class="progress"><div class="bar" id="bar"></div></div>
-  <div class="hint">Tap Reveal to show the answer. Arrow keys and spacebar work too.</div>
+  <div class="top" id="top"></div>
+  <div class="card" id="card"><p class="sub">Loading...</p></div>
+  <div class="links" id="links">Hosting on the TV? <a href="host.html">Open the host screen</a><br>No phones? <a href="solo.html">Play the one-screen version</a></div>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="data.js"></script>
+<script src="common.js"></script>
 <script>
-// opts: list of choices; a = index of correct choice in opts (as written). Options are reordered at build time so the right letter varies.
-const ROUNDS = [
- { title:"Things We Heard Every Day", blurb:"Warm up those memories.", qs:[
-  {q:'Finish Mom\'s morning wake-up song: "Wake up, wake up, you sleepy head..."', ans:'"...wake up, wake up, get out of bed!"', note:"Sing it together.", by:"Michelle"},
-  {q:"What did the kids do every morning when Mom started singing it?", opts:["Sang along","Pulled the blankets over their heads","Ran to breakfast","Turned up the radio"], a:1, by:"Michelle"},
-  {q:"What was Grandma's favorite thing to say to Paul, Kent and Keith?", opts:['"Go outside and play"','"I\'m going to knock your teeth out"','"Wait till your father gets home"','"Eat your vegetables"'], a:1}
- ]},
- { title:"Kitchen and Table", blurb:"Food, fire and the occasional cricket.", qs:[
-  {q:"After Thanksgiving dinner, which brother stuffed his pockets with turkey?", ans:"Larry"},
-  {q:'Where did the turkey carcass supposedly end up "for later"?', opts:["The freezer","Under his bed","The garage","The dog"], a:1},
-  {q:"Official ruling: did the turkey carcass under the bed really happen?", ans:"Mom and Dad, the floor is yours.", note:"Still disputed to this day."},
-  {q:"On a family camping trip, what kept jumping into the hot oil?", ans:"Crickets"},
-  {q:"What was the name of the campground where the crickets attacked?", opts:["Pine Hollow","Cedar Bluff","Juniper Flats","Aspen Ridge"], a:1, note:"Named for the one cedar tree there."},
-  {q:"What were we cooking when the crickets attacked?", opts:["Pancakes","Tacos","Fish","Hot dogs"], a:1},
-  {q:"Larry learned you can make microwave popcorn in a paper lunch bag. What did he use instead?", opts:["A lunch bag","A full grocery bag","A pillowcase","A garbage bag"], a:1, note:"He liked to eat."},
-  {q:"When the bag caught fire, what did Larry do?", opts:["Used the fire extinguisher","Unplugged the microwave and threw it out on the patio","Dumped water on it","Yelled for Mom"], a:1},
-  {q:"What did Dad keep in the fridge in his closet while we were all drinking powdered milk?", opts:["Root beer","Real milk","Ice cream","A secret candy stash"], a:1},
-  {q:"The family headed to the movies but never saw the movie. Why?", opts:["The car broke down","The show was sold out","Someone got sick","Wrong theater"], a:1},
-  {q:"Where did we rent a movie instead?", opts:["Hollywood Video","Blockbuster","The library","The grocery store"], a:1},
-  {q:"What did we find when we got home?", ans:"The kitchen on fire, from hot oil left on the stove.", note:"A sold-out movie may have saved the house."}
- ]},
- { title:"Church and Sundays", blurb:"Reverence not guaranteed.", qs:[
-  {q:"Kent skipped school and said he slept where?", opts:["The barn","A little room upstairs at the church","A friend's car","The library"], a:1},
-  {q:"How did Kent claim he got through the locked door?", ans:"By kicking the corner of the door."},
-  {q:"When Dad made him go to the church and prove it, how many times did the kick work?", ans:"Zero. He kicked it over and over."},
-  {q:"What was our family's name for Sunday afternoon activities?", opts:["The Den","The Pit","Family Hour","The Huddle"], a:1},
-  {q:"What usually happened in the Pit?", opts:["Board games","Wrestling","Scripture study","Naps"], a:1},
-  {q:'At a youth activity spaghetti dinner with everyone\'s hands tied together, boy, girl, boy, girl, which brother yelled "Food fight!"?', ans:"Keith"},
-  {q:"What ended up all over the church walls?", opts:["Jell-O","Spaghetti","Mashed potatoes","Whipped cream"], a:1}
- ]},
- { title:"Lost and Found", blurb:"Headcount, anyone?", qs:[
-  {q:'Leaving a water park, we heard a child screaming and Mom said, "That poor child\'s parents." Who was it?', ans:"Kent, left behind at the water park and chasing after us."},
-  {q:"On a camping trip in Missouri, who disappeared in the middle of the night and needed a search party?", ans:"Kimberly"},
-  {q:"When the search party found Kimberly, what was she doing?", opts:["Sleeping in the car","Hanging out with boys","Lost in the woods","At the camp store"], a:1}
- ]},
- { title:"The House Took a Beating", blurb:"Mom and Dad, we're sorry about the house.", qs:[
-  {q:"Two brothers were fighting and Dad broke it up. What did one of them cut his head on?", opts:["The doorknob","The bolt lock","The coffee table","The stair railing"], a:1},
-  {q:"One brother hid behind a door. What did the other brother use to poke holes through it?", opts:["His fists","A broom handle","A baseball bat","A hockey stick"], a:1},
-  {q:"Scott was so upset about one chore that he punched through a window. Which chore?", opts:["Doing the dishes","Mowing the lawn","Cleaning his room","Weeding the garden"], a:1, note:"He cut his arm."},
-  {q:"The brothers were locked in their room (lock on the outside, so the older kids could babysit). Which neighbor climbed onto the patio roof and stuck his face in the window?", ans:"Mickey"},
-  {q:"How was Mickey's face painted when he yelled at us to shut up?", opts:["Like a clown","Like the devil","Like a zombie","Camo face paint"], a:1}
- ]},
- { title:"Poor Paul", blurb:"The brothers' favorite target.", qs:[
-  {q:"Playing hide and go seek, where was Paul hiding when Mom and Dad came home?", ans:"Hanging off the balcony."},
-  {q:"What did Dad spank him with that day?", ans:"His shoe, still on his foot."},
-  {q:"The brothers dug a pool in the backyard. Who got drafted to test it first?", ans:"Paul"},
-  {q:"The brothers tied Paul upside down in his underwear to what?", opts:["The basketball hoop","The mailbox","The swing set","The clothesline"], a:1},
-  {q:"During a family game night, what secret got spilled to Mom and Dad about Paul?", opts:["A speeding ticket","A tattoo","A secret engagement","A wrecked car"], a:1, note:"Fitting, since we're playing a game right now."},
-  {q:"Which sibling spilled it?", ans:"Becky"}
- ]},
- { title:"Grown-Up Mischief", blurb:"We didn't all grow out of it.", qs:[
-  {q:"After Paul got kicked out of Rick's, what was his first plan for his couch?", opts:["Sell it","Soak it in gas and push it into an intersection","Leave it on the curb","Donate it"], a:1},
-  {q:"The brothers talked him out of that. What did they do instead?", opts:["Set it on fire on top of a snow pile","Took it to the dump","Moved it into Mom and Dad's basement","Sank it in a pond"], a:0},
-  {q:"Who showed up?", ans:"The whole town fire department."}
- ]},
- { title:"Family Firsts", blurb:"Somebody had to go first.", qs:[
-  {q:"Which of the kids was the first to get married?", ans:"Jenni"},
-  {q:"And which of the kids was the first to have a baby?", ans:"Jenni", note:"Jenni, leading the way."}
- ]},
- { title:"Most Likely To", blurb:"On the count of three, everyone points. Mom and Dad break ties.", vote:true, qs:[
-  {q:"Which sibling is most likely to remember your birthday?"},
-  {q:"If you're in jail, which sibling (not your spouse) is your one call?"},
-  {q:"Which sibling is most likely to show up late to family dinner?"},
-  {q:"Which sibling would Mom call first with family news?"},
-  {q:"Which sibling is most likely to start a food fight at a church activity?"},
-  {q:"Which sibling would survive longest on a deserted island?"},
-  {q:"Which sibling still has the most childhood stuff at Mom and Dad's house?"},
-  {q:"Which sibling is most likely to give the longest talk in sacrament meeting?"}
- ]},
- { title:"Final Question", blurb:"For all the marbles.", qs:[
-  {q:"Which grandkids wrote a school paper about these family stories and got accused of making them up?", ans:"Jenni's kids", note:"Everything in tonight's game is true."}
- ]}
-];
+const card = document.getElementById("card"), topBar = document.getElementById("top");
+let me = JSON.parse(localStorage.getItem("trivia_player") || "null");
+let st = { room:null, players:[], answers:[] }, viewKey = "", sending = false, watching = false;
 
-// Reorder options so the right answer lands on varied letters (fixed pattern, same every load).
-const PATTERN = [2,0,3,1,0,2,1,3,2,0,3,1];
-let pi = 0;
-ROUNDS.forEach(r => r.qs.forEach(q => {
-  if (!q.opts) return;
-  const target = PATTERN[pi++ % PATTERN.length] % q.opts.length;
-  const right = q.opts[q.a];
-  const others = q.opts.filter((_, i) => i !== q.a);
-  others.splice(target, 0, right);
-  q.opts = others; q.a = target;
-}));
+function showJoin(msg, name, offerRejoin) {
+  const pre = (new URLSearchParams(location.search).get("room") || (me && me.code) || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
+  topBar.innerHTML = ""; viewKey = "join";
+  card.innerHTML = `<div class="kicker">Merry Christmas</div><h1>Chalmers Family Trivia</h1>
+    <p class="sub">Enter the room code on the TV and your name.</p>
+    <label for="code">Room code</label><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" value="${esc(pre)}">
+    <label for="name">Your name</label><input id="name" maxlength="20" autocomplete="given-name" value="${esc(name || (me && me.name) || "")}">
+    ${msg ? `<p class="err">${esc(msg)}</p>` : ""}
+    <button class="primary big" id="join">Join the game</button>
+    ${offerRejoin ? `<button class="ghost big" id="rejoin">That's me, rejoin as ${esc(name)}</button>` : ""}`;
+  document.getElementById("join").onclick = () => join(false);
+  if (offerRejoin) document.getElementById("rejoin").onclick = () => join(true);
+}
+async function join(rejoin) {
+  const code = document.getElementById("code").value.trim().toUpperCase(), name = document.getElementById("name").value.trim();
+  if (code.length !== 4) return showJoin("The room code is 4 letters.", name);
+  if (!name) return showJoin("Please type your name.", name);
+  document.getElementById("join").disabled = true;
+  const { data, error } = await sb.rpc("trivia_join", { p_code: code, p_name: name, p_rejoin: !!rejoin });
+  if (error) {
+    const m = error.message || "";
+    if (m.includes("room not found")) return showJoin(`No game with code ${code}. Check the TV and try again.`, name);
+    if (m.includes("name taken")) return showJoin(`Someone already joined as ${name}. Pick another name, or rejoin if that was you.`, name, true);
+    return showJoin("Couldn't join: " + m, name);
+  }
+  me = { code, name, id: data[0].player_id, token: data[0].token };
+  localStorage.setItem("trivia_player", JSON.stringify(me));
+  history.replaceState(null, "", location.pathname);
+  enter();
+}
+function enter() {
+  viewKey = "";
+  if (!watching) { watching = true; watchRoom(me.code, refresh); setInterval(tick, 250); }
+  refresh();
+}
+function leave() { localStorage.removeItem("trivia_player"); me = null; location.reload(); }
 
-// Build slide list
-const slides = [{type:"title"}];
-let qn = 0;
-ROUNDS.forEach((r, ri) => {
-  slides.push({type:"round", r, ri});
-  r.qs.forEach(q => slides.push({type:"q", r, q, n: ++qn}));
-});
-slides.push({type:"end"});
-const TOTAL = qn;
+async function refresh() {
+  if (!me) return;
+  const s = await fetchState(me.code);
+  if (s.error || !me) return;
+  if (!s.room || !s.players.find(p => p.id === me.id)) { localStorage.removeItem("trivia_player"); const n = me.name; me = null; return showJoin("That game has ended. Join a new one.", n); }
+  // keep an answer we just sent even if the fetch raced ahead of it
+  const local = st.room && st.room.q_key === s.room.q_key ? st.answers.find(a => a.player_id === me.id && a.local) : null;
+  if (local && !s.answers.find(a => a.player_id === me.id)) s.answers.push(local);
+  st = s; render();
+}
+const slide = () => SLIDES[st.room.step] || SLIDES[0];
+const mine = () => st.answers.find(a => a.player_id === me.id);
 
-let i = 0, revealed = false;
-const card = document.getElementById("card"), bar = document.getElementById("bar");
-const L = "ABCD";
-const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function tick() {
+  const el = document.getElementById("tfill"), sec = document.getElementById("secs");
+  if (!el || !st.room) return;
+  const left = secondsLeft(st.room);
+  if (left == null) return;
+  el.style.width = (left / (st.room.duration_s || 20) * 100) + "%";
+  if (sec) sec.textContent = Math.ceil(left) + "s";
+}
+async function pick(choice) {
+  if (sending || mine()) return;
+  sending = true;
+  document.querySelectorAll(".choice").forEach(b => { b.disabled = true; b.classList.add(b.dataset.c === choice ? "picked" : "dim"); });
+  const s = slide();
+  const { data, error } = await sb.rpc("trivia_answer", { p_player: me.id, p_token: me.token, p_q_key: s.key, p_choice: choice });
+  sending = false;
+  if (error && (error.message || "").includes("not a player")) { const n = me.name; localStorage.removeItem("trivia_player"); me = null; return showJoin("You were signed in on another phone. Rejoin to keep playing.", n, true); }
+  if (data === "ok") st.answers.push({ player_id: me.id, choice, elapsed_ms: 0, points: 0, local: true });
+  const msg = document.getElementById("pmsg");
+  if (msg) msg.textContent = data === "ok" ? "Locked in. Watch the TV!" : (data === "late" ? "Time ran out on that one." : "Answers are closed for this one.");
+}
 
-function render(){
-  const s = slides[i]; revealed = false;
-  bar.style.width = (i/(slides.length-1)*100) + "%";
+function render() {
+  const r = st.room, s = slide(), my = st.players.find(p => p.id === me.id) || { score: 0 };
+  const rk = ranked(st.players).find(p => p.id === me.id);
+  topBar.innerHTML = `<span>${esc(me.name)} &middot; Room ${esc(me.code)}</span><span>${fmt(my.score)} pts${rk && st.players.length > 1 && r.phase !== "lobby" ? " &middot; " + ord(rk.rank) : ""}</span>`;
+  const live = r.phase === "reveal" || r.phase === "leaderboard" || r.phase === "end" || r.phase === "lobby";
+  const key = r.phase + ":" + r.step + ":" + (mine() ? "a" : "") + (live ? ":" + st.players.map(p => p.score).join(",") + ":" + st.answers.length + ":" + JSON.stringify(st.answers.map(a => a.points)) : "");
+  if (key === viewKey) return;
+  viewKey = key;
   let h = "";
-  if (s.type === "title") {
-    h = `<div class="round">Merry Christmas, Mom and Dad</div><h1>The Chalmers Family Trivia</h1>
-      <p class="sub">${TOTAL} questions from your kids. Every story is true. Some are still disputed.</p>
-      <div class="btns"><button class="primary" onclick="go(1)">Start</button></div>`;
+  if (r.phase === "lobby") {
+    h = `<div class="kicker">You're in</div><h2>Welcome, ${esc(me.name)}!</h2><p class="sub">Watch the TV. The game starts when the host is ready.</p>
+      <p class="me">${st.players.length} player${st.players.length === 1 ? "" : "s"} here: ${st.players.map(p => esc(p.name)).join(", ")}</p>
+      <button class="ghost" style="padding:10px 18px;margin-top:18px;font-size:14px" onclick="leave()">Not you? Leave</button>`;
+  } else if (s.type === "title") {
+    h = `<div class="kicker">Merry Christmas, Mom and Dad</div><h1>The Chalmers Family Trivia</h1><p class="sub">${TOTAL_Q} questions. Tap your answer as fast as you can. Faster right answers score more.</p>`;
   } else if (s.type === "round") {
-    h = `<div class="round">Round ${s.ri+1} of ${ROUNDS.length}</div><h2>${esc(s.r.title)}</h2>
-      <p class="sub">${esc(s.r.blurb)}</p>${nav(true)}`;
+    h = `<div class="kicker">Round ${s.ri + 1} of ${ROUNDS.length}</div><h2>${esc(s.r.title)}</h2><p class="sub">${esc(s.r.blurb)}</p>${s.r.vote ? `<p class="sub">Vote for a sibling each time. No points this round.</p>` : ""}`;
   } else if (s.type === "q") {
-    const q = s.q;
-    h = `<div class="round">${esc(s.r.title)}</div><div class="num">Question ${s.n} of ${TOTAL}</div>
-      <p class="q">${esc(q.q)}</p>`;
-    if (q.opts) h += `<div class="opts">${q.opts.map((o,k)=>`<div class="opt" data-k="${k}"><b>${L[k]}</b>${esc(o)}</div>`).join("")}</div>`;
-    if (!s.r.vote) {
-      const a = q.opts ? `${L[q.a]}) ${q.opts[q.a]}` : q.ans;
-      h += `<div class="answer" id="ans"><b>Answer:</b> ${esc(a)}${q.note?`<div class="note">${esc(q.note)}</div>`:""}${q.by?`<div class="tag">Shared by ${esc(q.by)}</div>`:""}</div>`;
+    h = `<div class="meta"><span>Question ${s.n} of ${TOTAL_Q}</span><span id="secs"></span></div>`;
+    if (r.phase === "question" && s.kind !== "open") h += `<div class="tbar"><div class="tfill" id="tfill"></div></div>`;
+    h += `<p class="q">${esc(s.q.q)}</p>`;
+    const a = mine();
+    if (r.phase === "question") {
+      if (s.kind === "mc") {
+        h += `<div class="choices">${s.q.opts.map((o, k) => `<button class="choice opt${L[k]} ${a ? (a.choice === String(k) ? "picked" : "dim") : ""}" data-c="${k}" ${a ? "disabled" : ""} onclick="pick('${k}')"><span class="L">${L[k]}</span><span>${esc(o)}</span></button>`).join("")}</div>`;
+      } else if (s.kind === "vote") {
+        const names = (r.names && r.names.length ? r.names : DEFAULT_NAMES);
+        h += `<div class="choices names">${names.map(n => `<button class="choice ${a ? (a.choice === n ? "picked" : "dim") : ""}" data-c="${esc(n)}" ${a ? "disabled" : ""} onclick="pick(this.dataset.c)">${esc(n)}</button>`).join("")}</div>`;
+      } else {
+        h += `<p class="sub">Shout your answer out loud! The host will reveal it and give points to everyone who got it.</p>`;
+      }
+      h += `<p class="me" id="pmsg">${a ? "Locked in. Watch the TV!" : ""}</p>`;
     } else {
-      h += `<div class="answer" id="ans"><b>One, two, three... point!</b></div>`;
+      if (s.kind === "mc") {
+        if (!a) h += `<div class="result bad">No answer</div>`;
+        else if (a.choice === String(s.q.a)) h += `<div class="result good">Correct!${a.points ? " +" + fmt(a.points) : ""}</div>`;
+        else h += `<div class="result bad">Not quite</div>`;
+      }
+      if (s.kind === "vote") {
+        const t = Object.entries(tally(st.answers)).sort((x, y) => y[1] - x[1]);
+        h += t.length ? `<div class="lb">${t.slice(0, 5).map(([n, c]) => `<div class="${a && a.choice === n ? "mine" : ""}"><span>${esc(n)}</span><span>${c} vote${c === 1 ? "" : "s"}</span></div>`).join("")}</div>` : `<p class="sub">No votes came in.</p>`;
+      } else {
+        h += `<div class="answer"><b>Answer:</b> ${esc(answerText(s))}${s.q.note ? `<div class="note">${esc(s.q.note)}</div>` : ""}${s.q.by ? `<div class="note">Shared by ${esc(s.q.by)}</div>` : ""}</div>`;
+      }
+      h += `<p class="me">You have ${fmt(my.score)} points.</p>`;
     }
-    h += nav(false);
-  } else {
-    h = `<div class="round">That's the game</div><h1>We love you, Mom and Dad.</h1>
-      <p class="sub">Thank you for raising ten kids who survived the Pit, the crickets, the couch fire and each other.<br><br>Merry Christmas.</p>
-      <div class="btns"><button class="ghost" onclick="i=0;render()">Play again</button></div>`;
+  } else if (s.type === "board" || s.type === "end") {
+    const list = ranked(st.players), meR = list.find(p => p.id === me.id);
+    h = s.type === "end"
+      ? `<div class="kicker">That's the game</div><h2>${meR && meR.rank === 1 ? "You won!" : "Thanks for playing!"}</h2>`
+      : `<div class="kicker">After round ${s.ri + 1}</div><h2>Scoreboard</h2>`;
+    h += meR ? `<p class="sub">You're in ${ord(meR.rank)} place with ${fmt(meR.score)} points.</p>` : "";
+    h += `<div class="lb">${list.slice(0, 10).map(p => `<div class="${p.id === me.id ? "mine" : ""}"><span>${ord(p.rank)} ${esc(p.name)}</span><span>${fmt(p.score)}</span></div>`).join("")}</div>`;
+    if (s.type === "end") h += `<p class="sub" style="margin-top:16px">Merry Christmas, Mom and Dad. We love you.</p>`;
   }
   card.innerHTML = h;
+  tick();
 }
-function nav(isRound){
-  return `<div class="btns">${i>0?`<button class="ghost" onclick="go(-1)">Back</button>`:""}
-    ${isRound?`<button class="primary" onclick="go(1)">Let's go</button>`:`<button class="primary" id="main" onclick="step()">Reveal</button>`}</div>`;
-}
-function reveal(){
-  const s = slides[i]; revealed = true;
-  const a = document.getElementById("ans"); if (a) a.classList.add("show");
-  if (s.q && s.q.opts) document.querySelectorAll(".opt").forEach(el => el.classList.add(+el.dataset.k===s.q.a?"right":"dim"));
-  const m = document.getElementById("main"); if (m) m.textContent = "Next";
-}
-function step(){ revealed ? go(1) : reveal(); }
-function go(d){ i = Math.max(0, Math.min(slides.length-1, i+d)); render(); }
-document.addEventListener("keydown", e => {
-  if (e.key==="ArrowRight"||e.key===" ") { e.preventDefault(); slides[i].type==="q" ? step() : go(1); }
-  if (e.key==="ArrowLeft") go(-1);
-});
-render();
+
+(async () => {
+  await syncClock();
+  const urlRoom = (new URLSearchParams(location.search).get("room") || "").toUpperCase();
+  if (me && (!urlRoom || urlRoom === me.code)) enter(); else showJoin();
+})();
 </script>
 </body>
 </html>
