@@ -66,7 +66,7 @@ let st = { room:null, players:[], answers:[] }, viewKey = "", sending = false, w
 
 function showJoin(msg, name, offerRejoin) {
   const pre = (new URLSearchParams(location.search).get("room") || (me && me.code) || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
-  topBar.innerHTML = ""; viewKey = "join";
+  topBar.innerHTML = ""; viewKey = "join"; document.getElementById("links").style.display = "";
   card.innerHTML = `<img src="cover.jpg" alt="The Chalmers family" style="display:block;max-width:100%;max-height:36vh;width:auto;height:auto;border-radius:12px;margin:0 auto 12px"><div class="kicker">Merry Christmas</div><h1>Chalmers Family Trivia</h1>
     <p class="sub">Enter the room code on the TV and your name.</p>
     <label for="code">Room code</label><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" value="${esc(pre)}">
@@ -99,6 +99,7 @@ async function join(rejoin) {
 let faceData = null;
 function showFace(changing) {
   topBar.innerHTML = ""; viewKey = "face"; faceData = null;
+  document.getElementById("links").style.display = "none"; // the big button in the card replaces it here
   card.innerHTML = `<div class="kicker">${changing ? "Your picture" : "One more thing"}</div><h2>Add your cartoon face</h2>
     <p class="sub">Take a selfie and it turns into a cartoon that shows next to your name on the TV.</p>
     <div class="facebox" id="facebox">${AV[me.id] ? `<img src="${esc(AV[me.id])}" alt="">` : `<span class="av ini">${esc(initials(me.name))}</span>`}</div>
@@ -131,7 +132,7 @@ function showFace(changing) {
   document.getElementById("skipFace").onclick = () => enter();
 }
 function enter() {
-  viewKey = "";
+  viewKey = ""; document.getElementById("links").style.display = "";
   if (!watching) { watching = true; watchRoom(me.code, refresh); setInterval(tick, 250); }
   refresh();
 }
