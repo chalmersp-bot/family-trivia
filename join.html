@@ -14,6 +14,7 @@
   .sub { font-size:18px; color:var(--muted); line-height:1.4; margin:0 0 16px; }
   .q { font-size:22px; line-height:1.3; margin:8px 0 16px; }
   label { display:block; text-align:left; font-family:Helvetica,Arial,sans-serif; font-size:15px; color:var(--muted); margin:12px 0 4px; }
+  .typed { display:grid; gap:10px; margin:6px 0 0; }
   input { width:100%; font-size:24px; padding:12px 14px; border-radius:12px; border:2px solid #e2dccb; font-family:Helvetica,Arial,sans-serif; }
   #code { text-transform:uppercase; letter-spacing:.2em; text-align:center; font-weight:700; }
   .big { width:100%; font-size:22px; padding:16px; margin-top:16px; }
@@ -112,6 +113,12 @@ function tick() {
   el.style.width = (left / (st.room.duration_s || 20) * 100) + "%";
   if (sec) sec.textContent = Math.ceil(left) + "s";
 }
+function sendTyped() {
+  const el = document.getElementById("typed"); const v = el ? el.value.trim() : "";
+  if (!v) { if (el) el.focus(); return; }
+  if (el) el.blur();
+  pick(v);
+}
 async function pick(choice) {
   if (sending || mine()) return;
   sending = true;
@@ -156,7 +163,10 @@ function render() {
         const names = (r.names && r.names.length ? r.names : DEFAULT_NAMES);
         h += `<div class="choices names">${names.map(n => `<button class="choice ${a ? (a.choice === n ? "picked" : "dim") : ""}" data-c="${esc(n)}" ${a ? "disabled" : ""} onclick="pick(this.dataset.c)">${esc(n)}</button>`).join("")}</div>`;
       } else {
-        h += `<p class="sub">Shout your answer out loud! The host will reveal it and give points to everyone who got it.</p>`;
+        h += a
+          ? `<div class="answer"><b>Your answer:</b> ${esc(a.choice)}</div>`
+          : `<form class="typed" onsubmit="event.preventDefault();sendTyped()"><input id="typed" type="text" maxlength="120" autocomplete="off" placeholder="Type your answer"><button type="submit" class="choice optD" style="justify-content:center">Send</button></form>
+             <p class="sub" style="margin-top:8px">Answers show on the TV when the host reveals it. The host gives points for anything close enough.</p>`;
       }
       h += `<p class="me" id="pmsg">${a ? "Locked in. Watch the TV!" : ""}</p>`;
     } else {
@@ -169,6 +179,7 @@ function render() {
         const t = Object.entries(tally(st.answers)).sort((x, y) => y[1] - x[1]);
         h += t.length ? `<div class="lb">${t.slice(0, 5).map(([n, c]) => `<div class="${a && a.choice === n ? "mine" : ""}"><span>${esc(n)}</span><span>${c} vote${c === 1 ? "" : "s"}</span></div>`).join("")}</div>` : `<p class="sub">No votes came in.</p>`;
       } else {
+        if (s.kind === "open") h += a ? `<p class="me">You said: ${esc(a.choice)}</p>` : `<p class="me">You didn't send an answer.</p>`;
         h += `<div class="answer"><b>Answer:</b> ${esc(answerText(s))}${s.q.note ? `<div class="note">${esc(s.q.note)}</div>` : ""}${s.q.by ? `<div class="note">Shared by ${esc(s.q.by)}</div>` : ""}</div>`;
       }
       if (s.q.img) h += `<img src="${esc(s.q.img)}" alt="" style="display:block;max-width:100%;border-radius:10px;margin:10px auto 0">`;
@@ -183,7 +194,12 @@ function render() {
     h += `<div class="lb">${list.slice(0, 10).map(p => `<div class="${p.id === me.id ? "mine" : ""}"><span>${ord(p.rank)} ${esc(p.name)}</span><span>${fmt(p.score)}</span></div>`).join("")}</div>`;
     if (s.type === "end") h += `<p class="sub" style="margin-top:16px">Merry Christmas, Mom and Dad. We love you.</p>`;
   }
+  // Keep what someone is typing when the page refreshes itself
+  const ti = document.getElementById("typed");
+  const keep = ti ? { v: ti.value, f: document.activeElement === ti, p: ti.selectionStart } : null;
   card.innerHTML = h;
+  const ti2 = document.getElementById("typed");
+  if (ti2 && keep) { ti2.value = keep.v; if (keep.f) { ti2.focus(); try { ti2.setSelectionRange(keep.p, keep.p); } catch (e) {} } }
   tick();
 }
 

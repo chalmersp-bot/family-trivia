@@ -24,6 +24,12 @@
   .chip { font-family:Helvetica,Arial,sans-serif; background:#fff; border:2px solid #e2dccb; border-radius:999px; padding:8px 16px; font-size:clamp(16px,1.6vw,22px); }
   .chip.on { background:#e7f6ea; border-color:#2e8b57; }
   button.chip { cursor:pointer; }
+  .tlist { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:10px; margin:8px 0 4px; }
+  .tans { text-align:left; font-family:Helvetica,Arial,sans-serif; background:#fff; border:2px solid #e2dccb; border-radius:14px; padding:10px 14px; cursor:pointer; }
+  .tans .nm { display:block; font-size:clamp(13px,1.2vw,17px); color:#6b6b6b; font-weight:700; }
+  .tans .tx { display:block; font-size:clamp(18px,1.8vw,26px); color:#1f2433; overflow-wrap:anywhere; }
+  .tans.none .tx { color:#aaa; font-style:italic; }
+  .tans.on { background:#e7f6ea; border-color:#2e8b57; } .tans .pts { color:#2e8b57; }
   textarea { width:100%; font-size:16px; font-family:Helvetica,Arial,sans-serif; border-radius:10px; border:2px solid #e2dccb; padding:10px; }
   .opts { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:0 0 20px; text-align:left; }
   .opt { color:#fff; border-radius:14px; padding:18px 20px; font-family:Helvetica,Arial,sans-serif; font-size:clamp(20px,2.4vw,32px); font-weight:600; display:flex; flex-wrap:wrap; align-items:center; gap:14px; transition:opacity .3s, transform .3s; }
@@ -149,7 +155,7 @@ function tick() {
   const left = secondsLeft(st.room);
   if (el) el.textContent = left == null ? "" : Math.ceil(left);
   const s = slide();
-  if (st.room.phase === "question" && s.type === "q" && s.kind !== "open" && !busy) {
+  if (st.room.phase === "question" && s.type === "q" && !busy) {
     const everyone = st.players.length > 0 && st.answers.length >= st.players.length;
     if ((left !== null && left <= 0) || everyone) reveal();
   }
@@ -195,7 +201,7 @@ function render() {
     if (s.q.list) h += `<div class="plist" style="justify-content:center;margin:-8px 0 20px">${s.q.list.map(n => `<span class="chip">${esc(n)}</span>`).join("")}</div>`;
     if (s.q.qimg) h += `<img src="${esc(s.q.qimg)}" alt="" style="display:block;max-width:100%;max-height:30vh;border-radius:10px;margin:-6px auto 18px">`;
     if (s.kind === "mc") h += `<div class="opts">${s.q.opts.map((o, k) => `<div class="opt opt${L[k]}" data-k="${k}"><span class="L">${L[k]}</span><span>${esc(o)}</span><span class="cnt" style="display:none"></span><div class="pk"></div></div>`).join("")}</div>`;
-    if (s.kind === "open" && r.phase === "question") h += `<p class="sub">Shout out your answers! Then reveal it and award points to everyone who got it.</p>`;
+    if (s.kind === "open" && r.phase === "question") h += `<p class="sub">Type your answer on your phone. Everyone's answers show when it's revealed.</p>`;
     if (s.kind === "vote" && r.phase === "question") h += `<p class="sub">Pick a sibling on your phone.</p>`;
     h += `<div id="revealBox"></div>`;
     h += r.phase === "question"
@@ -241,7 +247,7 @@ function dynamic() {
   }
   if (s.type !== "q") return;
   const a = document.getElementById("answered");
-  if (a) a.textContent = s.kind === "open" ? "" : `${st.answers.length} of ${st.players.length} answered`;
+  if (a) a.textContent = `${st.answers.length} of ${st.players.length} answered`;
   if (r.phase !== "reveal") return;
   const t = tally(st.answers), box = document.getElementById("revealBox");
   if (s.kind === "mc") {
@@ -261,13 +267,16 @@ function dynamic() {
     const max = Math.max(1, ...list.map(x => x[1]));
     setHTML(box, list.length ? `<div class="bars">${list.map(([n, c], i) => `<div class="barrow ${c === max ? "top" : ""}"><span class="nm">${esc(n)}</span><span class="track"><span class="fill" style="display:block;width:${c / max * 100}%"></span></span><span class="val">${c} vote${c === 1 ? "" : "s"}</span></div>`).join("")}</div>` : `<p class="sub">No votes came in. On the count of three, everyone point!</p>`);
   } else {
-    setHTML(box, answerBox(s) + `<div class="small muted" style="margin:6px 0">Tap everyone who got it right to give them 500 points. Tap again to take it back.</div><div class="plist" id="award" style="justify-content:center"></div>`);
+    setHTML(box, answerBox(s) + `<div class="small muted" style="margin:6px 0">Tap everyone who got it right or close enough to give them 500 points. Tap again to take it back.</div><div class="tlist" id="award"></div>`);
     renderAward();
   }
 }
 function renderAward() {
   const el = document.getElementById("award"); if (!el) return;
-  setHTML(el, st.players.map(p => `<button class="chip ${awarded[p.id] ? "on" : ""}" onclick="toggleAward('${p.id}')">${esc(p.name)}${awarded[p.id] ? " +500" : ""}</button>`).join("") || `<span class="muted sans">No players yet.</span>`);
+  // Each player's typed answer, in the order they answered; players with no answer last
+  const ans = {}; st.answers.forEach(x => { ans[x.player_id] = x; });
+  const order = st.players.slice().sort((x, y) => (ans[x.id] ? ans[x.id].elapsed_ms : 1e12) - (ans[y.id] ? ans[y.id].elapsed_ms : 1e12));
+  setHTML(el, order.map(p => `<button class="tans ${awarded[p.id] ? "on" : ""} ${ans[p.id] ? "" : "none"}" onclick="toggleAward('${p.id}')"><span class="nm">${esc(p.name)}${awarded[p.id] ? ` <span class="pts">+500</span>` : ""}</span><span class="tx">${ans[p.id] ? esc(ans[p.id].choice) : "No answer"}</span></button>`).join("") || `<span class="muted sans">No players yet.</span>`);
 }
 function setHTML(el, html) { if (el && el._h !== html) { el.innerHTML = html; el._h = html; } }
 function answerBox(s) {
