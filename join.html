@@ -108,7 +108,7 @@ function showFace(changing) {
     <input id="cam" type="file" accept="image/*" capture="user" style="display:none">
     <button class="primary big" id="useFace" style="display:none">Use this picture</button>
     <button class="ghost big" id="skipFace">${changing ? "Back to the game" : "Skip, go to the game"}</button>
-    <a class="ghost big homebtn" href="./">Back to the start page</a>`;
+    <a class="ghost big homebtn" href="./">Let's Play!</a>`;
   document.getElementById("cam").onchange = async e => {
     const f = e.target.files && e.target.files[0]; if (!f) return;
     const err = document.getElementById("faceErr"); err.textContent = "Making your cartoon...";
