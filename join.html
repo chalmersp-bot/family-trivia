@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chalmers Family Trivia</title>
-<link rel="stylesheet" href="game.css?v=pick2">
+<link rel="stylesheet" href="game.css?v=pick3">
 <style>
   .wrap { justify-content:flex-start; padding:16px 14px 28px; }
   .card { max-width:560px; padding:24px 18px; }
@@ -74,9 +74,9 @@
   <div class="links" id="links" style="display:none"><a href="./">Back to the start page</a></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="data.js?v=pick2"></script>
-<script src="common.js?v=pick2"></script>
-<script src="face.js?v=pick2"></script>
+<script src="data.js?v=pick3"></script>
+<script src="common.js?v=pick3"></script>
+<script src="face.js?v=pick3"></script>
 <script>
 const card = document.getElementById("card"), topBar = document.getElementById("top");
 let me = JSON.parse(localStorage.getItem("trivia_player") || "null");
@@ -256,7 +256,7 @@ function render() {
   const rk = ranked(st.players).find(p => p.id === me.id);
   topBar.innerHTML = `<span>${esc(me.name)} &middot; Room ${esc(me.code)}</span><span>${fmt(my.score)} pts${rk && st.players.length > 1 && r.phase !== "lobby" ? " &middot; " + ord(rk.rank) : ""}</span>`;
   const live = r.phase === "reveal" || r.phase === "leaderboard" || r.phase === "end" || r.phase === "lobby";
-  const key = r.phase + ":" + r.step + ":" + (mine() ? "a" : "") + (r.phase === "lobby" ? ":" + st.players.map(p => p.id.slice(0, 4) + (p.avatar_v || 0)).join(",") : "") + (live ? ":" + st.players.map(p => p.score).join(",") + ":" + st.answers.length + ":" + JSON.stringify(st.answers.map(a => a.points)) : "");
+  const key = r.phase + ":" + r.step + ":" + (mine() ? "a" : "") + (r.phase === "lobby" ? ":" + st.players.map(p => p.id.slice(0, 4) + (p.avatar_v || 0)).join(",") : "") + ":" + sel.join("") + (live ? ":" + st.players.map(p => p.score).join(",") + ":" + st.answers.length + ":" + JSON.stringify(st.answers.map(a => a.points)) : "");
   if (key === viewKey) return;
   viewKey = key;
   let h = "";
@@ -283,7 +283,7 @@ function render() {
       if (s.kind === "mc" && Array.isArray(s.q.a)) {
         if (selKey !== s.key) { sel = []; selKey = s.key; }
         h += `<div class="choices">${s.q.opts.map((o, k) => `<button class="choice opt${L[k]} ${a ? (choiceHas(a.choice, k) ? "picked" : "dim") : (sel.includes(k) ? "picked" : "")}" data-c="${k}" ${a ? "disabled" : ""} onclick="toggle2(${k})"><span class="L">${L[k]}</span><span>${esc(o)}</span></button>`).join("")}</div>`;
-        if (!a) h += `<button class="choice optD" style="justify-content:center;margin-top:10px" ${sel.length === 2 ? "" : "disabled"} onclick="send2()">${sel.length === 2 ? "Lock in my two" : "Pick " + (2 - sel.length) + " more"}</button>`;
+        if (!a) h += `<button class="choice lock" style="justify-content:center;width:100%;margin-top:12px;background:var(--ink);color:#fff;${sel.length === 2 ? "" : "opacity:.45;"}" ${sel.length === 2 ? "" : "disabled"} onclick="send2()">${sel.length === 2 ? "Lock in my two" : "Pick " + (2 - sel.length) + " more"}</button>`;
       } else if (s.kind === "mc") {
         h += `<div class="choices">${s.q.opts.map((o, k) => `<button class="choice opt${L[k]} ${a ? (a.choice === String(k) ? "picked" : "dim") : ""}" data-c="${k}" ${a ? "disabled" : ""} onclick="pick('${k}')"><span class="L">${L[k]}</span><span>${esc(o)}</span></button>`).join("")}</div>`;
       } else if (s.kind === "vote") {
