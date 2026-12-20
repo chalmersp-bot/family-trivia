@@ -95,7 +95,7 @@ function showSelfie(changing) {
     <div class="facebox">${pic}</div>
     <p class="err" id="faceErr"></p>
     ${faceData
-      ? `<button class="big go" id="nextBtn">${next}</button>${camInput()}<p style="margin:16px 0 0"><label for="cam" class="sans" style="display:inline;color:var(--muted);font-size:16px;text-decoration:underline;cursor:pointer">Retake the selfie</label></p>`
+      ? `<button class="big ${changing ? "go" : "optB"}" id="nextBtn" style="color:#fff;font-weight:700">${next}</button>${camInput()}<p style="margin:16px 0 0"><label for="cam" class="sans" style="display:inline;color:var(--muted);font-size:16px;text-decoration:underline;cursor:pointer">Retake the selfie</label></p>`
       : `<label class="btn big optB" for="cam">Take a selfie</label>${camInput()}${smallLink("skip", changing ? "Back to the game" : "Skip the picture")}`}`;
   wireCam(() => showSelfie(changing));
   if (faceData) document.getElementById("nextBtn").onclick = changing ? saveFace : () => showName();
@@ -114,7 +114,7 @@ function showName(msg, name, offerRejoin, askCode) {
   topBar.innerHTML = needCode ? "" : `<span>Room ${esc(joinCode)}</span><span></span>`;
   viewKey = "join"; hideLinks();
   const nm = name != null ? name : (me && me.name) || "";
-  card.innerHTML = `<div class="facebox">${faceData ? `<img src="${faceData}" alt="Your cartoon">` : `<img src="cover.jpg" alt="">`}</div>
+  card.innerHTML = `<h2>What's your name?</h2><div class="facebox" style="margin-top:6px">${faceData ? `<img src="${faceData}" alt="Your cartoon">` : `<img src="cover.jpg" alt="">`}</div>
     ${needCode ? `<label for="code">Room code on the TV</label><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" value="${esc(joinCode)}">` : ""}
     <label for="name">Your name</label><input id="name" maxlength="20" autocomplete="given-name" value="${esc(nm)}">
     ${msg ? `<p class="err">${esc(msg)}</p>` : ""}
