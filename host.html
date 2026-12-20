@@ -17,7 +17,8 @@
   .lobby { display:grid; grid-template-columns: 1.2fr 1fr; gap:28px; text-align:left; align-items:start; }
   .code { font-family:Helvetica,Arial,sans-serif; font-size:clamp(64px,10vw,140px); font-weight:800; letter-spacing:.12em; color:var(--accent); line-height:1; margin:6px 0 10px; }
   .url { font-family:Helvetica,Arial,sans-serif; font-size:clamp(18px,2vw,28px); }
-  .qr svg { width:220px; height:220px; background:#fff; border-radius:12px; padding:8px; }
+  .cover { display:block; width:auto; height:auto; border-radius:12px; margin:0 auto 18px; }
+  .qr svg { width:180px; height:180px; background:#fff; border-radius:12px; padding:8px; }
   .plist { display:flex; flex-wrap:wrap; gap:10px; margin-top:10px; }
   .chip { font-family:Helvetica,Arial,sans-serif; background:#fff; border:2px solid #e2dccb; border-radius:999px; padding:8px 16px; font-size:clamp(16px,1.6vw,22px); }
   .chip.on { background:#e7f6ea; border-color:#2e8b57; }
@@ -165,6 +166,7 @@ function render() {
         <div class="kicker" style="margin-top:18px">Players (<span id="pcount">0</span>)</div>
         <div class="plist" id="plist"></div>
       </div><div style="text-align:center">
+        <img src="cover.jpg" alt="The Chalmers family" class="cover" style="max-width:100%;max-height:300px;margin-bottom:14px">
         <div class="qr" id="qr"></div><div class="small muted">Or scan to join</div>
         <details style="margin-top:18px;text-align:left"><summary class="small">Names for the Most Likely To round</summary>
           <textarea id="names" rows="4"></textarea>
@@ -174,7 +176,8 @@ function render() {
       </div></div>
       <div class="btns"><button class="primary" onclick="setStep(0)">Start the game</button></div>`;
   } else if (s.type === "title") {
-    h = `<div class="kicker">Merry Christmas, Mom and Dad</div><h1>The Chalmers Family Trivia</h1>
+    h = `<img src="cover.jpg" alt="The Chalmers family" class="cover" style="max-width:620px;max-height:42vh">
+      <div class="kicker">Merry Christmas, Mom and Dad</div><h1>The Chalmers Family Trivia</h1>
       <p class="sub">${TOTAL_Q} questions from your kids. Every story is true. Some are still disputed.<br>Answer on your phone. Faster right answers score more.</p>${nav("Let's go")}`;
   } else if (s.type === "round") {
     const how = s.r.vote ? "Vote on your phone. Results show on the TV. No points this round, just bragging rights." : "";
