@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Host: Chalmers Family Trivia</title>
-<link rel="stylesheet" href="game.css?v=pod2">
+<link rel="stylesheet" href="game.css?v=rounds1">
 <style>
   .card { max-width:1200px; padding:36px 44px; }
   h1 { font-size:clamp(36px,5.5vw,72px); margin:0 0 12px; }
@@ -64,8 +64,8 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="data.js?v=pod2"></script>
-<script src="common.js?v=pod2"></script>
+<script src="data.js?v=rounds1"></script>
+<script src="common.js?v=rounds1"></script>
 <script>
 const card = document.getElementById("card");
 const BASE = location.origin + location.pathname.replace(/host\.html.*$/, "");
@@ -214,12 +214,12 @@ function render() {
     h = `<img src="cover.jpg" alt="The Chalmers family" class="cover" style="max-width:620px;max-height:42vh">
       <div class="kicker">Merry Christmas, Mom and Dad</div><h1>The Chalmers Family Trivia</h1>
       <div class="star">Starring Mom (Sweet Sally) and Dad (Big Al)</div>
-      <p class="sub">${TOTAL_Q} questions from your kids. Every story is true. Some are still disputed.<br>Answer on your phone. Faster right answers score more.</p>${nav("Let's go")}`;
+      <p class="sub">${TOTAL_Q} questions from your kids, in ${GAMES.length} rounds of about ${ROUND_SIZE}. Every story is true. Some are still disputed.<br>Answer on your phone. Faster right answers score more.</p>${nav("Let's go")}`;
   } else if (s.type === "round") {
     const how = s.r.vote ? "Vote on your phone. Results show on the TV. No points this round, just bragging rights." : "";
-    h = `<div class="kicker">Round ${s.ri + 1} of ${ROUNDS.length}</div><h2>${esc(s.r.title)}</h2><p class="sub">${esc(s.r.blurb)}${how ? "<br>" + how : ""}</p>${nav("Start round")}`;
+    h = `<div class="kicker">${s.first ? `Round ${s.gi + 1} of ${GAMES.length} &middot; ${GAMES[s.gi].length} questions` : "Next up"}</div><h2>${esc(s.r.title)}</h2><p class="sub">${esc(s.r.blurb)}${how ? "<br>" + how : ""}</p>${nav(s.first ? `Start round ${s.gi + 1}` : "Let's go")}`;
   } else if (s.type === "q") {
-    h = `<div class="status"><span>${esc(s.r.title)} &middot; Question ${s.n} of ${TOTAL_Q}</span><span id="answered"></span><span class="timer" id="timer"></span></div>
+    h = `<div class="status"><span>Round ${s.gi + 1} &middot; ${esc(s.r.title)} &middot; Question ${s.gn} of ${s.gsize}</span><span id="answered"></span><span class="timer" id="timer"></span></div>
       <p class="q">${esc(s.q.q)}</p>`;
     if (s.q.list) h += `<div class="plist" style="justify-content:center;margin:-8px 0 20px">${s.q.list.map(n => `<span class="chip">${esc(n)}</span>`).join("")}</div>`;
     if (s.q.sub) h += `<p class="sub" style="margin-top:-10px">${esc(s.q.sub)}</p>`;
@@ -234,10 +234,15 @@ function render() {
       ? nav(s.q.memory ? "Show everyone's memories" : s.kind === "open" ? "Reveal answer" : "Reveal now")
       : nav(st.room.step + 1 < SLIDES.length && SLIDES[st.room.step + 1].type === "board" ? "Show scores" : "Next");
   } else if (s.type === "board") {
-    h = `<div class="kicker">After round ${s.ri + 1}: ${esc(s.r.title)}</div><h2>Leaderboard</h2>${podium(ranked(st.players))}${nav("Next round")}`;
+    const pts = roundPoints(code, s, () => { if (viewKey === st.room.phase + ":" + st.room.step) { viewKey = null; render(); } });
+    const all = ranked(st.players);
+    h = `<div class="kicker">End of round ${s.gi + 1} of ${GAMES.length}</div><h2>${pts ? (roundRanked(st.players, pts)[0] ? `Round ${s.gi + 1} winner` : "Round scores") : "Adding up the round..."}</h2>
+      ${pts ? podium(roundRanked(st.players, pts), true) : ""}
+      <div class="kicker" style="margin:12px 0 8px">Overall standings</div>${overall(all)}
+      <div class="btns"><button class="ghost" onclick="back()">Back</button>${s.last ? `<button class="primary" id="main" onclick="next()">See the final results</button>` : `<button class="ghost" onclick="if(confirm('End the game now and show the final results?')) setStep(SLIDES.length - 1)">End the game</button><button class="primary" id="main" onclick="next()">Start round ${s.gi + 2}</button>`}</div>`;
   } else if (s.type === "end") {
     const top = ranked(st.players);
-    h = `<div class="kicker">That's the game</div><h1>We love you, Mom and Dad.</h1>
+    h = `<div class="kicker">That's the game &middot; Overall winner</div><h1>We love you, Mom and Dad.</h1>
       <p class="sub">Thank you for raising ten kids who survived the Pit, the crickets, the couch fire and each other. Merry Christmas.</p>
       ${top.length ? podium(top) : ""}
       ${MEM_Q.length ? `<div class="btns"><button class="primary" id="saveMem" onclick="openKeepsake()">See our memories</button></div><p class="small muted" style="margin:-4px 0 10px">Your memories are saved. This opens the keepsake pictures to download.</p>` : ""}
@@ -259,12 +264,15 @@ function nav(label) {
   return `<div class="btns">${st.room.step > 0 ? `<button class="ghost" onclick="back()">Back</button>` : ""}<button class="primary" id="main" onclick="next()">${label}</button></div>`;
 }
 // Top three on a podium, revealed 3rd, then 2nd, then 1st; everyone else listed below
-function podium(list) {
+function podium(list, noRest) {
   if (!list.length) return `<p class="sub">No players yet.</p>`;
   const col = (p, cls, delay) => p ? `<div class="pcol ${cls}" style="animation-delay:${delay}s"><div class="who">${face(p.id, p.name, "big")}<span class="pn">${esc(p.name)}</span><span class="ps">${fmt(p.score)}</span></div><div class="step">${ord(p.rank)}</div></div>` : `<div class="pcol ${cls} empty"></div>`;
-  const rest = list.slice(3);
+  const rest = noRest ? [] : list.slice(3);
   return `<div class="podium2">${col(list[1], "p2", 1.6)}${col(list[0], "p1", 2.9)}${col(list[2], "p3", 0.4)}</div>` +
     (rest.length ? `<div class="podrest" style="animation-delay:${list.length > 2 ? 3.8 : 2.4}s">${rest.map(p => `<div class="pr"><span class="rk">${ord(p.rank)}</span>${face(p.id, p.name)}<span class="nm">${esc(p.name)}</span><span class="sc">${fmt(p.score)}</span></div>`).join("")}</div>` : "");
+}
+function overall(list) {
+  return `<div class="podrest" style="animation-delay:3.8s">${list.map(p => `<div class="pr"><span class="rk">${ord(p.rank)}</span>${face(p.id, p.name)}<span class="nm">${esc(p.name)}</span><span class="sc">${fmt(p.score)}</span></div>`).join("")}</div>`;
 }
 function bars(list) {
   if (!list.length) return `<p class="sub">No players yet.</p>`;

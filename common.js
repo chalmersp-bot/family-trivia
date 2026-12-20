@@ -151,3 +151,18 @@ function memoryWall(answers, players, mine) {
   if (!list.length) return `<p class="sub">No memories came in. Go around the room and share them out loud!</p>`;
   return `<div class="memwall">${list.map(a => `<div class="mem ${a.player_id === mine ? "mine" : ""}"><div class="who">${face(a.player_id, nm(a.player_id))}<span>${esc(nm(a.player_id))}</span></div><div class="tx">${esc(a.choice)}</div></div>`).join("")}</div>`;
 }
+// Points each player scored in one round of about 20 questions (from their answers), cached once loaded.
+const ROUND_PTS = {};
+function roundPoints(code, s, onReady) {
+  const k = code + ":" + s.gi;
+  if (ROUND_PTS[k]) return ROUND_PTS[k];
+  if (ROUND_PTS[k] === undefined) {
+    ROUND_PTS[k] = null;
+    sb.from("trivia_answers").select("player_id,points").eq("room_code", code).in("q_key", s.keys).then(({ data }) => {
+      const m = {}; (data || []).forEach(a => { m[a.player_id] = (m[a.player_id] || 0) + (a.points || 0); });
+      ROUND_PTS[k] = m; if (onReady) onReady();
+    });
+  }
+  return null;
+}
+function roundRanked(players, pts) { return ranked(players.map(p => Object.assign({}, p, { score: pts[p.id] || 0 }))); }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chalmers Family Trivia</title>
-<link rel="stylesheet" href="game.css?v=pod2">
+<link rel="stylesheet" href="game.css?v=rounds1">
 <style>
   .wrap { justify-content:flex-start; padding:16px 14px 28px; }
   .card { max-width:560px; padding:24px 18px; }
@@ -74,9 +74,9 @@
   <div class="links" id="links" style="display:none"><a href="./">Back to the start page</a></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="data.js?v=pod2"></script>
-<script src="common.js?v=pod2"></script>
-<script src="face.js?v=pod2"></script>
+<script src="data.js?v=rounds1"></script>
+<script src="common.js?v=rounds1"></script>
+<script src="face.js?v=rounds1"></script>
 <script>
 const card = document.getElementById("card"), topBar = document.getElementById("top");
 let me = JSON.parse(localStorage.getItem("trivia_player") || "null");
@@ -261,9 +261,9 @@ function render() {
   } else if (s.type === "title") {
     h = `<img src="cover.jpg" alt="The Chalmers family" style="display:block;max-width:100%;max-height:36vh;width:auto;height:auto;border-radius:12px;margin:0 auto 12px"><div class="kicker">Merry Christmas, Mom and Dad</div><h1>The Chalmers Family Trivia</h1><p class="me" style="font-weight:700;color:var(--accent);margin:0 0 10px">Starring Mom (Sweet Sally) and Dad (Big Al)</p><p class="sub">${TOTAL_Q} questions. Tap your answer as fast as you can. Faster right answers score more.</p>`;
   } else if (s.type === "round") {
-    h = `<div class="kicker">Round ${s.ri + 1} of ${ROUNDS.length}</div><h2>${esc(s.r.title)}</h2><p class="sub">${esc(s.r.blurb)}</p>${s.r.vote ? `<p class="sub">Vote for a sibling each time. No points this round.</p>` : ""}`;
+    h = `<div class="kicker">${s.first ? `Round ${s.gi + 1} of ${GAMES.length}` : "Next up"}</div><h2>${esc(s.r.title)}</h2><p class="sub">${esc(s.r.blurb)}</p>${s.r.vote ? `<p class="sub">Vote for a sibling each time. No points this round.</p>` : ""}`;
   } else if (s.type === "q") {
-    h = `<div class="meta"><span>Question ${s.n} of ${TOTAL_Q}</span><span id="secs"></span></div>`;
+    h = `<div class="meta"><span>Round ${s.gi + 1} &middot; Question ${s.gn} of ${s.gsize}</span><span id="secs"></span></div>`;
     if (r.phase === "question" && s.kind !== "open") h += `<div class="tbar"><div class="tfill" id="tfill"></div></div>`;
     h += `<p class="q">${esc(s.q.q)}</p>`;
     if (s.q.sub && r.phase === "question") h += `<p class="sub" style="margin-top:-6px">${esc(s.q.sub)}</p>`;
@@ -312,8 +312,15 @@ function render() {
     const list = ranked(st.players), meR = list.find(p => p.id === me.id);
     h = s.type === "end"
       ? `<div class="kicker">That's the game</div><h2>${meR && meR.rank === 1 ? "You won!" : "Thanks for playing!"}</h2>`
-      : `<div class="kicker">After round ${s.ri + 1}</div><h2>Leaderboard</h2>`;
-    h += meR ? `<p class="sub">You're in ${ord(meR.rank)} place with ${fmt(meR.score)} points.</p>` : "";
+      : `<div class="kicker">End of round ${s.gi + 1} of ${GAMES.length}</div><h2>Round ${s.gi + 1} scores</h2>`;
+    if (s.type === "board") {
+      const pts = roundPoints(st.room.code, s, () => render());
+      if (pts) {
+        const rr = roundRanked(st.players, pts), w = rr.filter(p => p.rank === 1 && p.score > 0);
+        h += `<p class="sub">${w.length ? `Round winner: <b>${w.map(p => esc(p.name)).join(" and ")}</b>` : "No points this round."} You scored ${fmt(pts[me.id] || 0)} this round.</p><div class="kicker" style="margin-top:6px">Overall</div>`;
+      }
+    }
+    h += meR ? `<p class="sub">You're in ${ord(meR.rank)} place overall with ${fmt(meR.score)} points.</p>` : "";
     h += `<div class="lb">${list.map(p => `<div class="${p.id === me.id ? "mine" : ""}"><span>${ord(p.rank)}&nbsp;${face(p.id, p.name)}${esc(p.name)}</span><span>${fmt(p.score)}</span></div>`).join("")}</div>`;
     if (s.type === "end") h += `<p class="sub" style="margin-top:16px">Merry Christmas, Mom and Dad. We love you.</p>`;
   }
