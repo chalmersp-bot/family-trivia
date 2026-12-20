@@ -132,7 +132,7 @@ function starPts(cx, cy, R, r) { const p = []; for (let i = 0; i < 10; i++) { co
 function poly(c, pts) { c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); c.fill(); }
 
 function treeArt(items) {
-  const W = 1500, H = 2000, cx = W / 2;
+  const W = 1500, H = 1830, cx = W / 2;
   const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
   const ctx = cv.getContext("2d"); ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
   const top = title(ctx, W, "Our Favorite Christmas Memories", SUBTITLE), sy = top + 70;

@@ -2,7 +2,7 @@
 """Make the family memories keepsake pictures from a finished game.
 
 Usage:
-  python3 tools/keepsake.py ROOM_CODE [out_dir]      # reads answers from Supabase (trivia_memories)
+  python3 tools/keepsake.py ROOM_CODE [out_dir]      # reads answers from Supabase (trivia_memories) over HTTPS
   python3 tools/keepsake.py --json answers.json [out_dir]
 answers.json: {"family": [{"name": "...", "text": "..."}], "christmas": [...]}
 
@@ -128,7 +128,7 @@ def star(cx, cy, R, r):
     return [(cx + (R if i % 2 == 0 else r) * math.sin(i * math.pi / 5), cy - (R if i % 2 == 0 else r) * math.cos(i * math.pi / 5)) for i in range(10)]
 
 def tree_png(items, sub, path, seed=11):
-    W, H = 1500, 2000
+    W, H = 1500, 1830
     img = Image.new("RGB", (W, H), BG)
     top = title(img, "Our Favorite Christmas Memories", sub)
     cx = W // 2
