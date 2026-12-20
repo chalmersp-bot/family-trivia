@@ -248,16 +248,23 @@ function dynamic() {
   if (s.type !== "q") return;
   const a = document.getElementById("answered");
   if (a) a.textContent = `${st.answers.length} of ${st.players.length} answered`;
-  if (r.phase !== "reveal") return;
+  // Who picked a choice, fastest first
+  const pickers = k => st.answers.filter(x => x.choice === String(k)).sort((x, y) => x.elapsed_ms - y.elapsed_ms)
+    .map(x => (st.players.find(p => p.id === x.player_id) || {}).name).filter(Boolean);
+  if (r.phase !== "reveal") {
+    // Multiple choice: show each person's pick live while answers come in
+    if (s.kind === "mc") document.querySelectorAll(".opt").forEach(el => {
+      setHTML(el.querySelector(".pk"), pickers(+el.dataset.k).map(n => `<span>${esc(n)}</span>`).join(""));
+    });
+    return;
+  }
   const t = tally(st.answers), box = document.getElementById("revealBox");
   if (s.kind === "mc") {
     document.querySelectorAll(".opt").forEach(el => {
       const k = +el.dataset.k; el.classList.add(k === s.q.a ? "right" : "dim");
       const c = el.querySelector(".cnt"); c.style.display = ""; c.textContent = t[String(k)] || 0;
-      // Who picked this choice, fastest first
-      const who = st.answers.filter(x => x.choice === String(k)).sort((x, y) => x.elapsed_ms - y.elapsed_ms)
-        .map(x => (st.players.find(p => p.id === x.player_id) || {}).name).filter(Boolean);
-      setHTML(el.querySelector(".pk"), who.map(n => `<span>${esc(n)}</span>`).join(""));
+      // On the reveal, only the right answer keeps its names
+      setHTML(el.querySelector(".pk"), k === s.q.a ? pickers(k).map(n => `<span>${esc(n)}</span>`).join("") : "");
     });
     const winners = st.answers.filter(x => x.points > 0).sort((x, y) => x.elapsed_ms - y.elapsed_ms);
     const nameOf = id => (st.players.find(p => p.id === id) || {}).name || "";
