@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Host: Chalmers Family Trivia</title>
-<link rel="stylesheet" href="game.css?v=plate1">
+<link rel="stylesheet" href="game.css?v=auto1">
 <style>
   .card { max-width:1200px; padding:36px 44px; }
   h1 { font-size:clamp(36px,5.5vw,72px); margin:0 0 12px; }
@@ -67,8 +67,8 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="data.js?v=plate1"></script>
-<script src="common.js?v=plate1"></script>
+<script src="data.js?v=auto1"></script>
+<script src="common.js?v=auto1"></script>
 <script>
 const card = document.getElementById("card");
 const BASE = location.origin + location.pathname.replace(/host\.html.*$/, "");
@@ -126,7 +126,14 @@ async function setStep(n) {
 async function reveal() {
   if (busy || st.room.phase !== "question") return;
   busy = true; const s = slide();
-  await call("trivia_reveal", { p_q_key: s.key, p_correct: s.kind === "mc" ? String(s.q.a) : null });
+  if (s.kind === "open") {
+    // Score every typed answer that matches the accepted answers (the server scores a question only once)
+    const fresh = await fetchState(code);
+    const hits = (fresh.answers || []).filter(a => matchOpen(s.q, a.choice)).map(a => a.player_id);
+    await call("trivia_reveal_open", { p_q_key: s.key, p_players: hits });
+  } else {
+    await call("trivia_reveal", { p_q_key: s.key, p_correct: s.kind === "mc" ? String(s.q.a) : null });
+  }
   busy = false; refresh();
 }
 async function back() {
@@ -146,6 +153,12 @@ function next() {
   setStep(st.room.step + 1);
 }
 async function toggleAward(pid) {
+  const a = st.answers.find(x => x.player_id === pid);
+  if (a) {   // a typed answer: its points live on the server, so a reload can't double them
+    const on = !(a.points > 0); a.points = on ? 500 : 0; renderAward();
+    await call("trivia_set_open_points", { p_q_key: slide().key, p_player: pid, p_on: on });
+    return refresh();
+  }
   const on = !awarded[pid]; awarded[pid] = on; renderAward();
   await call("trivia_award", { p_player: pid, p_points: on ? 500 : -500 });
 }
@@ -276,7 +289,7 @@ function dynamic() {
     const max = Math.max(1, ...list.map(x => x[1]));
     setHTML(box, list.length ? `<div class="bars">${list.map(([n, c], i) => `<div class="barrow ${c === max ? "top" : ""}"><span class="nm">${esc(n)}</span><span class="track"><span class="fill" style="display:block;width:${c / max * 100}%"></span></span><span class="val">${c} vote${c === 1 ? "" : "s"}</span></div>`).join("")}</div>` : `<p class="sub">${s.q.names ? "No votes came in. Vote out loud on the count of three!" : "No votes came in. On the count of three, everyone point!"}</p>`);
   } else {
-    setHTML(box, answerBox(s) + `<div class="small muted" style="margin:6px 0">Tap everyone who got it right or close enough to give them 500 points. Tap again to take it back.</div><div class="tlist" id="award"></div>`);
+    setHTML(box, answerBox(s) + `<div class="small muted" style="margin:6px 0">${s.q.noauto ? "Tap everyone who got it right or close enough to give them 500 points. Tap again to take it back." : "Green answers matched and got 500 points. Tap any answer to give or take back 500 points."}</div><div class="tlist" id="award"></div>`);
     renderAward();
   }
 }
@@ -285,7 +298,8 @@ function renderAward() {
   // Each player's typed answer, in the order they answered; players with no answer last
   const ans = {}; st.answers.forEach(x => { ans[x.player_id] = x; });
   const order = st.players.slice().sort((x, y) => (ans[x.id] ? ans[x.id].elapsed_ms : 1e12) - (ans[y.id] ? ans[y.id].elapsed_ms : 1e12));
-  setHTML(el, order.map(p => `<button class="tans ${awarded[p.id] ? "on" : ""} ${ans[p.id] ? "" : "none"}" onclick="toggleAward('${p.id}')"><span class="nm">${face(p.id, p.name)} ${esc(p.name)}${awarded[p.id] ? ` <span class="pts">+500</span>` : ""}</span><span class="tx">${ans[p.id] ? esc(ans[p.id].choice) : "No answer"}</span></button>`).join("") || `<span class="muted sans">No players yet.</span>`);
+  const got = p => ans[p.id] ? ans[p.id].points > 0 : !!awarded[p.id];
+  setHTML(el, order.map(p => `<button class="tans ${got(p) ? "on" : ""} ${ans[p.id] ? "" : "none"}" onclick="toggleAward('${p.id}')"><span class="nm">${face(p.id, p.name)} ${esc(p.name)}${got(p) ? ` <span class="pts">+500</span>` : ""}</span><span class="tx">${ans[p.id] ? esc(ans[p.id].choice) : "No answer"}</span></button>`).join("") || `<span class="muted sans">No players yet.</span>`);
 }
 function orList(a) { a = a.map(esc); return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " or " + a[a.length - 1]; }
 function setHTML(el, html) { if (el && el._h !== html) { el.innerHTML = html; el._h = html; } }

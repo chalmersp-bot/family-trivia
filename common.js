@@ -70,3 +70,32 @@ function ranked(players) {
 }
 function tally(answers) { const m = {}; answers.forEach(a => m[a.choice] = (m[a.choice] || 0) + 1); return m; }
 function answerText(s) { return s.q.opts ? `${L[s.q.a]}) ${s.q.opts[s.q.a]}` : s.q.ans; }
+
+// Loose match of a typed answer against a question's accepted answers (q.accept).
+// Ignores case, accents, punctuation, spacing and "the/a/an", and allows small typos.
+function normAns(s) {
+  return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/&/g, " and ").replace(/['\u2019]/g, "").replace(/[^a-z0-9]+/g, " ")
+    .split(" ").filter(w => w && !["the", "a", "an"].includes(w)).join(" ");
+}
+function editDist(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+function matchOpen(q, text) {
+  if (!q || q.noauto || !q.accept || !q.accept.length) return false;
+  const g = normAns(text); if (!g) return false;
+  const gw = g.split(" "), gs = g.replace(/ /g, "");
+  return q.accept.some(t => {
+    const n = normAns(t); if (!n) return false;
+    const tol = n.length <= 3 ? 0 : n.length <= 6 ? 1 : 2;
+    if ((" " + g + " ").includes(" " + n + " ")) return true;                 // the term appears in the guess
+    if (editDist(gs, n.replace(/ /g, "")) <= tol) return true;                 // whole guess, spacing ignored
+    const k = n.split(" ").length;                                            // any run of words, with a small typo
+    for (let i = 0; i + k <= gw.length; i++) if (editDist(gw.slice(i, i + k).join(" "), n) <= tol) return true;
+    return false;
+  });
+}
