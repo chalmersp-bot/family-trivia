@@ -27,7 +27,7 @@ const ROUNDS = [
   {link:true, q:"What ended up all over the church walls?", opts:["Jell-O","Spaghetti","Mashed potatoes","Whipped cream"], a:1}
  ]},
  { title:"Lost and Found", blurb:"Headcount, anyone?", qs:[
-  {q:'Leaving a water park, we heard a child screaming and Mom said, "That poor child\'s parents." Who was it?', opts:["Lynette","Keith","Kent","Paul"], a:2, fixed:true, note:"Left behind at the water park and chasing after us."},
+  {q:'Leaving a water park, we heard a child screaming and Mom said, "That poor child\'s parents." Who was it?', opts:["Lynette","Keith","Kent","Paul"], a:2, fixed:true, note:"Left behind at the water park and chasing after us.", img:"img/waterpark.jpg"},
   {q:"On a camping trip in Nauvoo, who disappeared in the middle of the night and needed a search party?", opts:["Scott","Larry","Kim","Paul","Lynette"], a:2, fixed:true, img:"img/nauvoo.jpg"},
   {link:true, q:"When the search party found Kimberly, what was she doing?", opts:["Sleeping in the car","Hanging out with boys","Lost in the woods","At the camp store"], a:1}
  ]},
