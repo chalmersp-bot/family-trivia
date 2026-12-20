@@ -69,7 +69,8 @@ const ROUNDS = [
     {q:"What did Mom use to call us in to dinner when we lived in West Bountiful?", opts:["A dinner bell","A whistle","A cowbell","Yelling from the back door"], a:2, img:"img/cowbell.jpg", by:"Michelle"},
     {q:"Who peeked during the prayer, grabbed the biggest potato, and ended up with the smallest one wrapped in tons of tin foil as a joke?", opts:["Larry","Kent","Scott","Keith"], a:2, note:"That's what you get for peeking.", img:"img/potato.jpg", by:"Michelle"},
     {q:"Who was so messy when they ate that it was a good idea to wear protection when you sat by them?", opts:["Kent","Larry","Paul","Keith"], a:1, note:"Splash zone.", img:"img/messy.jpg", by:"Michelle"},
-    {q:"While hiking at Brighton Ski Resort one summer, the trail got too steep. What did Dad do to make sure Mom got down safely?", opts:["Carried her down piggyback","Held her hand and slid down first","Looped his belt through her belt loop and lowered her down slowly","Flagged down the ski lift"], a:2, note:"Big Al's leash method.", img:"img/brighton.jpg", by:"Keith"}
+    {q:"While hiking at Brighton Ski Resort one summer, the trail got too steep. What did Dad do to make sure Mom got down safely?", opts:["Carried her down piggyback","Held her hand and slid down first","Looped his belt through her belt loop and lowered her down slowly","Flagged down the ski lift"], a:2, note:"Big Al's leash method.", img:"img/brighton.jpg", by:"Keith"},
+    {q:"When cross-country road trips got down to just Mom, Dad and Keith, what would Keith blurt out whenever Mom and Dad started losing patience with each other?", opts:['"Are we there yet?"','"I have to go to the bathroom!"','"Liar!"','"I\'m telling Grandma!"'], a:2, note:"Peacekeeping, Keith style.", img:"img/liar.jpg", by:"Keith"}
  ]},
  { title:"Most Likely To", blurb:"On the count of three, everyone points. Mom and Dad break ties.", vote:true, qs:[
   {q:"Which sibling is most likely to remember your birthday?"},
