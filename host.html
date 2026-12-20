@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Host: Chalmers Family Trivia</title>
-<link rel="stylesheet" href="game.css?v=outfit1">
+<link rel="stylesheet" href="game.css?v=hair1">
 <style>
   .card { max-width:1200px; padding:36px 44px; }
   h1 { font-size:clamp(36px,5.5vw,72px); margin:0 0 12px; }
@@ -67,8 +67,8 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="data.js?v=outfit1"></script>
-<script src="common.js?v=outfit1"></script>
+<script src="data.js?v=hair1"></script>
+<script src="common.js?v=hair1"></script>
 <script>
 const card = document.getElementById("card");
 const BASE = location.origin + location.pathname.replace(/host\.html.*$/, "");
@@ -274,7 +274,7 @@ function dynamic() {
   } else if (s.kind === "vote") {
     const list = Object.entries(t).sort((x, y) => y[1] - x[1]);
     const max = Math.max(1, ...list.map(x => x[1]));
-    setHTML(box, list.length ? `<div class="bars">${list.map(([n, c], i) => `<div class="barrow ${c === max ? "top" : ""}"><span class="nm">${esc(n)}</span><span class="track"><span class="fill" style="display:block;width:${c / max * 100}%"></span></span><span class="val">${c} vote${c === 1 ? "" : "s"}</span></div>`).join("")}</div>` : `<p class="sub">No votes came in. On the count of three, everyone point!</p>`);
+    setHTML(box, list.length ? `<div class="bars">${list.map(([n, c], i) => `<div class="barrow ${c === max ? "top" : ""}"><span class="nm">${esc(n)}</span><span class="track"><span class="fill" style="display:block;width:${c / max * 100}%"></span></span><span class="val">${c} vote${c === 1 ? "" : "s"}</span></div>`).join("")}</div>` : `<p class="sub">${s.q.names ? "No votes came in. Vote out loud on the count of three!" : "No votes came in. On the count of three, everyone point!"}</p>`);
   } else {
     setHTML(box, answerBox(s) + `<div class="small muted" style="margin:6px 0">Tap everyone who got it right or close enough to give them 500 points. Tap again to take it back.</div><div class="tlist" id="award"></div>`);
     renderAward();
