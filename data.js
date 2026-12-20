@@ -19,7 +19,7 @@ const ROUNDS = [
  ]},
  { title:"Church and Sundays", blurb:"Reverence not guaranteed.", qs:[
   {q:"Kent skipped school and said he slept where?", opts:["The barn","A little room upstairs at the church","A friend's car","The library"], a:1},
-  {link:true, q:"How did Kent claim he got through the locked door?", opts:["Snuck in through a window","Kicked the bottom of the door so it would open","The door was unlocked","A hatch in the roof"], a:1, fixed:true},
+  {link:true, q:"How did Kent claim he got through the locked door?", opts:["Snuck in through a window","Kicked the bottom of the door so it would open","The door was unlocked","A hatch in the roof"], a:1, fixed:true, img:"img/kentdoor.jpg"},
   {link:true, q:"When Dad made him go to the church and prove it, how many times did the kick work?", ans:"Zero. He kicked it over and over.", accept:["zero", "0", "none", "never", "not once", "no times"]},
   {q:"What was our family's name for Sunday afternoon activities?", opts:["The Den","The Pit","Family Hour","The Huddle"], a:1},
   {link:true, q:"What usually happened in the Pit?", opts:["Board games","Wrestling","Scripture study","Naps"], a:1, img:"img/pit.jpg"},
