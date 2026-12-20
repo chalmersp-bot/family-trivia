@@ -74,7 +74,9 @@ const ROUNDS = [
     {q:"What science experiment was done on these glasses?", opts:["Frozen in the freezer","Put in the microwave","Run through the dishwasher","Left on the dashboard in the sun"], a:1, note:"Don't try this at home.", qimg:"img/glasses.jpg", by:"Scott"},
     {q:"Which grandkid looks best in glasses?", vote:true, names:["A","B","C","D"], qimg:"img/grandkids_glasses.jpg", by:"Scott"},
     {q:"Who wears the outfit better, Keith or Kent?", vote:true, names:["Keith","Kent"], qimg:"img/outfit.jpg", by:"Scott"},
-    {q:"Who rocked the '70s hairstyle better?", vote:true, names:["A","B","C","D","E"], qimg:"img/hair70s.jpg", by:"Scott"}
+    {q:"Who rocked the '70s hairstyle better?", vote:true, names:["A","B","C","D","E"], qimg:"img/hair70s.jpg", by:"Scott"},
+    {q:"Name That Baby! Who is this?", ans:"Mom, who is it?", note:"Mom has the final word.", qimg:"img/baby1.jpg", by:"Scott"},
+    {q:"Name That Baby! Who is this one?", ans:"Mom, who is it?", note:"Mom has the final word.", qimg:"img/baby2.jpg", by:"Scott"}
  ]},
  { title:"Most Likely To", blurb:"On the count of three, everyone points. Mom and Dad break ties.", vote:true, qs:[
   {q:"Which sibling is most likely to remember your birthday?"},
