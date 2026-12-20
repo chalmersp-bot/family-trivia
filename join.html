@@ -104,11 +104,10 @@ function showFace(changing) {
     <p class="sub">Take a selfie and it turns into a cartoon that shows next to your name on the TV.</p>
     <div class="facebox" id="facebox">${AV[me.id] ? `<img src="${esc(AV[me.id])}" alt="">` : `<span class="av ini">${esc(initials(me.name))}</span>`}</div>
     <p class="err" id="faceErr"></p>
-    <label class="btn primary big" for="cam" id="camLbl">Take a selfie</label>
+    <label class="btn big optB" for="cam" id="camLbl">Take a selfie</label>
     <input id="cam" type="file" accept="image/*" capture="user" style="display:none">
-    <button class="primary big" id="useFace" style="display:none">Use this picture</button>
-    <button class="ghost big" id="skipFace">${changing ? "Back to the game" : "Skip, go to the game"}</button>
-    <a class="ghost big homebtn" href="./">Let's Play!</a>`;
+    <button class="primary big" id="playBtn">Let's Play!</button>
+    <p style="margin:16px 0 0"><a href="#" id="startOver" class="sans" style="color:var(--muted);font-size:15px">Wrong name or room? Start over</a></p>`;
   document.getElementById("cam").onchange = async e => {
     const f = e.target.files && e.target.files[0]; if (!f) return;
     const err = document.getElementById("faceErr"); err.textContent = "Making your cartoon...";
@@ -116,20 +115,23 @@ function showFace(changing) {
       const img = await loadImageFile(f);
       faceData = cartoonize(img, 240);
       document.getElementById("facebox").innerHTML = `<img src="${faceData}" alt="Your cartoon">`;
-      document.getElementById("useFace").style.display = "";
       document.getElementById("camLbl").textContent = "Take another";
       err.textContent = "";
     } catch (x) { err.textContent = "That picture didn't work. Try another, or skip."; }
     e.target.value = "";
   };
-  document.getElementById("useFace").onclick = async () => {
-    if (!faceData) return;
-    const b = document.getElementById("useFace"); b.disabled = true; b.textContent = "Saving...";
-    const { error } = await sb.rpc("trivia_set_avatar", { p_player: me.id, p_token: me.token, p_img: faceData });
-    if (error) { b.disabled = false; b.textContent = "Use this picture"; document.getElementById("faceErr").textContent = "Couldn't save it. Try again, or skip."; return; }
-    AV[me.id] = faceData; enter();
+  // Let's Play! saves a new picture if they took one, then goes straight into the game
+  document.getElementById("playBtn").onclick = async () => {
+    const b = document.getElementById("playBtn");
+    if (faceData) {
+      b.disabled = true; b.textContent = "Saving your picture...";
+      const { error } = await sb.rpc("trivia_set_avatar", { p_player: me.id, p_token: me.token, p_img: faceData });
+      if (error) { b.disabled = false; b.textContent = "Let's Play!"; document.getElementById("faceErr").textContent = "Couldn't save the picture. Tap Let's Play! to try again."; return; }
+      AV[me.id] = faceData;
+    }
+    enter();
   };
-  document.getElementById("skipFace").onclick = () => enter();
+  document.getElementById("startOver").onclick = e => { e.preventDefault(); localStorage.removeItem("trivia_player"); me = null; location.href = "./"; };
 }
 function enter() {
   viewKey = ""; document.getElementById("links").style.display = "";
