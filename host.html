@@ -26,10 +26,13 @@
   button.chip { cursor:pointer; }
   textarea { width:100%; font-size:16px; font-family:Helvetica,Arial,sans-serif; border-radius:10px; border:2px solid #e2dccb; padding:10px; }
   .opts { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:0 0 20px; text-align:left; }
-  .opt { color:#fff; border-radius:14px; padding:18px 20px; font-family:Helvetica,Arial,sans-serif; font-size:clamp(20px,2.4vw,32px); font-weight:600; display:flex; align-items:center; gap:14px; transition:opacity .3s, transform .3s; }
+  .opt { color:#fff; border-radius:14px; padding:18px 20px; font-family:Helvetica,Arial,sans-serif; font-size:clamp(20px,2.4vw,32px); font-weight:600; display:flex; flex-wrap:wrap; align-items:center; gap:14px; transition:opacity .3s, transform .3s; }
   .opt .L { background:rgba(255,255,255,.25); border-radius:8px; padding:2px 12px; }
   .opt .cnt { margin-left:auto; background:rgba(0,0,0,.2); border-radius:999px; padding:2px 14px; font-size:.8em; }
-  .opt.dim { opacity:.3; } .opt.right { transform:scale(1.03); box-shadow:0 0 0 5px #fff, 0 0 0 9px var(--d); }
+  .opt.dim { opacity:.5; }
+  .opt .pk { flex-basis:100%; display:flex; flex-wrap:wrap; gap:6px; margin-top:-4px; }
+  .opt .pk:empty { display:none; }
+  .opt .pk span { background:rgba(255,255,255,.92); color:#1f2433; border-radius:999px; padding:3px 12px; font-size:clamp(14px,1.3vw,20px); font-weight:600; } .opt.right { transform:scale(1.03); box-shadow:0 0 0 5px #fff, 0 0 0 9px var(--d); }
   .status { display:flex; justify-content:space-between; align-items:center; font-family:Helvetica,Arial,sans-serif; font-size:clamp(18px,2vw,26px); color:var(--muted); margin-bottom:6px; }
   .timer { font-weight:800; color:var(--accent); font-size:clamp(36px,4vw,56px); min-width:80px; text-align:right; }
   .answer { padding:18px 22px; font-size:clamp(22px,2.6vw,34px); margin-bottom:14px; }
@@ -190,7 +193,7 @@ function render() {
       <p class="q">${esc(s.q.q)}</p>`;
     if (s.q.list) h += `<div class="plist" style="justify-content:center;margin:-8px 0 20px">${s.q.list.map(n => `<span class="chip">${esc(n)}</span>`).join("")}</div>`;
     if (s.q.qimg) h += `<img src="${esc(s.q.qimg)}" alt="" style="display:block;max-width:100%;max-height:30vh;border-radius:10px;margin:-6px auto 18px">`;
-    if (s.kind === "mc") h += `<div class="opts">${s.q.opts.map((o, k) => `<div class="opt opt${L[k]}" data-k="${k}"><span class="L">${L[k]}</span><span>${esc(o)}</span><span class="cnt" style="display:none"></span></div>`).join("")}</div>`;
+    if (s.kind === "mc") h += `<div class="opts">${s.q.opts.map((o, k) => `<div class="opt opt${L[k]}" data-k="${k}"><span class="L">${L[k]}</span><span>${esc(o)}</span><span class="cnt" style="display:none"></span><div class="pk"></div></div>`).join("")}</div>`;
     if (s.kind === "open" && r.phase === "question") h += `<p class="sub">Shout out your answers! Then reveal it and award points to everyone who got it.</p>`;
     if (s.kind === "vote" && r.phase === "question") h += `<p class="sub">Pick a sibling on your phone.</p>`;
     h += `<div id="revealBox"></div>`;
@@ -244,6 +247,10 @@ function dynamic() {
     document.querySelectorAll(".opt").forEach(el => {
       const k = +el.dataset.k; el.classList.add(k === s.q.a ? "right" : "dim");
       const c = el.querySelector(".cnt"); c.style.display = ""; c.textContent = t[String(k)] || 0;
+      // Who picked this choice, fastest first
+      const who = st.answers.filter(x => x.choice === String(k)).sort((x, y) => x.elapsed_ms - y.elapsed_ms)
+        .map(x => (st.players.find(p => p.id === x.player_id) || {}).name).filter(Boolean);
+      setHTML(el.querySelector(".pk"), who.map(n => `<span>${esc(n)}</span>`).join(""));
     });
     const winners = st.answers.filter(x => x.points > 0).sort((x, y) => x.elapsed_ms - y.elapsed_ms);
     const nameOf = id => (st.players.find(p => p.id === id) || {}).name || "";
