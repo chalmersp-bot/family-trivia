@@ -7,7 +7,7 @@ const ROUNDS = [
   {q:"What was Grandma's favorite thing to say to Paul, Kent and Keith?", opts:['"Go outside and play"','"I\'m going to knock your teeth out"','"Wait till your father gets home"','"Eat your vegetables"'], a:1, qimg:"img/grandma.jpg"}
  ]},
  { title:"Kitchen and Table", blurb:"Food, fire and the occasional cricket.", qs:[
-  {q:"After Thanksgiving dinner, which brother stuffed his pockets with turkey?", ans:"Larry", accept:["larry"]},
+  {q:"After Thanksgiving dinner, which brother stuffed his pockets with turkey?", opts:["Scott","Larry","Paul","Kent","Keith"], a:1, fixed:true},
   {q:'Where did the turkey carcass supposedly end up "for later"?', opts:["The freezer","Under his bed","The garage","The dog"], a:1, img:"turkey.jpg"},
   {q:"Official ruling: did the turkey carcass under the bed really happen?", ans:"Mom and Dad, the floor is yours.", note:"Still disputed to this day.", noauto:true},
   {q:"On a family camping trip, what kept jumping into the hot oil?", ans:"Crickets", accept:["crickets", "cricket"]},
