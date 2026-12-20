@@ -25,7 +25,7 @@ function secondsLeft(room) {
 async function fetchState(code) {
   const [r, p] = await Promise.all([
     sb.from("trivia_rooms").select("*").eq("code", code).maybeSingle(),
-    sb.from("trivia_players").select("id,name,score,joined_at").eq("room_code", code).order("joined_at")
+    sb.from("trivia_players").select("id,name,score,joined_at,avatar_v").eq("room_code", code).order("joined_at")
   ]);
   let answers = [];
   if (r.data && r.data.q_key) {
@@ -46,6 +46,20 @@ function watchRoom(code, onChange) {
     .subscribe();
   setInterval(onChange, 3000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) onChange(); });
+}
+
+// Cartoon faces: fetched per room only when a player's picture version changes.
+const AV = {}, avSeen = {};
+async function loadAvatars(code, players) {
+  if (!players.some(p => (avSeen[p.id] ?? -1) !== (p.avatar_v || 0))) return;
+  const { data, error } = await sb.rpc("trivia_room_avatars", { p_code: code });
+  if (error) return;
+  const got = {}; (data || []).forEach(r => { got[r.player_id] = r.img; });
+  players.forEach(p => { avSeen[p.id] = p.avatar_v || 0; if (got[p.id]) AV[p.id] = got[p.id]; else delete AV[p.id]; });
+}
+const initials = n => String(n || "?").trim().split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
+function face(id, name, cls) {
+  return AV[id] ? `<img class="av ${cls || ""}" src="${esc(AV[id])}" alt="">` : `<span class="av ini ${cls || ""}">${esc(initials(name))}</span>`;
 }
 
 function ranked(players) {

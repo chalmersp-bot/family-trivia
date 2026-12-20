@@ -36,6 +36,13 @@
   .lb { text-align:left; font-family:Helvetica,Arial,sans-serif; font-size:17px; margin-top:10px; }
   .lb div { display:flex; justify-content:space-between; padding:8px 4px; border-bottom:1px solid #eee6d2; }
   .lb .mine { font-weight:800; }
+  .facebox { display:flex; flex-direction:column; align-items:center; gap:10px; margin:6px 0 4px; }
+  .facebox img, .facebox .av { width:170px; height:170px; border-radius:50%; object-fit:cover; box-shadow:0 0 0 5px #fff, 0 0 0 8px var(--gold); }
+  .facebox .av.ini { font-size:56px; }
+  label.btn { display:block; border-radius:999px; text-align:center; cursor:pointer; color:#fff; font-family:Helvetica,Arial,sans-serif; }
+  .me .av { width:28px; height:28px; margin-right:4px; } .me .av.ini { font-size:11px; }
+  .lb .av { width:30px; height:30px; margin-right:8px; } .lb .av.ini { font-size:12px; }
+  .lb span:first-child { display:flex; align-items:center; }
   .links { color:rgba(255,255,255,.7); font-family:Helvetica,Arial,sans-serif; font-size:14px; margin-top:16px; text-align:center; line-height:1.8; }
   .links a { color:#fff; }
   .top { width:100%; max-width:560px; display:flex; justify-content:space-between; color:rgba(255,255,255,.8); font-family:Helvetica,Arial,sans-serif; font-size:14px; margin-bottom:8px; min-height:18px; }
@@ -50,6 +57,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="data.js"></script>
 <script src="common.js"></script>
+<script src="face.js"></script>
 <script>
 const card = document.getElementById("card"), topBar = document.getElementById("top");
 let me = JSON.parse(localStorage.getItem("trivia_player") || "null");
@@ -83,7 +91,42 @@ async function join(rejoin) {
   me = { code, name, id: data[0].player_id, token: data[0].token };
   localStorage.setItem("trivia_player", JSON.stringify(me));
   history.replaceState(null, "", location.pathname);
-  enter();
+  if (rejoin) enter(); else showFace(false);
+}
+
+// Optional cartoon selfie, shown next to your name on the TV
+let faceData = null;
+function showFace(changing) {
+  topBar.innerHTML = ""; viewKey = "face"; faceData = null;
+  card.innerHTML = `<div class="kicker">${changing ? "Your picture" : "One more thing"}</div><h2>Add your cartoon face</h2>
+    <p class="sub">Take a selfie and it turns into a cartoon that shows next to your name on the TV.</p>
+    <div class="facebox" id="facebox">${AV[me.id] ? `<img src="${esc(AV[me.id])}" alt="">` : `<span class="av ini">${esc(initials(me.name))}</span>`}</div>
+    <p class="err" id="faceErr"></p>
+    <label class="btn primary big" for="cam" id="camLbl">Take a selfie</label>
+    <input id="cam" type="file" accept="image/*" capture="user" style="display:none">
+    <button class="primary big" id="useFace" style="display:none">Use this picture</button>
+    <button class="ghost big" id="skipFace">${changing ? "Back to the game" : "Skip"}</button>`;
+  document.getElementById("cam").onchange = async e => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    const err = document.getElementById("faceErr"); err.textContent = "Making your cartoon...";
+    try {
+      const img = await loadImageFile(f);
+      faceData = cartoonize(img, 240);
+      document.getElementById("facebox").innerHTML = `<img src="${faceData}" alt="Your cartoon">`;
+      document.getElementById("useFace").style.display = "";
+      document.getElementById("camLbl").textContent = "Take another";
+      err.textContent = "";
+    } catch (x) { err.textContent = "That picture didn't work. Try another, or skip."; }
+    e.target.value = "";
+  };
+  document.getElementById("useFace").onclick = async () => {
+    if (!faceData) return;
+    const b = document.getElementById("useFace"); b.disabled = true; b.textContent = "Saving...";
+    const { error } = await sb.rpc("trivia_set_avatar", { p_player: me.id, p_token: me.token, p_img: faceData });
+    if (error) { b.disabled = false; b.textContent = "Use this picture"; document.getElementById("faceErr").textContent = "Couldn't save it. Try again, or skip."; return; }
+    AV[me.id] = faceData; enter();
+  };
+  document.getElementById("skipFace").onclick = () => enter();
 }
 function enter() {
   viewKey = "";
@@ -96,6 +139,8 @@ async function refresh() {
   if (!me) return;
   const s = await fetchState(me.code);
   if (s.error || !me) return;
+  if (viewKey === "face") return;
+  await loadAvatars(me.code, s.players);
   if (!s.room || !s.players.find(p => p.id === me.id)) { localStorage.removeItem("trivia_player"); const n = me.name; me = null; return showJoin("That game has ended. Join a new one.", n); }
   // keep an answer we just sent even if the fetch raced ahead of it
   const local = st.room && st.room.q_key === s.room.q_key ? st.answers.find(a => a.player_id === me.id && a.local) : null;
@@ -137,13 +182,14 @@ function render() {
   const rk = ranked(st.players).find(p => p.id === me.id);
   topBar.innerHTML = `<span>${esc(me.name)} &middot; Room ${esc(me.code)}</span><span>${fmt(my.score)} pts${rk && st.players.length > 1 && r.phase !== "lobby" ? " &middot; " + ord(rk.rank) : ""}</span>`;
   const live = r.phase === "reveal" || r.phase === "leaderboard" || r.phase === "end" || r.phase === "lobby";
-  const key = r.phase + ":" + r.step + ":" + (mine() ? "a" : "") + (live ? ":" + st.players.map(p => p.score).join(",") + ":" + st.answers.length + ":" + JSON.stringify(st.answers.map(a => a.points)) : "");
+  const key = r.phase + ":" + r.step + ":" + (mine() ? "a" : "") + (r.phase === "lobby" ? ":" + st.players.map(p => p.id.slice(0, 4) + (p.avatar_v || 0)).join(",") : "") + (live ? ":" + st.players.map(p => p.score).join(",") + ":" + st.answers.length + ":" + JSON.stringify(st.answers.map(a => a.points)) : "");
   if (key === viewKey) return;
   viewKey = key;
   let h = "";
   if (r.phase === "lobby") {
-    h = `<div class="kicker">You're in</div><h2>Welcome, ${esc(me.name)}!</h2><p class="sub">Watch the TV. The game starts when the host is ready.</p>
-      <p class="me">${st.players.length} player${st.players.length === 1 ? "" : "s"} here: ${st.players.map(p => esc(p.name)).join(", ")}</p>
+    h = `<div class="kicker">You're in</div><div class="facebox">${face(me.id, me.name)}</div><h2>Welcome, ${esc(me.name)}!</h2><p class="sub">Watch the TV. The game starts when the host is ready.</p>
+      <button class="ghost" style="padding:10px 18px;font-size:15px" onclick="showFace(true)">${AV[me.id] ? "Change my picture" : "Add my cartoon picture"}</button>
+      <p class="me">${st.players.length} player${st.players.length === 1 ? "" : "s"} here: ${st.players.map(p => `${face(p.id, p.name)}${esc(p.name)}`).join(", ")}</p>
       <button class="ghost" style="padding:10px 18px;margin-top:18px;font-size:14px" onclick="leave()">Not you? Leave</button>`;
   } else if (s.type === "title") {
     h = `<img src="cover.jpg" alt="The Chalmers family" style="display:block;max-width:100%;max-height:36vh;width:auto;height:auto;border-radius:12px;margin:0 auto 12px"><div class="kicker">Merry Christmas, Mom and Dad</div><h1>The Chalmers Family Trivia</h1><p class="me" style="font-weight:700;color:var(--accent);margin:0 0 10px">Starring Mom (Sweet Sally) and Dad (Big Al)</p><p class="sub">${TOTAL_Q} questions. Tap your answer as fast as you can. Faster right answers score more.</p>`;
@@ -189,9 +235,9 @@ function render() {
     const list = ranked(st.players), meR = list.find(p => p.id === me.id);
     h = s.type === "end"
       ? `<div class="kicker">That's the game</div><h2>${meR && meR.rank === 1 ? "You won!" : "Thanks for playing!"}</h2>`
-      : `<div class="kicker">After round ${s.ri + 1}</div><h2>Scoreboard</h2>`;
+      : `<div class="kicker">After round ${s.ri + 1}</div><h2>Leaderboard</h2>`;
     h += meR ? `<p class="sub">You're in ${ord(meR.rank)} place with ${fmt(meR.score)} points.</p>` : "";
-    h += `<div class="lb">${list.slice(0, 10).map(p => `<div class="${p.id === me.id ? "mine" : ""}"><span>${ord(p.rank)} ${esc(p.name)}</span><span>${fmt(p.score)}</span></div>`).join("")}</div>`;
+    h += `<div class="lb">${list.map(p => `<div class="${p.id === me.id ? "mine" : ""}"><span>${ord(p.rank)}&nbsp;${face(p.id, p.name)}${esc(p.name)}</span><span>${fmt(p.score)}</span></div>`).join("")}</div>`;
     if (s.type === "end") h += `<p class="sub" style="margin-top:16px">Merry Christmas, Mom and Dad. We love you.</p>`;
   }
   // Keep what someone is typing when the page refreshes itself

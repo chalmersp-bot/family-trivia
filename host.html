@@ -39,7 +39,7 @@
   .opt.dim { opacity:.5; }
   .opt .pk { flex-basis:100%; display:flex; flex-wrap:wrap; gap:6px; margin-top:-4px; }
   .opt .pk:empty { display:none; }
-  .opt .pk span { background:rgba(255,255,255,.92); color:#1f2433; border-radius:999px; padding:3px 12px; font-size:clamp(14px,1.3vw,20px); font-weight:600; } .opt.right { transform:scale(1.03); box-shadow:0 0 0 5px #fff, 0 0 0 9px var(--d); }
+  .opt .pk span { display:inline-flex; align-items:center; background:rgba(255,255,255,.92); color:#1f2433; border-radius:999px; padding:3px 12px 3px 4px; font-size:clamp(14px,1.3vw,20px); font-weight:600; } .opt.right { transform:scale(1.03); box-shadow:0 0 0 5px #fff, 0 0 0 9px var(--d); }
   .status { display:flex; justify-content:space-between; align-items:center; font-family:Helvetica,Arial,sans-serif; font-size:clamp(18px,2vw,26px); color:var(--muted); margin-bottom:6px; }
   .timer { font-weight:800; color:var(--accent); font-size:clamp(36px,4vw,56px); min-width:80px; text-align:right; }
   .answer { padding:18px 22px; font-size:clamp(22px,2.6vw,34px); margin-bottom:14px; }
@@ -104,6 +104,7 @@ function go() { watchRoom(code, refresh); refresh(); setInterval(tick, 250); }
 async function refresh() {
   const s = await fetchState(code);
   if (!s.room) return;
+  await loadAvatars(code, s.players);
   st = s; render();
 }
 const slide = () => SLIDES[st.room.step] || SLIDES[0];
@@ -209,10 +210,10 @@ function render() {
       ? nav(s.kind === "open" ? "Reveal answer" : "Reveal now")
       : nav(st.room.step + 1 < SLIDES.length && SLIDES[st.room.step + 1].type === "board" ? "Show scores" : "Next");
   } else if (s.type === "board") {
-    h = `<div class="kicker">After round ${s.ri + 1}: ${esc(s.r.title)}</div><h2>Scoreboard</h2>${bars(ranked(st.players).slice(0, 10))}${nav("Next round")}`;
+    h = `<div class="kicker">After round ${s.ri + 1}: ${esc(s.r.title)}</div><h2>Leaderboard</h2>${bars(ranked(st.players))}${nav("Next round")}`;
   } else if (s.type === "end") {
     const top = ranked(st.players);
-    const pod = [top[1], top[0], top[2]].map((p, i) => p ? `<div style="height:${[150, 200, 120][i]}px"><b>${["2nd","1st","3rd"][i]}</b>${esc(p.name)}<br>${fmt(p.score)}</div>` : "").join("");
+    const pod = [top[1], top[0], top[2]].map((p, i) => p ? `<div style="height:${[150, 200, 120][i]}px"><b>${["2nd","1st","3rd"][i]}</b>${face(p.id, p.name, "big")}<br>${esc(p.name)}<br>${fmt(p.score)}</div>` : "").join("");
     h = `<div class="kicker">That's the game</div><h1>We love you, Mom and Dad.</h1>
       <p class="sub">Thank you for raising ten kids who survived the Pit, the crickets, the couch fire and each other. Merry Christmas.</p>
       ${top.length ? `<div class="podium">${pod}</div>${bars(top.slice(3, 10))}` : ""}
@@ -228,7 +229,7 @@ function nav(label) {
 function bars(list) {
   if (!list.length) return `<p class="sub">No players yet.</p>`;
   const max = Math.max(1, ...list.map(p => p.score));
-  return `<div class="bars">${list.map((p, i) => `<div class="barrow ${p.rank === 1 ? "top" : ""}"><span class="nm">${ord(p.rank)} ${esc(p.name)}</span><span class="track"><span class="fill" style="display:block;width:${Math.max(2, p.score / max * 100)}%"></span></span><span class="val">${fmt(p.score)}</span></div>`).join("")}</div>`;
+  return `<div class="bars">${list.map((p, i) => `<div class="barrow ${p.rank === 1 ? "top" : ""}"><span class="nm">${ord(p.rank)} ${face(p.id, p.name)} ${esc(p.name)}</span><span class="track"><span class="fill" style="display:block;width:${Math.max(2, p.score / max * 100)}%"></span></span><span class="val">${fmt(p.score)}</span></div>`).join("")}</div>`;
 }
 function lobbySetup() {
   const qr = qrcode(0, "M"); qr.addData(BASE + "join.html?room=" + code); qr.make();
@@ -243,7 +244,7 @@ function dynamic() {
   const r = st.room, s = slide();
   if (r.phase === "lobby") {
     document.getElementById("pcount").textContent = st.players.length;
-    setHTML(document.getElementById("plist"), st.players.length ? st.players.map(p => `<span class="chip">${esc(p.name)}</span>`).join("") : `<span class="muted sans">Waiting for players to join...</span>`);
+    setHTML(document.getElementById("plist"), st.players.length ? st.players.map(p => `<span class="chip">${face(p.id, p.name)}${esc(p.name)}</span>` + (AV[p.id] ? "" : "")).join("") : `<span class="muted sans">Waiting for players to join...</span>`);
     return;
   }
   if (s.type !== "q") return;
@@ -251,12 +252,12 @@ function dynamic() {
   if (a) a.textContent = `${st.answers.length} of ${st.players.length} answered`;
   // Who picked a choice, fastest first
   const pickers = k => st.answers.filter(x => x.choice === String(k)).sort((x, y) => x.elapsed_ms - y.elapsed_ms)
-    .map(x => (st.players.find(p => p.id === x.player_id) || {}).name).filter(Boolean);
+    .map(x => st.players.find(p => p.id === x.player_id)).filter(Boolean);
   if (r.phase !== "reveal") {
     // While answers come in, show who has answered (not what they picked)
     const who = st.answers.slice().sort((x, y) => x.elapsed_ms - y.elapsed_ms)
-      .map(x => (st.players.find(p => p.id === x.player_id) || {}).name).filter(Boolean);
-    setHTML(document.getElementById("whoIn"), who.map(n => `<span class="chip on">${esc(n)}</span>`).join(""));
+      .map(x => st.players.find(p => p.id === x.player_id)).filter(Boolean);
+    setHTML(document.getElementById("whoIn"), who.map(p => `<span class="chip on">${face(p.id, p.name)}${esc(p.name)}</span>`).join(""));
     return;
   }
   const t = tally(st.answers), box = document.getElementById("revealBox");
@@ -265,7 +266,7 @@ function dynamic() {
       const k = +el.dataset.k; el.classList.add(k === s.q.a ? "right" : "dim");
       const c = el.querySelector(".cnt"); c.style.display = ""; c.textContent = t[String(k)] || 0;
       // On the reveal, only the right answer keeps its names
-      setHTML(el.querySelector(".pk"), k === s.q.a ? pickers(k).map(n => `<span>${esc(n)}</span>`).join("") : "");
+      setHTML(el.querySelector(".pk"), k === s.q.a ? pickers(k).map(p => `<span>${face(p.id, p.name)}${esc(p.name)}</span>`).join("") : "");
     });
     const winners = st.answers.filter(x => x.points > 0).sort((x, y) => x.elapsed_ms - y.elapsed_ms);
     const nameOf = id => (st.players.find(p => p.id === id) || {}).name || "";
@@ -284,7 +285,7 @@ function renderAward() {
   // Each player's typed answer, in the order they answered; players with no answer last
   const ans = {}; st.answers.forEach(x => { ans[x.player_id] = x; });
   const order = st.players.slice().sort((x, y) => (ans[x.id] ? ans[x.id].elapsed_ms : 1e12) - (ans[y.id] ? ans[y.id].elapsed_ms : 1e12));
-  setHTML(el, order.map(p => `<button class="tans ${awarded[p.id] ? "on" : ""} ${ans[p.id] ? "" : "none"}" onclick="toggleAward('${p.id}')"><span class="nm">${esc(p.name)}${awarded[p.id] ? ` <span class="pts">+500</span>` : ""}</span><span class="tx">${ans[p.id] ? esc(ans[p.id].choice) : "No answer"}</span></button>`).join("") || `<span class="muted sans">No players yet.</span>`);
+  setHTML(el, order.map(p => `<button class="tans ${awarded[p.id] ? "on" : ""} ${ans[p.id] ? "" : "none"}" onclick="toggleAward('${p.id}')"><span class="nm">${face(p.id, p.name)} ${esc(p.name)}${awarded[p.id] ? ` <span class="pts">+500</span>` : ""}</span><span class="tx">${ans[p.id] ? esc(ans[p.id].choice) : "No answer"}</span></button>`).join("") || `<span class="muted sans">No players yet.</span>`);
 }
 function setHTML(el, html) { if (el && el._h !== html) { el.innerHTML = html; el._h = html; } }
 function answerBox(s) {

@@ -16,3 +16,10 @@ button:disabled { opacity:.5; cursor:default; }
 .note { color:var(--muted); font-style:italic; }
 .err { color:#b00020; font-family:Helvetica,Arial,sans-serif; }
 a { color:inherit; }
+
+/* Player faces */
+.av { width:1.7em; height:1.7em; border-radius:50%; object-fit:cover; display:inline-block; vertical-align:middle; flex:none; }
+.av.ini { background:#c0392b; color:#fff; font-family:Helvetica,Arial,sans-serif; font-weight:700; font-size:.75em; width:2.2em; height:2.2em; display:inline-flex; align-items:center; justify-content:center; }
+.av.big { width:4.5em; height:4.5em; }
+.av.ini.big { width:3.4em; height:3.4em; font-size:1.3em; }
+.chip .av, .pk .av { margin-right:6px; }
