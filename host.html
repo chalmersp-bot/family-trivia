@@ -227,7 +227,7 @@ function dynamic() {
   const r = st.room, s = slide();
   if (r.phase === "lobby") {
     document.getElementById("pcount").textContent = st.players.length;
-    document.getElementById("plist").innerHTML = st.players.length ? st.players.map(p => `<span class="chip">${esc(p.name)}</span>`).join("") : `<span class="muted sans">Waiting for players to join...</span>`;
+    setHTML(document.getElementById("plist"), st.players.length ? st.players.map(p => `<span class="chip">${esc(p.name)}</span>`).join("") : `<span class="muted sans">Waiting for players to join...</span>`);
     return;
   }
   if (s.type !== "q") return;
@@ -242,25 +242,27 @@ function dynamic() {
     });
     const winners = st.answers.filter(x => x.points > 0).sort((x, y) => x.elapsed_ms - y.elapsed_ms);
     const nameOf = id => (st.players.find(p => p.id === id) || {}).name || "";
-    box.innerHTML = answerBox(s) + (winners.length ? `<div class="tag" style="font-size:20px">Fastest right answer: <b>${esc(nameOf(winners[0].player_id))}</b> (+${fmt(winners[0].points)}). ${winners.length} of ${st.answers.length} got it.</div>` : (st.answers.length ? `<div class="tag" style="font-size:20px">Nobody got this one.</div>` : ""));
+    setHTML(box, answerBox(s) + (winners.length ? `<div class="tag" style="font-size:20px">Fastest right answer: <b>${esc(nameOf(winners[0].player_id))}</b> (+${fmt(winners[0].points)}). ${winners.length} of ${st.answers.length} got it.</div>` : (st.answers.length ? `<div class="tag" style="font-size:20px">Nobody got this one.</div>` : "")));
   } else if (s.kind === "vote") {
     const list = Object.entries(t).sort((x, y) => y[1] - x[1]);
     const max = Math.max(1, ...list.map(x => x[1]));
-    box.innerHTML = list.length ? `<div class="bars">${list.map(([n, c], i) => `<div class="barrow ${c === max ? "top" : ""}"><span class="nm">${esc(n)}</span><span class="track"><span class="fill" style="display:block;width:${c / max * 100}%"></span></span><span class="val">${c} vote${c === 1 ? "" : "s"}</span></div>`).join("")}</div>` : `<p class="sub">No votes came in. On the count of three, everyone point!</p>`;
+    setHTML(box, list.length ? `<div class="bars">${list.map(([n, c], i) => `<div class="barrow ${c === max ? "top" : ""}"><span class="nm">${esc(n)}</span><span class="track"><span class="fill" style="display:block;width:${c / max * 100}%"></span></span><span class="val">${c} vote${c === 1 ? "" : "s"}</span></div>`).join("")}</div>` : `<p class="sub">No votes came in. On the count of three, everyone point!</p>`);
   } else {
-    box.innerHTML = answerBox(s) + `<div class="small muted" style="margin:6px 0">Tap everyone who got it right to give them 500 points. Tap again to take it back.</div><div class="plist" id="award" style="justify-content:center"></div>`;
+    setHTML(box, answerBox(s) + `<div class="small muted" style="margin:6px 0">Tap everyone who got it right to give them 500 points. Tap again to take it back.</div><div class="plist" id="award" style="justify-content:center"></div>`);
     renderAward();
   }
 }
 function renderAward() {
   const el = document.getElementById("award"); if (!el) return;
-  el.innerHTML = st.players.map(p => `<button class="chip ${awarded[p.id] ? "on" : ""}" onclick="toggleAward('${p.id}')">${esc(p.name)}${awarded[p.id] ? " +500" : ""}</button>`).join("") || `<span class="muted sans">No players yet.</span>`;
+  setHTML(el, st.players.map(p => `<button class="chip ${awarded[p.id] ? "on" : ""}" onclick="toggleAward('${p.id}')">${esc(p.name)}${awarded[p.id] ? " +500" : ""}</button>`).join("") || `<span class="muted sans">No players yet.</span>`);
 }
+function setHTML(el, html) { if (el && el._h !== html) { el.innerHTML = html; el._h = html; } }
 function answerBox(s) {
   return `<div class="answer"><b>Answer:</b> ${esc(answerText(s))}${s.q.note ? `<div class="note">${esc(s.q.note)}</div>` : ""}${s.q.by ? `<div class="tag">Shared by ${esc(s.q.by)}</div>` : ""}</div>`;
 }
 document.addEventListener("keydown", e => {
   if (e.target.tagName === "TEXTAREA" || !st.room) return;
+  if ((e.key === " " || e.key === "Enter") && e.target.tagName === "BUTTON") return;  // the button handles it
   if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); next(); }
   if (e.key === "ArrowLeft") back();
 });
