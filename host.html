@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Host: Chalmers Family Trivia</title>
-<link rel="stylesheet" href="game.css?v=mem2">
+<link rel="stylesheet" href="game.css?v=pod1">
 <style>
   .card { max-width:1200px; padding:36px 44px; }
   h1 { font-size:clamp(36px,5.5vw,72px); margin:0 0 12px; }
@@ -52,9 +52,6 @@
   .barrow .fill { height:100%; background:var(--gold); border-radius:8px; transition:width .6s; }
   .barrow .val { width:110px; font-weight:700; }
   .barrow.top .fill { background:var(--accent); }
-  .podium { display:flex; justify-content:center; align-items:flex-end; gap:16px; margin:10px 0 18px; font-family:Helvetica,Arial,sans-serif; }
-  .podium div { background:#fff6dd; border-radius:12px 12px 0 0; width:200px; padding:12px; }
-  .podium b { display:block; font-size:28px; }
   .small { font-size:15px; font-family:Helvetica,Arial,sans-serif; }
   .foot { color:rgba(255,255,255,.55); font-family:Helvetica,Arial,sans-serif; font-size:14px; margin-top:12px; text-align:center; }
   @media (max-width:800px){ .lobby{grid-template-columns:1fr;} .opts{grid-template-columns:1fr;} .card{padding:24px 18px;} }
@@ -67,8 +64,8 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="data.js?v=mem2"></script>
-<script src="common.js?v=mem2"></script>
+<script src="data.js?v=pod1"></script>
+<script src="common.js?v=pod1"></script>
 <script>
 const card = document.getElementById("card");
 const BASE = location.origin + location.pathname.replace(/host\.html.*$/, "");
@@ -237,13 +234,12 @@ function render() {
       ? nav(s.q.memory ? "Show everyone's memories" : s.kind === "open" ? "Reveal answer" : "Reveal now")
       : nav(st.room.step + 1 < SLIDES.length && SLIDES[st.room.step + 1].type === "board" ? "Show scores" : "Next");
   } else if (s.type === "board") {
-    h = `<div class="kicker">After round ${s.ri + 1}: ${esc(s.r.title)}</div><h2>Leaderboard</h2>${bars(ranked(st.players))}${nav("Next round")}`;
+    h = `<div class="kicker">After round ${s.ri + 1}: ${esc(s.r.title)}</div><h2>Leaderboard</h2>${podium(ranked(st.players))}${nav("Next round")}`;
   } else if (s.type === "end") {
     const top = ranked(st.players);
-    const pod = [top[1], top[0], top[2]].map((p, i) => p ? `<div style="height:${[150, 200, 120][i]}px"><b>${["2nd","1st","3rd"][i]}</b>${face(p.id, p.name, "big")}<br>${esc(p.name)}<br>${fmt(p.score)}</div>` : "").join("");
     h = `<div class="kicker">That's the game</div><h1>We love you, Mom and Dad.</h1>
       <p class="sub">Thank you for raising ten kids who survived the Pit, the crickets, the couch fire and each other. Merry Christmas.</p>
-      ${top.length ? `<div class="podium">${pod}</div>${bars(top.slice(3, 10))}` : ""}
+      ${top.length ? podium(top) : ""}
       ${MEM_Q.length ? `<div class="btns"><button class="primary" id="saveMem" onclick="openKeepsake()">See our memories</button></div><p class="small muted" style="margin:-4px 0 10px">Your memories are saved. This opens the keepsake pictures to download.</p>` : ""}
       <div class="btns"><button class="ghost" onclick="back()">Back</button><button class="ghost" onclick="if(confirm('Start a brand new game? Scores reset.')){localStorage.removeItem('trivia_host');location.reload()}">New game</button></div>`;
   }
@@ -261,6 +257,14 @@ async function finishGame() {   // keep the memory answers (with names) after th
 async function openKeepsake() { await finishGame(); window.open("keepsake.html?room=" + encodeURIComponent(code), "_blank"); }
 function nav(label) {
   return `<div class="btns">${st.room.step > 0 ? `<button class="ghost" onclick="back()">Back</button>` : ""}<button class="primary" id="main" onclick="next()">${label}</button></div>`;
+}
+// Top three on a podium, revealed 3rd, then 2nd, then 1st; everyone else listed below
+function podium(list) {
+  if (!list.length) return `<p class="sub">No players yet.</p>`;
+  const col = (p, cls, delay) => p ? `<div class="pcol ${cls}" style="animation-delay:${delay}s"><div class="who">${face(p.id, p.name, "big")}<span class="pn">${esc(p.name)}</span><span class="ps">${fmt(p.score)}</span></div><div class="step">${ord(p.rank)}</div></div>` : `<div class="pcol ${cls} empty"></div>`;
+  const rest = list.slice(3);
+  return `<div class="podium2">${col(list[1], "p2", 1.6)}${col(list[0], "p1", 2.9)}${col(list[2], "p3", 0.4)}</div>` +
+    (rest.length ? `<div class="podrest" style="animation-delay:${list.length > 2 ? 3.8 : 2.4}s">${bars(rest)}</div>` : "");
 }
 function bars(list) {
   if (!list.length) return `<p class="sub">No players yet.</p>`;
