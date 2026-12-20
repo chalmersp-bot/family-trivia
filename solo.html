@@ -131,7 +131,8 @@ const ROUNDS = [
     {q:"What happened to the van the first time we went to church in Florida?", opts:["It got a flat tire","The door fell off","It ran out of gas","It got towed from the parking lot"], a:1, note:"Grand entrance.", img:"img/vandoor.jpg", by:"Lynette"},
     {q:"Why was Kim driving the car at 14?", opts:["Mom and Dad were too tired to drive","She lost a bet","So the older kids could moon people out the windows","Dad was teaching her early"], a:2, note:"Full moon tonight.", img:"img/kimdriving.jpg", by:"Kim"},
     {q:"What did we use as a swimming pool in West Bountiful?", opts:["A horse trough","Garbage cans","The bathtub","A kiddie pool from the neighbors"], a:1, note:"Fancy.", img:"img/garbagecans.jpg", by:"Lynette"},
-    {q:"How did Mom and Dad make sure Kim didn't sneak out again while camping in Nauvoo?", opts:["Zip-tied her tent zipper shut","Made her sleep in their tent","Put their tent doors together"], a:2, note:"Nobody gets past Big Al.", img:"img/tents.jpg", by:"Kim"}
+    {q:"How did Mom and Dad make sure Kim didn't sneak out again while camping in Nauvoo?", opts:["Zip-tied her tent zipper shut","Made her sleep in their tent","Put their tent doors together"], a:2, note:"Nobody gets past Big Al.", img:"img/tents.jpg", by:"Kim"},
+    {q:"Which sister got in a knife fight with a neighbor?", opts:["Michelle","Becky","Jenni","Kim","Lynette"], a:1, fixed:true, img:"img/knifefight.jpg", by:"Lynette and Kim"}
  ]},
  { title:"Most Likely To", blurb:"On the count of three, everyone points. Mom and Dad break ties.", vote:true, qs:[
   {q:"Which sibling is most likely to remember your birthday?"},
@@ -172,7 +173,7 @@ const TOTAL = qn;
 
 let i = 0, revealed = false;
 const card = document.getElementById("card"), bar = document.getElementById("bar");
-const L = "ABCD";
+const L = "ABCDE";
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 function render(){

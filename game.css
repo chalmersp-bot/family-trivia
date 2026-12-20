@@ -1,5 +1,5 @@
 :root { --bg:#14213d; --card:#fdfaf3; --ink:#1d1d1d; --accent:#c0392b; --gold:#e9b949; --muted:#6b6b6b;
-  --a:#c0392b; --b:#2c6fbb; --c:#d4a017; --d:#2e8b57; }
+  --a:#c0392b; --b:#2c6fbb; --c:#d4a017; --d:#2e8b57; --e:#7d3c98; }
 * { box-sizing:border-box; }
 html,body { margin:0; min-height:100%; background:var(--bg); font-family: Georgia, "Times New Roman", serif; color:var(--ink); }
 .sans { font-family: Helvetica, Arial, sans-serif; }
@@ -11,7 +11,7 @@ button { font-family:Helvetica,Arial,sans-serif; border:0; border-radius:999px; 
 button:disabled { opacity:.5; cursor:default; }
 .primary { background:var(--accent); color:#fff; }
 .ghost { background:transparent; color:var(--ink); border:2px solid #cfc7b2; }
-.optA{background:var(--a)} .optB{background:var(--b)} .optC{background:var(--c)} .optD{background:var(--d)}
+.optA{background:var(--a)} .optB{background:var(--b)} .optC{background:var(--c)} .optD{background:var(--d)} .optE{background:var(--e)}
 .answer { background:#fff6dd; border-left:6px solid var(--gold); border-radius:10px; text-align:left; }
 .note { color:var(--muted); font-style:italic; }
 .err { color:#b00020; font-family:Helvetica,Arial,sans-serif; }

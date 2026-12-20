@@ -3,7 +3,7 @@
 const SB_URL = "https://lhholquyjzvikancakzq.supabase.co";
 const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxoaG9scXV5anp2aWthbmNha3pxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4OTI1MDMsImV4cCI6MjExMTQ2ODUwM30.AWCRyoQazEFlVeKsUshLlwayjH_ByfdLHEpmEFPnSkc";
 const sb = supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false } });
-const L = "ABCD";
+const L = "ABCDE";
 const DUR = { mc: 20, vote: 20 };
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt = n => Number(n || 0).toLocaleString("en-US");
