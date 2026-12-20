@@ -14,7 +14,7 @@ const ROUNDS = [
   {q:"What was the name of the campground where the crickets attacked?", opts:["Pine Hollow","Cedar Bluff","Juniper Flats","Aspen Ridge"], a:1, note:"Named for the one cedar tree there."},
   {q:"What were we cooking when the crickets attacked?", opts:["Pancakes","Tacos","Fish","Hot dogs"], a:1, img:"img/crickets.jpg"},
   {q:"Larry learned you can make microwave popcorn in a paper lunch bag. What did he use instead?", opts:["A lunch bag","A full grocery bag","A pillowcase","A garbage bag"], a:1, note:"He liked to eat."},
-  {q:"When the bag caught fire, what did Larry do?", opts:["Used the fire extinguisher","Unplugged the microwave and threw it out on the patio","Dumped water on it","Yelled for Mom"], a:1},
+  {q:"When the bag caught fire, what did Larry do?", opts:["Used the fire extinguisher","Unplugged the microwave and threw it out on the patio","Dumped water on it","Yelled for Mom"], a:1, img:"img/microwave.jpg"},
   {q:"What did Dad keep in the fridge in his closet while we were all drinking powdered milk?", opts:["Root beer","Real milk","Ice cream","A secret candy stash"], a:1},
   {q:"The family headed to the movies but never saw the movie. Why?", opts:["The car broke down","The show was sold out","Someone got sick","Wrong theater"], a:1},
   {q:"Where did we rent a movie instead?", opts:["Hollywood Video","Blockbuster","The library","The grocery store"], a:1},
