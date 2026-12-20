@@ -60,7 +60,7 @@ const ROUNDS = [
   {q:"Which child would never eat a sandwich with mustard on it?", opts:["Kent","Larry","Scott","Keith"], a:2, note:"Hold the mustard.", by:"Scott"},
   {q:"Which child would never eat a sandwich with mayonnaise?", opts:["Scott","Kent","Larry","Keith"], a:3, note:"Hold the mayo."},
   {q:"What was Scott's favorite family Christmas vacation?", opts:["Disneyland","Disney World","Hawaii","St. George"], a:1, note:"The whole family, the Magic Kingdom, at Christmas.", by:"Scott"},
-  {q:"Counting spouses and grandkids, how many in the family followed Grandpa's example and became teachers?", opts:["4","5","7","9"], a:2, note:"Scott, Jenni, Marcia, Kim, Nate, Michelle and Kent.", by:"Scott"}
+  {q:"Counting spouses and grandkids, how many in the family followed Grandpa's example and became teachers?", opts:["4","5","7","9"], a:2, fixed:true, note:"Scott, Jenni, Marcia, Kim, Nate, Michelle and Kent.", by:"Scott"}
  ]},
  { title:"Most Likely To", blurb:"On the count of three, everyone points. Mom and Dad break ties.", vote:true, qs:[
   {q:"Which sibling is most likely to remember your birthday?"},
@@ -81,7 +81,7 @@ const ROUNDS = [
 const PATTERN = [2,0,3,1,0,2,1,3,2,0,3,1];
 let pi = 0;
 ROUNDS.forEach(r => r.qs.forEach(q => {
-  if (!q.opts) return;
+  if (!q.opts || q.fixed) return;  // fixed: keep number choices in order
   const target = PATTERN[pi++ % PATTERN.length] % q.opts.length;
   const right = q.opts[q.a];
   const others = q.opts.filter((_, i) => i !== q.a);
