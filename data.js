@@ -4,7 +4,7 @@ const ROUNDS = [
  { title:"Things We Heard Every Day", blurb:"Warm up those memories.", qs:[
   {q:'Finish Mom\'s morning wake-up song: "Wake up, wake up, you sleepy head..."', ans:'"...wake up, wake up, get out of bed!"', note:"Sing it together.", by:"Michelle"},
   {q:"What did the kids do every morning when Mom started singing it?", opts:["Sang along","Pulled the blankets over their heads","Ran to breakfast","Turned up the radio"], a:1, img:"img/wakeup.jpg", by:"Michelle"},
-  {q:"What was Grandma's favorite thing to say to Paul, Kent and Keith?", opts:['"Go outside and play"','"I\'m going to knock your teeth out"','"Wait till your father gets home"','"Eat your vegetables"'], a:1, img:"img/grandma.jpg"}
+  {q:"What was Grandma's favorite thing to say to Paul, Kent and Keith?", opts:['"Go outside and play"','"I\'m going to knock your teeth out"','"Wait till your father gets home"','"Eat your vegetables"'], a:1, qimg:"img/grandma.jpg"}
  ]},
  { title:"Kitchen and Table", blurb:"Food, fire and the occasional cricket.", qs:[
   {q:"After Thanksgiving dinner, which brother stuffed his pockets with turkey?", ans:"Larry"},
