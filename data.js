@@ -15,7 +15,7 @@ const ROUNDS = [
   {q:"What were we cooking when the crickets attacked?", opts:["Pancakes","Tacos","Fish","Hot dogs"], a:1, img:"img/crickets.jpg"},
   {q:"Larry learned you can make microwave popcorn in a paper lunch bag. What did he use instead?", opts:["A lunch bag","A paper grocery bag","A pillowcase","A garbage bag"], a:1, note:"He liked to eat."},
   {q:"When the bag caught fire, what did Larry do?", opts:["Used the fire extinguisher","Unplugged the microwave and threw it out on the patio","Dumped water on it","Yelled for Mom"], a:1, img:"img/microwave.jpg"},
-  {q:"What did Dad keep in the fridge in his closet while we were all drinking powdered milk?", opts:["Root beer","Real milk","Ice cream","A secret candy stash"], a:1},
+  {q:"What did Dad keep in the fridge in his closet while we were all drinking powdered milk?", opts:["Real milk","Pies","Chocolate","All of the above"], a:3, fixed:true},
  ]},
  { title:"Church and Sundays", blurb:"Reverence not guaranteed.", qs:[
   {q:"Kent skipped school and said he slept where?", opts:["The barn","A little room upstairs at the church","A friend's car","The library"], a:1},
@@ -41,7 +41,7 @@ const ROUNDS = [
  { title:"Poor Paul", blurb:"The brothers' favorite target.", qs:[
   {q:"Playing hide and go seek, where was Paul hiding when Mom and Dad came home?", ans:"Hanging off the balcony.", accept:["balcony"]},
   {q:"The brothers dug a pool in the backyard. Who got drafted to test it first?", opts:["Lynette","Keith","Kent","Paul"], a:3, fixed:true},
-  {q:"The brothers tied Paul upside down in his underwear to what?", opts:["The basketball hoop","The mailbox","The swing set","The clothesline"], a:1, img:"img/mailbox.jpg"},
+  {q:"The brothers tied Paul upside down in his underwear to what?", opts:["The basketball hoop","The mailbox","The swing set","The clothesline"], a:1, img:["img/mailbox2.jpg", "img/mailbox.jpg"]},
   {q:"During a family game night, what secret got spilled to Mom and Dad about Paul?", opts:["A speeding ticket","A tattoo","A secret engagement","A wrecked car"], a:1, note:"Fitting, since we're playing a game right now."},
   {q:"Which sibling spilled it?", opts:["Jenni","Becky","Michelle","Kim","Kent"], a:1, fixed:true}
  ]},

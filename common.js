@@ -138,3 +138,9 @@ function rollCount(q, text) {
   return n;
 }
 const rollName = e => e.split("|")[0];
+// Answer picture(s): img can be one path or a list shown side by side.
+function picsHTML(img, maxh, mt) {
+  const a = Array.isArray(img) ? img : [img];
+  if (a.length === 1) return `<img src="${esc(a[0])}" alt="" style="display:block;max-width:100%;max-height:${maxh};width:auto;height:auto;border-radius:10px;margin:${mt} auto 0">`;
+  return `<div style="display:flex;gap:10px;justify-content:center;align-items:flex-start;margin-top:${mt}">${a.map(s => `<img src="${esc(s)}" alt="" style="display:block;max-width:${Math.floor(100 / a.length) - 2}%;max-height:${maxh};width:auto;height:auto;border-radius:10px">`).join("")}</div>`;
+}

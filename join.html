@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chalmers Family Trivia</title>
-<link rel="stylesheet" href="game.css?v=great1">
+<link rel="stylesheet" href="game.css?v=great3">
 <style>
   .wrap { justify-content:flex-start; padding:16px 14px 28px; }
   .card { max-width:560px; padding:24px 18px; }
@@ -74,9 +74,9 @@
   <div class="links" id="links" style="display:none"><a href="./">Back to the start page</a></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="data.js?v=great1"></script>
-<script src="common.js?v=great1"></script>
-<script src="face.js?v=great1"></script>
+<script src="data.js?v=great3"></script>
+<script src="common.js?v=great3"></script>
+<script src="face.js?v=great3"></script>
 <script>
 const card = document.getElementById("card"), topBar = document.getElementById("top");
 let me = JSON.parse(localStorage.getItem("trivia_player") || "null");
@@ -303,7 +303,7 @@ function render() {
         if (s.q.roll) h += `<div class="answer"><b>All ${s.q.roll.length}:</b><div class="rollcols" style="columns:2;font-size:15px">${s.q.roll.map(e => `<span>${esc(rollName(e))}</span>`).join("")}</div></div>`;
         else h += `<div class="answer"><b>Answer:</b> ${esc(answerText(s))}${s.q.note ? `<div class="note">${esc(s.q.note)}</div>` : ""}${s.q.by ? `<div class="note">Shared by ${esc(s.q.by)}</div>` : ""}</div>`;
       }
-      if (s.q.img) h += `<img src="${esc(s.q.img)}" alt="" style="display:block;max-width:100%;max-height:34vh;width:auto;height:auto;border-radius:10px;margin:10px auto 0">`;
+      if (s.q.img) h += picsHTML(s.q.img, "34vh", "10px");
       h += `<p class="me">You have ${fmt(my.score)} points.</p>`;
     }
   } else if (s.type === "board" || s.type === "end") {

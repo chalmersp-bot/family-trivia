@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Host: Chalmers Family Trivia</title>
-<link rel="stylesheet" href="game.css?v=great1">
+<link rel="stylesheet" href="game.css?v=great3">
 <style>
   .card { max-width:1200px; padding:36px 44px; }
   h1 { font-size:clamp(36px,5.5vw,72px); margin:0 0 12px; }
@@ -67,8 +67,8 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="data.js?v=great1"></script>
-<script src="common.js?v=great1"></script>
+<script src="data.js?v=great3"></script>
+<script src="common.js?v=great3"></script>
 <script>
 const card = document.getElementById("card");
 const BASE = location.origin + location.pathname.replace(/host\.html.*$/, "");
@@ -327,7 +327,7 @@ function orList(a) { a = a.map(esc); return a.length < 2 ? a.join("") : a.slice(
 function setHTML(el, html) { if (el && el._h !== html) { el.innerHTML = html; el._h = html; } }
 function answerBox(s) {
   if (s.q.roll) return `<div class="answer"><b>All ${s.q.roll.length}:</b><div class="rollcols">${s.q.roll.map(e => `<span>${esc(rollName(e))}</span>`).join("")}</div></div>`;
-  return `<div class="answer"><b>Answer:</b> ${esc(answerText(s))}${s.q.note ? `<div class="note">${esc(s.q.note)}</div>` : ""}${s.q.by ? `<div class="tag">Shared by ${esc(s.q.by)}</div>` : ""}${s.q.img ? `<img src="${esc(s.q.img)}" alt="" style="display:block;max-width:100%;max-height:34vh;border-radius:10px;margin:12px auto 0">` : ""}</div>`;
+  return `<div class="answer"><b>Answer:</b> ${esc(answerText(s))}${s.q.note ? `<div class="note">${esc(s.q.note)}</div>` : ""}${s.q.by ? `<div class="tag">Shared by ${esc(s.q.by)}</div>` : ""}${s.q.img ? picsHTML(s.q.img, "34vh", "12px") : ""}</div>`;
 }
 document.addEventListener("keydown", e => {
   if (e.target.tagName === "TEXTAREA" || !st.room) return;
