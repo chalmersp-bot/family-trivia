@@ -83,14 +83,14 @@ const ROUNDS = [
     {q:"What was the favorite activity on Sunday drives with the kids in West Bountiful?", opts:["Going to Dairy Queen","Getting pizza from Little Caesars","Seeing how much air we could get over the railroad tracks","All of the above"], a:3, fixed:true, note:"Sunday best.", img:"img/tracks.jpg", by:"Lynette"}
  ]},
  { title:"Most Likely To", blurb:"On the count of three, everyone points. Mom and Dad break ties.", vote:true, qs:[
-  {q:"Which sibling is most likely to remember your birthday?"},
-  {q:"If you're in jail, which sibling (not your spouse) is your one call?"},
-  {q:"Which sibling is most likely to show up late to family dinner?"},
-  {q:"Which sibling would Mom call first with family news?"},
-  {q:"Which sibling is most likely to start a food fight at a church activity?"},
-  {q:"Which sibling would survive longest on a deserted island?"},
-  {q:"Which sibling still has the most childhood stuff at Mom and Dad's house?"},
-  {q:"Which sibling is most likely to give the longest talk in sacrament meeting?"}
+  {q:"Which sibling is most likely to remember your birthday?", pct:true, names:["Michelle","Becky","Jenni","Scott","Larry","Kim","Lynette","Paul","Kent","Keith"]},
+  {q:"If you're in jail, which sibling (not your spouse) is your one call?", pct:true, names:["Michelle","Becky","Jenni","Scott","Larry","Kim","Lynette","Paul","Kent","Keith"]},
+  {q:"Which sibling is most likely to show up late to family dinner?", pct:true, names:["Michelle","Becky","Jenni","Scott","Larry","Kim","Lynette","Paul","Kent","Keith"]},
+  {q:"Which sibling would Mom call first with family news?", pct:true, names:["Michelle","Becky","Jenni","Scott","Larry","Kim","Lynette","Paul","Kent","Keith"]},
+  {q:"Which sibling is most likely to start a food fight at a church activity?", pct:true, names:["Michelle","Becky","Jenni","Scott","Larry","Kim","Lynette","Paul","Kent","Keith"]},
+  {q:"Which sibling would survive longest on a deserted island?", pct:true, names:["Michelle","Becky","Jenni","Scott","Larry","Kim","Lynette","Paul","Kent","Keith"]},
+  {q:"Which sibling still has the most childhood stuff at Mom and Dad's house?", pct:true, names:["Michelle","Becky","Jenni","Scott","Larry","Kim","Lynette","Paul","Kent","Keith"]},
+  {q:"Which sibling is most likely to give the longest talk in sacrament meeting?", pct:true, names:["Michelle","Becky","Jenni","Scott","Larry","Kim","Lynette","Paul","Kent","Keith"]}
  ]},
  { title:"Final Question", blurb:"For all the marbles.", qs:[
   {q:"Which grandkids wrote a school paper about these family stories and got accused of making them up?", ans:"Jenni's kids", note:"Everything in tonight's game is true.", accept:["jenni", "jenny", "jennis", "jennys"]}
