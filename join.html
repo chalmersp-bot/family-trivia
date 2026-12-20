@@ -39,12 +39,13 @@
   .facebox { display:flex; flex-direction:column; align-items:center; gap:10px; margin:16px 0 8px; }
   .facebox img, .facebox .av { width:170px; height:170px; border-radius:50%; object-fit:cover; box-shadow:0 0 0 5px #fff, 0 0 0 8px var(--gold); }
   .facebox .av.ini { font-size:56px; }
+  a.homebtn { display:block; border-radius:999px; text-align:center; text-decoration:none; font-family:Helvetica,Arial,sans-serif; color:var(--ink); }
   label.btn { display:block; border-radius:999px; text-align:center; cursor:pointer; color:#fff; font-family:Helvetica,Arial,sans-serif; }
   .me .av { width:28px; height:28px; margin-right:4px; } .me .av.ini { font-size:11px; }
   .lb .av { width:30px; height:30px; margin-right:8px; } .lb .av.ini { font-size:12px; }
   .lb span:first-child { display:flex; align-items:center; }
   .links { color:rgba(255,255,255,.7); font-family:Helvetica,Arial,sans-serif; font-size:14px; margin-top:16px; text-align:center; line-height:1.8; }
-  .links a { color:#fff; }
+  .links a { display:inline-block; color:#fff; border:2px solid rgba(255,255,255,.7); border-radius:999px; padding:12px 26px; font-size:17px; text-decoration:none; }
   .top { width:100%; max-width:560px; display:flex; justify-content:space-between; color:rgba(255,255,255,.8); font-family:Helvetica,Arial,sans-serif; font-size:14px; margin-bottom:8px; min-height:18px; }
 </style>
 </head>
@@ -105,7 +106,8 @@ function showFace(changing) {
     <label class="btn primary big" for="cam" id="camLbl">Take a selfie</label>
     <input id="cam" type="file" accept="image/*" capture="user" style="display:none">
     <button class="primary big" id="useFace" style="display:none">Use this picture</button>
-    <button class="ghost big" id="skipFace">${changing ? "Back to the game" : "Skip"}</button>`;
+    <button class="ghost big" id="skipFace">${changing ? "Back to the game" : "Skip, go to the game"}</button>
+    <a class="ghost big homebtn" href="./">Back to the start page</a>`;
   document.getElementById("cam").onchange = async e => {
     const f = e.target.files && e.target.files[0]; if (!f) return;
     const err = document.getElementById("faceErr"); err.textContent = "Making your cartoon...";

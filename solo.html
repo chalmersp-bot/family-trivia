@@ -37,6 +37,8 @@
   .hint { color:rgba(255,255,255,.55); font-family:Helvetica,Arial,sans-serif; font-size:13px; margin-top:10px; }
   @media (max-width:600px){ .opts{ grid-template-columns:1fr; } .card{ padding:26px 18px; } .wrap{ padding:16px 12px; }
     .btns button{ flex:1; max-width:220px; padding:16px 20px; font-size:19px; } .hint{ display:none; } }
+  .home { text-align:center; margin-top:14px; }
+  .home a { display:inline-block; color:#fff; border:2px solid rgba(255,255,255,.7); border-radius:999px; padding:12px 26px; font-family:Helvetica,Arial,sans-serif; font-size:17px; text-decoration:none; }
 </style>
 </head>
 <body>
@@ -44,6 +46,7 @@
   <div class="card" id="card"></div>
   <div class="progress"><div class="bar" id="bar"></div></div>
   <div class="hint">Tap Reveal to show the answer. Arrow keys and spacebar work too.</div>
+  <div class="home"><a href="./">Back to the start page</a></div>
 </div>
 <script>
 // opts: list of choices; a = index of correct choice in opts (as written). Options are reordered at build time so the right letter varies.
