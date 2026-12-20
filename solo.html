@@ -186,7 +186,7 @@ function render(){
     if (q.qimg) h += `<img src="${esc(q.qimg)}" alt="" style="display:block;max-width:100%;max-height:30vh;width:auto;height:auto;border-radius:10px;margin:0 auto 18px">`;
     if (q.opts) h += `<div class="opts">${q.opts.map((o,k)=>`<div class="opt" data-k="${k}"><b>${L[k]}</b>${esc(o)}</div>`).join("")}</div>`;
     if (q.vote && q.names) {
-      h += `<div class="answer" id="ans"><b>Vote out loud!</b> On the count of three, everyone shout ${q.names.map(esc).join(", ")}.${q.by?`<div class="tag">Shared by ${esc(q.by)}</div>`:""}</div>`;
+      h += `<div class="answer" id="ans"><b>Vote out loud!</b> On the count of three, everyone shout ${q.names.length<2?esc(q.names[0]||""):q.names.slice(0,-1).map(esc).join(", ")+" or "+esc(q.names[q.names.length-1])}.${q.by?`<div class="tag">Shared by ${esc(q.by)}</div>`:""}</div>`;
     } else if (!s.r.vote) {
       const a = q.opts ? `${L[q.a]}) ${q.opts[q.a]}` : q.ans;
       h += `<div class="answer" id="ans"><b>Answer:</b> ${esc(a)}${q.note?`<div class="note">${esc(q.note)}</div>`:""}${q.by?`<div class="tag">Shared by ${esc(q.by)}</div>`:""}${q.img?`<img src="${esc(q.img)}" alt="" style="display:block;max-width:100%;max-height:32vh;width:auto;height:auto;border-radius:10px;margin:12px auto 0">`:""}</div>`;

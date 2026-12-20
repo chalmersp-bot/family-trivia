@@ -203,7 +203,7 @@ function render() {
     if (s.q.qimg) h += `<img src="${esc(s.q.qimg)}" alt="" style="display:block;max-width:100%;max-height:30vh;border-radius:10px;margin:-6px auto 18px">`;
     if (s.kind === "mc") h += `<div class="opts">${s.q.opts.map((o, k) => `<div class="opt opt${L[k]}" data-k="${k}"><span class="L">${L[k]}</span><span>${esc(o)}</span><span class="cnt" style="display:none"></span><div class="pk"></div></div>`).join("")}</div>`;
     if (s.kind === "open" && r.phase === "question") h += `<p class="sub">Type your answer on your phone. Everyone's answers show when it's revealed.</p>`;
-    if (s.kind === "vote" && r.phase === "question") h += `<p class="sub">${s.q.names ? "Vote " + s.q.names.map(esc).join(", ") + " on your phone. No points, just bragging rights." : "Pick a sibling on your phone."}</p>`;
+    if (s.kind === "vote" && r.phase === "question") h += `<p class="sub">${s.q.names ? "Vote " + orList(s.q.names) + " on your phone. No points, just bragging rights." : "Pick a sibling on your phone."}</p>`;
     if (r.phase === "question" && s.kind !== "vote") h += `<div class="plist" id="whoIn" style="justify-content:center;margin:0 0 16px"></div>`;
     h += `<div id="revealBox"></div>`;
     h += r.phase === "question"
@@ -287,6 +287,7 @@ function renderAward() {
   const order = st.players.slice().sort((x, y) => (ans[x.id] ? ans[x.id].elapsed_ms : 1e12) - (ans[y.id] ? ans[y.id].elapsed_ms : 1e12));
   setHTML(el, order.map(p => `<button class="tans ${awarded[p.id] ? "on" : ""} ${ans[p.id] ? "" : "none"}" onclick="toggleAward('${p.id}')"><span class="nm">${face(p.id, p.name)} ${esc(p.name)}${awarded[p.id] ? ` <span class="pts">+500</span>` : ""}</span><span class="tx">${ans[p.id] ? esc(ans[p.id].choice) : "No answer"}</span></button>`).join("") || `<span class="muted sans">No players yet.</span>`);
 }
+function orList(a) { a = a.map(esc); return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " or " + a[a.length - 1]; }
 function setHTML(el, html) { if (el && el._h !== html) { el.innerHTML = html; el._h = html; } }
 function answerBox(s) {
   return `<div class="answer"><b>Answer:</b> ${esc(answerText(s))}${s.q.note ? `<div class="note">${esc(s.q.note)}</div>` : ""}${s.q.by ? `<div class="tag">Shared by ${esc(s.q.by)}</div>` : ""}${s.q.img ? `<img src="${esc(s.q.img)}" alt="" style="display:block;max-width:100%;max-height:34vh;border-radius:10px;margin:12px auto 0">` : ""}</div>`;
