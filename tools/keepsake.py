@@ -19,7 +19,7 @@ KEYS = {"family": "What's your favorite memory with Mom and Dad?", "christmas": 
 
 BG = (253, 248, 238)
 RED, GREEN, GOLD, DARK = (176, 40, 40), (30, 110, 60), (200, 150, 40), (40, 40, 40)
-FONT_DIRS = ["/usr/share/fonts/truetype/dejavu/", "/usr/share/fonts/truetype/liberation/", "/Library/Fonts/", "C:/Windows/Fonts/"]
+FONT_DIRS = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts"), "/usr/share/fonts/truetype/dejavu/", "/usr/share/fonts/truetype/liberation/", "/Library/Fonts/", "C:/Windows/Fonts/"]
 
 def font(names, size):
     for d in FONT_DIRS:
@@ -191,7 +191,8 @@ def fetch(room):
     key = SB_KEY
     if not key:
         here = os.path.dirname(os.path.abspath(__file__))
-        src = open(os.path.join(here, "..", "common.js")).read()
+        cands = [os.path.join(here, "..", "common.js"), os.path.join(here, "..", "site", "common.js")]
+        src = open(next(c for c in cands if os.path.exists(c))).read()
         key = re.search(r'SB_KEY\s*=\s*"([^"]+)"', src).group(1)
     url = f"{SB_URL}/rest/v1/trivia_memories?room_code=eq.{room.upper()}&select=topic,question,player_name,answer,answered_ms&order=answered_ms"
     req = urllib.request.Request(url, headers={"apikey": key, "Authorization": "Bearer " + key})
