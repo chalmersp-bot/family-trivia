@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chalmers Family Trivia</title>
-<link rel="stylesheet" href="game.css?v=vantree2">
+<link rel="stylesheet" href="game.css?v=roll1">
 <style>
   .wrap { justify-content:flex-start; padding:16px 14px 28px; }
   .card { max-width:560px; padding:24px 18px; }
@@ -74,9 +74,9 @@
   <div class="links" id="links" style="display:none"><a href="./">Back to the start page</a></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="data.js?v=vantree2"></script>
-<script src="common.js?v=vantree2"></script>
-<script src="face.js?v=vantree2"></script>
+<script src="data.js?v=roll1"></script>
+<script src="common.js?v=roll1"></script>
+<script src="face.js?v=roll1"></script>
 <script>
 const card = document.getElementById("card"), topBar = document.getElementById("top");
 let me = JSON.parse(localStorage.getItem("trivia_player") || "null");
@@ -266,6 +266,7 @@ function render() {
     h = `<div class="meta"><span>Question ${s.n} of ${TOTAL_Q}</span><span id="secs"></span></div>`;
     if (r.phase === "question" && s.kind !== "open") h += `<div class="tbar"><div class="tfill" id="tfill"></div></div>`;
     h += `<p class="q">${esc(s.q.q)}</p>`;
+    if (s.q.sub && r.phase === "question") h += `<p class="sub" style="margin-top:-6px">${esc(s.q.sub)}</p>`;
     if (s.q.list) h += `<p class="sub" style="margin-top:-6px">${s.q.list.map(esc).join(", ")}</p>`;
     if (s.q.qimg) h += `<img src="${esc(s.q.qimg)}" alt="" style="display:block;max-width:100%;max-height:24vh;width:auto;height:auto;border-radius:10px;margin:0 auto 12px">`;
     const a = mine();
@@ -278,7 +279,7 @@ function render() {
       } else {
         h += a
           ? `<div class="answer"><b>Your answer:</b> ${esc(a.choice)}</div>`
-          : `<form class="typed" onsubmit="event.preventDefault();sendTyped()"><input id="typed" type="text" maxlength="120" autocomplete="off" placeholder="Type your answer"><button type="submit" class="choice optD" style="justify-content:center">Send</button></form>
+          : `<form class="typed" onsubmit="event.preventDefault();sendTyped()">${s.q.roll ? `<textarea id="typed" maxlength="1500" placeholder="Type or say every name you can think of"></textarea>` : `<input id="typed" type="text" maxlength="120" autocomplete="off" placeholder="Type your answer">`}<button type="submit" class="choice optD" style="justify-content:center">Send</button></form>
              <p class="sub" style="margin-top:8px">Answers show on the TV when the host reveals it. The host gives points for anything close enough.</p>`;
       }
       h += `<p class="me" id="pmsg">${a ? "Locked in. Watch the TV!" : ""}</p>`;
@@ -297,8 +298,10 @@ function render() {
         const t = Object.entries(tally(st.answers)).sort((x, y) => y[1] - x[1]);
         h += t.length ? `<div class="lb">${t.slice(0, 5).map(([n, c]) => `<div class="${a && a.choice === n ? "mine" : ""}"><span>${esc(n)}</span><span>${c} vote${c === 1 ? "" : "s"}</span></div>`).join("")}</div>` : `<p class="sub">No votes came in.</p>`;
       } else {
-        if (s.kind === "open") h += a ? `${a.points > 0 ? `<div class="result good">Got it! +${fmt(a.points)}</div>` : ""}<p class="me">You said: ${esc(a.choice)}</p>` : `<p class="me">You didn't send an answer.</p>`;
-        h += `<div class="answer"><b>Answer:</b> ${esc(answerText(s))}${s.q.note ? `<div class="note">${esc(s.q.note)}</div>` : ""}${s.q.by ? `<div class="note">Shared by ${esc(s.q.by)}</div>` : ""}</div>`;
+        if (s.kind === "open" && s.q.roll) h += a ? `<div class="result ${a.points > 0 ? "good" : ""}">You named ${rollCount(s.q, a.choice)} of ${s.q.roll.length}${a.points > 0 ? "! +" + fmt(a.points) : ""}</div>` : `<p class="me">You didn't send an answer.</p>`;
+        else if (s.kind === "open") h += a ? `${a.points > 0 ? `<div class="result good">Got it! +${fmt(a.points)}</div>` : ""}<p class="me">You said: ${esc(a.choice)}</p>` : `<p class="me">You didn't send an answer.</p>`;
+        if (s.q.roll) h += `<div class="answer"><b>All ${s.q.roll.length}:</b><div class="rollcols" style="columns:2;font-size:15px">${s.q.roll.map(e => `<span>${esc(rollName(e))}</span>`).join("")}</div></div>`;
+        else h += `<div class="answer"><b>Answer:</b> ${esc(answerText(s))}${s.q.note ? `<div class="note">${esc(s.q.note)}</div>` : ""}${s.q.by ? `<div class="note">Shared by ${esc(s.q.by)}</div>` : ""}</div>`;
       }
       if (s.q.img) h += `<img src="${esc(s.q.img)}" alt="" style="display:block;max-width:100%;max-height:34vh;width:auto;height:auto;border-radius:10px;margin:10px auto 0">`;
       h += `<p class="me">You have ${fmt(my.score)} points.</p>`;

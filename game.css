@@ -28,3 +28,7 @@ a { color:inherit; }
 .confess .big { font-weight:800; font-size:clamp(26px,4.6vw,54px); line-height:1.15; margin-bottom:6px; }
 @keyframes pop { from { transform:scale(.4); opacity:0 } to { transform:scale(1); opacity:1 } }
 @media (prefers-reduced-motion: reduce) { .confess { animation:none } }
+
+.rollcols { columns:6 120px; column-gap:18px; font-size:clamp(14px,1.6vw,20px); line-height:1.5; margin-top:8px; text-align:left; }
+.rollcols span { display:block; break-inside:avoid; }
+textarea#typed { width:100%; min-height:38vh; font-size:18px; padding:12px; border:2px solid #cfc7b2; border-radius:12px; font-family:inherit; box-sizing:border-box; }

@@ -54,6 +54,10 @@
   .confess .big { font-weight:800; font-size:clamp(26px,4.6vw,54px); line-height:1.15; margin-bottom:6px; }
   @keyframes pop { from { transform:scale(.4); opacity:0 } to { transform:scale(1); opacity:1 } }
   @media (prefers-reduced-motion: reduce) { .confess { animation:none } }
+  .rollcols { columns:4 110px; column-gap:16px; font-size:clamp(14px,1.8vw,19px); line-height:1.5; margin-top:8px; }
+  .rollcols span { display:block; break-inside:avoid; }
+  .guess.roll { flex-direction:column; }
+  .guess.roll textarea { width:100%; min-height:34vh; font-size:18px; padding:12px; border:2px solid #cfc7b2; border-radius:12px; font-family:inherit; box-sizing:border-box; }
   .home { text-align:center; margin-top:14px; }
   .home a { display:inline-block; color:#fff; border:2px solid rgba(255,255,255,.7); border-radius:999px; padding:12px 26px; font-family:Helvetica,Arial,sans-serif; font-size:17px; text-decoration:none; }
 </style>
@@ -163,6 +167,10 @@ const ROUNDS = [
   {q:"Which sibling is most likely to give the longest talk in sacrament meeting?", pct:true, names:["Michelle","Becky","Jenni","Scott","Larry","Kim","Lynette","Paul","Kent","Keith"]},
     {q:"Who is Mom's favorite child?", pct:true, names:["Michelle","Becky","Jenni","Scott","Larry","Kim","Lynette","Paul","Kent","Keith"], ans:"Mom, the floor is yours."}
  ]},
+ { title:"How Well Do You Know Your Family?", blurb:"Grandkid edition.", qs:[
+    {q:"How many grandkids are there, not counting great-grandkids and including significant others?", ans:"54", accept:["54", "fifty four"]},
+    {q:"Name all of them!", sub:"Use dictation on your phone, you boomer!", roll:["Tanner", "Emily|emilie", "Bre|bree|brie", "Nathan|nate|nathaniel", "Haley|hailey|hayley", "Ken|kenny", "Katie|katy|kate", "Rick|ricky", "Micah", "Brickley", "Julia", "Paige", "Carter", "Ellie", "Natalie", "Ashton", "Tighe", "Vance", "Jocelyn", "Ryan", "Haden|hayden|hadin", "Taylor", "Addie|addy", "Woodie|woody", "Jaxon|jackson|jaxson", "Megan|meghan", "Ty", "Cierra|sierra|ciera", "Weston", "Matt|matthew", "Brittnee|brittney|britney|brittany", "Bj", "Olivia", "Sammie|sammy|sami", "Payton|peyton", "Kylie", "Lauren", "Bailey", "Cole", "Kade|cade", "Jaxon|jackson|jaxson", "Kaylee (Kay)|kay|kaley|kailey|kayley|kaylie", "Hannah|hanna", "Albreicht|albrecht|albright", "Madeline|madelyn|madeleine|maddie", "Katarina|katrina|catarina", "Dietrict|dietrich|dieter", "Adela", "Ava", "Andi|andy", "Jayde|jade", "Blake", "Max", "Royce"], ans:"Tanner, Emily, Bre, Nathan, Haley, Ken, Katie, Rick, Micah, Brickley, Julia, Paige, Carter, Ellie, Natalie, Ashton, Tighe, Vance, Jocelyn, Ryan, Haden, Taylor, Addie, Woodie, Jaxon, Megan, Ty, Cierra, Weston, Matt, Brittnee, Bj, Olivia, Sammie, Payton, Kylie, Lauren, Bailey, Cole, Kade, Jaxon, Kaylee (Kay), Hannah, Albreicht, Madeline, Katarina, Dietrict, Adela, Ava, Andi, Jayde, Blake, Max, Royce"}
+ ]},
  { title:"Final Question", blurb:"For all the marbles.", qs:[
   {q:"Which grandkids wrote a school paper about these family stories and got accused of making them up?", ans:"Jenni's kids", note:"Everything in tonight's game is true.", accept:["jenni", "jenny", "jennis", "jennys"]}
  ]}
@@ -194,7 +202,7 @@ let i = 0, revealed = false;
 const card = document.getElementById("card"), bar = document.getElementById("bar");
 const L = "ABCDE";
 const picks = {};   // slide index -> {k} or {text, ok}
-const score = () => { let r = 0, t = 0; for (const p of Object.values(picks)) { t++; if (p.ok) r++; } return {r, t}; };
+const score = () => { let r = 0, t = 0; for (const p of Object.values(picks)) { if (p.roll != null) continue; t++; if (p.ok) r++; } return {r, t}; };
 function normAns(s) {
   return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .replace(/&/g, " and ").replace(/['\u2019]/g, "").replace(/[^a-z0-9]+/g, " ")
@@ -221,10 +229,29 @@ function matchOpen(q, text) {
     return false;
   });
 }
+// "Name all of them": count how many names on q.roll a typed list gets (typos, nicknames and any order are fine).
+function rollCount(q, text) {
+  if (!q || !q.roll) return 0;
+  const toks = normAns(String(text || "").replace(/\./g, "")).split(" ").filter(w => w && w !== "and");
+  const entries = q.roll.map(e => e.split("|").map((x, i) => normAns(i ? x : x.replace(/\(.*?\)/g, ""))).filter(Boolean)
+    .concat((e.match(/\((.*?)\)/) || [, ""])[1] ? [normAns(e.match(/\((.*?)\)/)[1])] : []));
+  const used = entries.map(() => false); let n = 0;
+  toks.forEach(t => {
+    let k = entries.findIndex((al, i) => !used[i] && al.includes(t));
+    if (k < 0) {
+      let best = -1, bd = 99;
+      entries.forEach((al, i) => { if (used[i]) return; al.forEach(a => { const tol = a.length <= 3 ? 0 : a.length <= 6 ? 1 : 2; const d = editDist(t, a); if (d <= tol && d < bd) { bd = d; best = i; } }); });
+      k = best;
+    }
+    if (k >= 0) { used[k] = true; n++; }
+  });
+  return n;
+}
+const rollName = e => e.split("|")[0];
 const votes = {};
 const canVote = s => s.type === "q" && !!s.q.pct;
 const canPick = s => s.type === "q" && !s.r.vote && !s.q.vote && !!s.q.opts;
-const canType = s => s.type === "q" && !s.r.vote && !s.q.vote && !s.q.opts && !s.q.noauto && !!(s.q.accept && s.q.accept.length);
+const canType = s => s.type === "q" && !s.r.vote && !s.q.vote && !s.q.opts && !s.q.noauto && (!!(s.q.accept && s.q.accept.length) || !!s.q.roll);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 function render(){
@@ -241,13 +268,13 @@ function render(){
   } else if (s.type === "q") {
     const q = s.q;
     h = `<div class="round">${esc(s.r.title)}</div><div class="num">Question ${s.n} of ${TOTAL}${score().t ? ` · <span class="score">${score().r} of ${score().t} right</span>` : ""}</div>
-      <p class="q">${esc(q.q)}</p>`;
+      <p class="q">${esc(q.q)}</p>${q.sub ? `<p class="sub" style="margin-top:-10px">${esc(q.sub)}</p>` : ""}`;
     if (q.list) h += `<div class="namelist">${q.list.map(n=>`<span>${esc(n)}</span>`).join("")}</div>`;
     if (q.qimg) h += `<img src="${esc(q.qimg)}" alt="" style="display:block;max-width:100%;max-height:30vh;width:auto;height:auto;border-radius:10px;margin:0 auto 18px">`;
     if (q.opts && canPick(s)) h += `<div class="opts">${q.opts.map((o,k)=>`<button class="opt" data-k="${k}" onclick="pick(${k})"><b>${L[k]}</b>${esc(o)}</button>`).join("")}</div>`;
     else if (q.opts) h += `<div class="opts">${q.opts.map((o,k)=>`<div class="opt" data-k="${k}"><b>${L[k]}</b>${esc(o)}</div>`).join("")}</div>`;
     if (canVote(s)) h += `<div class="opts${q.names.length > 5 ? " two" : ""}">${q.names.map((n,k)=>`<button class="opt" data-n="${esc(n)}" onclick="castVote(this.dataset.n)">${n === L[k] ? `<b>${L[k]}</b>` : (q.names.length <= L.length ? `<b>${L[k]}</b>${esc(n)}` : esc(n))}</button>`).join("")}</div><div class="result" id="res"></div>`;
-    if (canType(s)) h += `<form class="guess" id="guess" onsubmit="event.preventDefault();check()"><input id="gin" type="text" placeholder="Type your answer" autocomplete="off" autocapitalize="sentences" maxlength="120"><button type="submit">Check</button></form>`;
+    if (canType(s)) h += `<form class="guess${q.roll ? " roll" : ""}" id="guess" onsubmit="event.preventDefault();check()">${q.roll ? `<textarea id="gin" placeholder="Type or say every name you can think of" maxlength="1500"></textarea>` : `<input id="gin" type="text" placeholder="Type your answer" autocomplete="off" autocapitalize="sentences" maxlength="120">`}<button type="submit">Check</button></form>`;
     if (canPick(s) || canType(s)) h += `<div class="result" id="res"></div>`;
     if (q.confess) {
       h += `<div id="ans" class="answer" style="background:none;border:0;padding:0"><div id="cf"></div></div>`;
@@ -257,7 +284,7 @@ function render(){
       h += `<div class="answer" id="ans"><b>Vote out loud!</b> On the count of three, everyone shout ${q.names.length<2?esc(q.names[0]||""):q.names.slice(0,-1).map(esc).join(", ")+" or "+esc(q.names[q.names.length-1])}.${q.by?`<div class="tag">Shared by ${esc(q.by)}</div>`:""}</div>`;
     } else if (!s.r.vote) {
       const a = q.opts ? `${L[q.a]}) ${q.opts[q.a]}` : q.ans;
-      h += `<div class="answer" id="ans"><b>Answer:</b> ${esc(a)}${q.note?`<div class="note">${esc(q.note)}</div>`:""}${q.by?`<div class="tag">Shared by ${esc(q.by)}</div>`:""}${q.img?`<img src="${esc(q.img)}" alt="" style="display:block;max-width:100%;max-height:32vh;width:auto;height:auto;border-radius:10px;margin:12px auto 0">`:""}</div>`;
+      h += q.roll ? `<div class="answer" id="ans"><b>All ${q.roll.length}:</b><div class="rollcols">${q.roll.map(e => `<span>${esc(rollName(e))}</span>`).join("")}</div></div>` : `<div class="answer" id="ans"><b>Answer:</b> ${esc(a)}${q.note?`<div class="note">${esc(q.note)}</div>`:""}${q.by?`<div class="tag">Shared by ${esc(q.by)}</div>`:""}${q.img?`<img src="${esc(q.img)}" alt="" style="display:block;max-width:100%;max-height:32vh;width:auto;height:auto;border-radius:10px;margin:12px auto 0">`:""}</div>`;
     } else {
       h += `<div class="answer" id="ans"><b>One, two, three... point!</b></div>`;
     }
@@ -303,13 +330,14 @@ function pick(k){
 function check(){
   const s = slides[i]; if (revealed || picks[i]) return;
   const t = (document.getElementById("gin").value || "").trim(); if (!t) return;
-  picks[i] = {text: t, ok: matchOpen(s.q, t)};
+  picks[i] = s.q.roll ? {text: t, roll: rollCount(s.q, t)} : {text: t, ok: matchOpen(s.q, t)};
   render();
 }
 function showResult(){
   const p = picks[i], r = document.getElementById("res");
   if (r && p) {
     r.className = "result show " + (p.ok ? "good" : "bad");
+    if (p.roll != null) { r.className = "result show good"; r.textContent = `You named ${p.roll} of ${slides[i].q.roll.length}!`; reveal(); return; }
     r.innerHTML = (p.ok ? "Correct!" : "Not quite.") + (p.text != null ? `<div class="yours">You said: ${esc(p.text)}</div>` : "");
   }
   reveal();
@@ -317,7 +345,7 @@ function showResult(){
 function step(){ revealed ? go(1) : reveal(); }
 function go(d){ i = Math.max(0, Math.min(slides.length-1, i+d)); render(); }
 document.addEventListener("keydown", e => {
-  if (e.target && e.target.tagName === "INPUT") return;
+  if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
   if (e.key==="ArrowRight"||e.key===" ") { e.preventDefault(); slides[i].type==="q" ? step() : go(1); }
   if (e.key==="ArrowLeft") go(-1);
 });

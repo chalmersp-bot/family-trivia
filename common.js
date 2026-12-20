@@ -118,3 +118,23 @@ function confessHTML(w) {
     ? `<div class="confess"><div class="big">${esc(andList(w))} ${w.length > 1 ? "get" : "gets"} 500 points</div><div>for finally coming clean!</div></div>`
     : `<div class="confess"><div class="big">Nobody voted</div><div>The piano keeps its secret.</div></div>`;
 }
+
+// "Name all of them": count how many names on q.roll a typed list gets (typos, nicknames and any order are fine).
+function rollCount(q, text) {
+  if (!q || !q.roll) return 0;
+  const toks = normAns(String(text || "").replace(/\./g, "")).split(" ").filter(w => w && w !== "and");
+  const entries = q.roll.map(e => e.split("|").map((x, i) => normAns(i ? x : x.replace(/\(.*?\)/g, ""))).filter(Boolean)
+    .concat((e.match(/\((.*?)\)/) || [, ""])[1] ? [normAns(e.match(/\((.*?)\)/)[1])] : []));
+  const used = entries.map(() => false); let n = 0;
+  toks.forEach(t => {
+    let k = entries.findIndex((al, i) => !used[i] && al.includes(t));
+    if (k < 0) {
+      let best = -1, bd = 99;
+      entries.forEach((al, i) => { if (used[i]) return; al.forEach(a => { const tol = a.length <= 3 ? 0 : a.length <= 6 ? 1 : 2; const d = editDist(t, a); if (d <= tol && d < bd) { bd = d; best = i; } }); });
+      k = best;
+    }
+    if (k >= 0) { used[k] = true; n++; }
+  });
+  return n;
+}
+const rollName = e => e.split("|")[0];
