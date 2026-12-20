@@ -23,7 +23,7 @@ const ROUNDS = [
   {link:true, q:"When Dad made him go to the church and prove it, how many times did the kick work?", ans:"Zero. He kicked it over and over.", accept:["zero", "0", "none", "never", "not once", "no times"]},
   {q:"What was our family's name for Sunday afternoon activities?", opts:["The Den","The Pit","Family Hour","The Huddle"], a:1},
   {link:true, q:"What usually happened in the Pit?", opts:["Board games","Wrestling","Scripture study","Naps"], a:1, img:"img/pit.jpg"},
-  {q:'At a youth activity spaghetti dinner with everyone\'s hands tied together, boy, girl, boy, girl, which brother yelled "Food fight!"?', opts:["Scott","Larry","Paul","Kent","Keith"], a:4, fixed:true},
+  {q:'At a youth activity spaghetti dinner with everyone\'s hands tied together, boy, girl, boy, girl, which brother yelled "Food fight!"?', opts:["Scott","Larry","Paul","Kent","Keith"], a:4, fixed:true, qimg:"img/foodfight.jpg"},
   {link:true, q:"What ended up all over the church walls?", opts:["Jell-O","Spaghetti","Mashed potatoes","Whipped cream"], a:1}
  ]},
  { title:"Lost and Found", blurb:"Headcount, anyone?", qs:[
