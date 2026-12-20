@@ -148,7 +148,7 @@ function render(){
   bar.style.width = (i/(slides.length-1)*100) + "%";
   let h = "";
   if (s.type === "title") {
-    h = `<img src="cover.jpg" alt="The Chalmers family" style="width:100%;max-width:620px;border-radius:12px;margin:0 auto 18px;display:block"><div class="round">Merry Christmas, Mom and Dad</div><h1>The Chalmers Family Trivia</h1>
+    h = `<img src="cover.jpg" alt="The Chalmers family" style="max-width:100%;max-height:45vh;width:auto;height:auto;border-radius:12px;margin:0 auto 18px;display:block"><div class="round">Merry Christmas, Mom and Dad</div><h1>The Chalmers Family Trivia</h1>
       <p class="sub">${TOTAL} questions from your kids. Every story is true. Some are still disputed.</p>
       <div class="btns"><button class="primary" onclick="go(1)">Start</button></div>`;
   } else if (s.type === "round") {

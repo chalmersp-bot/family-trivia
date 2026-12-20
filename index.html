@@ -57,7 +57,7 @@ let st = { room:null, players:[], answers:[] }, viewKey = "", sending = false, w
 function showJoin(msg, name, offerRejoin) {
   const pre = (new URLSearchParams(location.search).get("room") || (me && me.code) || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
   topBar.innerHTML = ""; viewKey = "join";
-  card.innerHTML = `<img src="cover.jpg" alt="The Chalmers family" style="width:100%;border-radius:12px;margin-bottom:12px"><div class="kicker">Merry Christmas</div><h1>Chalmers Family Trivia</h1>
+  card.innerHTML = `<img src="cover.jpg" alt="The Chalmers family" style="display:block;max-width:100%;max-height:36vh;width:auto;height:auto;border-radius:12px;margin:0 auto 12px"><div class="kicker">Merry Christmas</div><h1>Chalmers Family Trivia</h1>
     <p class="sub">Enter the room code on the TV and your name.</p>
     <label for="code">Room code</label><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" value="${esc(pre)}">
     <label for="name">Your name</label><input id="name" maxlength="20" autocomplete="given-name" value="${esc(name || (me && me.name) || "")}">
@@ -139,7 +139,7 @@ function render() {
       <p class="me">${st.players.length} player${st.players.length === 1 ? "" : "s"} here: ${st.players.map(p => esc(p.name)).join(", ")}</p>
       <button class="ghost" style="padding:10px 18px;margin-top:18px;font-size:14px" onclick="leave()">Not you? Leave</button>`;
   } else if (s.type === "title") {
-    h = `<img src="cover.jpg" alt="The Chalmers family" style="width:100%;border-radius:12px;margin-bottom:12px"><div class="kicker">Merry Christmas, Mom and Dad</div><h1>The Chalmers Family Trivia</h1><p class="sub">${TOTAL_Q} questions. Tap your answer as fast as you can. Faster right answers score more.</p>`;
+    h = `<img src="cover.jpg" alt="The Chalmers family" style="display:block;max-width:100%;max-height:36vh;width:auto;height:auto;border-radius:12px;margin:0 auto 12px"><div class="kicker">Merry Christmas, Mom and Dad</div><h1>The Chalmers Family Trivia</h1><p class="sub">${TOTAL_Q} questions. Tap your answer as fast as you can. Faster right answers score more.</p>`;
   } else if (s.type === "round") {
     h = `<div class="kicker">Round ${s.ri + 1} of ${ROUNDS.length}</div><h2>${esc(s.r.title)}</h2><p class="sub">${esc(s.r.blurb)}</p>${s.r.vote ? `<p class="sub">Vote for a sibling each time. No points this round.</p>` : ""}`;
   } else if (s.type === "q") {
