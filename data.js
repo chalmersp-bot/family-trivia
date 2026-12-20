@@ -38,7 +38,7 @@ const ROUNDS = [
   {q:"Two brothers were fighting and Dad broke it up. What did one of them cut his head on?", opts:["The doorknob","The bolt lock","The coffee table","The stair railing"], a:1},
   {q:"One brother hid behind a door. What did the other brother use to poke holes through it?", opts:["His fists","A broom handle","A baseball bat","A hockey stick"], a:1},
   {q:"Scott was so upset about one chore that he punched through a window. Which chore?", opts:["Doing the dishes","Mowing the lawn","Cleaning his room","Weeding the garden"], a:1, note:"He cut his arm."},
-  {q:"The brothers were locked in their room (lock on the outside, so the older kids could babysit). Which neighbor climbed onto the patio roof and stuck his face in the window?", ans:"Mickey"},
+  {q:"The brothers were locked in their room (lock on the outside, so the older kids could babysit). Which neighbor climbed onto the patio roof and stuck his face in the window?", ans:"Mickey", qimg:"img/doors.jpg"},
   {q:"How was Mickey's face painted when he yelled at us to shut up?", opts:["Like a clown","Like the devil","Like a zombie","Camo face paint"], a:1}
  ]},
  { title:"Poor Paul", blurb:"The brothers' favorite target.", qs:[
