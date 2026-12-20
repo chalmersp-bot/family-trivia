@@ -203,6 +203,7 @@ function render() {
     if (s.kind === "mc") h += `<div class="opts">${s.q.opts.map((o, k) => `<div class="opt opt${L[k]}" data-k="${k}"><span class="L">${L[k]}</span><span>${esc(o)}</span><span class="cnt" style="display:none"></span><div class="pk"></div></div>`).join("")}</div>`;
     if (s.kind === "open" && r.phase === "question") h += `<p class="sub">Type your answer on your phone. Everyone's answers show when it's revealed.</p>`;
     if (s.kind === "vote" && r.phase === "question") h += `<p class="sub">Pick a sibling on your phone.</p>`;
+    if (r.phase === "question" && s.kind !== "vote") h += `<div class="plist" id="whoIn" style="justify-content:center;margin:0 0 16px"></div>`;
     h += `<div id="revealBox"></div>`;
     h += r.phase === "question"
       ? nav(s.kind === "open" ? "Reveal answer" : "Reveal now")
@@ -252,10 +253,10 @@ function dynamic() {
   const pickers = k => st.answers.filter(x => x.choice === String(k)).sort((x, y) => x.elapsed_ms - y.elapsed_ms)
     .map(x => (st.players.find(p => p.id === x.player_id) || {}).name).filter(Boolean);
   if (r.phase !== "reveal") {
-    // Multiple choice: show each person's pick live while answers come in
-    if (s.kind === "mc") document.querySelectorAll(".opt").forEach(el => {
-      setHTML(el.querySelector(".pk"), pickers(+el.dataset.k).map(n => `<span>${esc(n)}</span>`).join(""));
-    });
+    // While answers come in, show who has answered (not what they picked)
+    const who = st.answers.slice().sort((x, y) => x.elapsed_ms - y.elapsed_ms)
+      .map(x => (st.players.find(p => p.id === x.player_id) || {}).name).filter(Boolean);
+    setHTML(document.getElementById("whoIn"), who.map(n => `<span class="chip on">${esc(n)}</span>`).join(""));
     return;
   }
   const t = tally(st.answers), box = document.getElementById("revealBox");
