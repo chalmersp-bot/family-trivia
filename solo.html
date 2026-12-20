@@ -109,7 +109,7 @@ const ROUNDS = [
   {q:"What was Scott's favorite family Christmas vacation?", opts:["Disneyland","Disney World","Hawaii","St. George"], a:1, note:"The whole family, the Magic Kingdom, at Christmas.", by:"Scott"},
   {q:"Counting spouses and grandkids, how many in the family followed Grandpa's example and became teachers?", opts:["4","5","7","9"], a:2, fixed:true, note:"Scott, Jenni, Marcia, Kim, Nate, Michelle and Kent.", by:"Scott"},
     {q:"Counting spouses and grandkids, how many in the family followed Grandma's example into the medical field?", opts:["3","5","7","8"], a:2, fixed:true, note:"Michelle, Lynette, Stacy, Lauren, Hannah, Kaley and Dennis.", by:"Scott"},
-    {q:"What's the most people the family ever fit in the Plymouth Voyager 12-seater van?", opts:["12","18","24","30"], a:3, fixed:true, note:"Thirty. In a 12-seater.", img:"img/van.jpg", by:"Scott"}
+    {q:"What's the most people the family ever fit in the Plymouth Voyager 12-seater van?", opts:["12","18","24","30"], a:3, fixed:true, note:"Thirty. In a 12-seater.", qimg:"img/van.jpg", by:"Scott"}
  ]},
  { title:"Most Likely To", blurb:"On the count of three, everyone points. Mom and Dad break ties.", vote:true, qs:[
   {q:"Which sibling is most likely to remember your birthday?"},
@@ -169,6 +169,7 @@ function render(){
     h = `<div class="round">${esc(s.r.title)}</div><div class="num">Question ${s.n} of ${TOTAL}</div>
       <p class="q">${esc(q.q)}</p>`;
     if (q.list) h += `<div class="namelist">${q.list.map(n=>`<span>${esc(n)}</span>`).join("")}</div>`;
+    if (q.qimg) h += `<img src="${esc(q.qimg)}" alt="" style="display:block;max-width:100%;max-height:30vh;width:auto;height:auto;border-radius:10px;margin:0 auto 18px">`;
     if (q.opts) h += `<div class="opts">${q.opts.map((o,k)=>`<div class="opt" data-k="${k}"><b>${L[k]}</b>${esc(o)}</div>`).join("")}</div>`;
     if (!s.r.vote) {
       const a = q.opts ? `${L[q.a]}) ${q.opts[q.a]}` : q.ans;

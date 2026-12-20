@@ -189,6 +189,7 @@ function render() {
     h = `<div class="status"><span>${esc(s.r.title)} &middot; Question ${s.n} of ${TOTAL_Q}</span><span id="answered"></span><span class="timer" id="timer"></span></div>
       <p class="q">${esc(s.q.q)}</p>`;
     if (s.q.list) h += `<div class="plist" style="justify-content:center;margin:-8px 0 20px">${s.q.list.map(n => `<span class="chip">${esc(n)}</span>`).join("")}</div>`;
+    if (s.q.qimg) h += `<img src="${esc(s.q.qimg)}" alt="" style="display:block;max-width:100%;max-height:30vh;border-radius:10px;margin:-6px auto 18px">`;
     if (s.kind === "mc") h += `<div class="opts">${s.q.opts.map((o, k) => `<div class="opt opt${L[k]}" data-k="${k}"><span class="L">${L[k]}</span><span>${esc(o)}</span><span class="cnt" style="display:none"></span></div>`).join("")}</div>`;
     if (s.kind === "open" && r.phase === "question") h += `<p class="sub">Shout out your answers! Then reveal it and award points to everyone who got it.</p>`;
     if (s.kind === "vote" && r.phase === "question") h += `<p class="sub">Pick a sibling on your phone.</p>`;

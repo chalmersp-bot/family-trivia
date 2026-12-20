@@ -147,6 +147,7 @@ function render() {
     if (r.phase === "question" && s.kind !== "open") h += `<div class="tbar"><div class="tfill" id="tfill"></div></div>`;
     h += `<p class="q">${esc(s.q.q)}</p>`;
     if (s.q.list) h += `<p class="sub" style="margin-top:-6px">${s.q.list.map(esc).join(", ")}</p>`;
+    if (s.q.qimg) h += `<img src="${esc(s.q.qimg)}" alt="" style="display:block;max-width:100%;max-height:24vh;width:auto;height:auto;border-radius:10px;margin:0 auto 12px">`;
     const a = mine();
     if (r.phase === "question") {
       if (s.kind === "mc") {
