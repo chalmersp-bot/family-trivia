@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Host: Chalmers Family Trivia</title>
-<link rel="stylesheet" href="game.css?v=pod1">
+<link rel="stylesheet" href="game.css?v=pod2">
 <style>
   .card { max-width:1200px; padding:36px 44px; }
   h1 { font-size:clamp(36px,5.5vw,72px); margin:0 0 12px; }
@@ -64,8 +64,8 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="data.js?v=pod1"></script>
-<script src="common.js?v=pod1"></script>
+<script src="data.js?v=pod2"></script>
+<script src="common.js?v=pod2"></script>
 <script>
 const card = document.getElementById("card");
 const BASE = location.origin + location.pathname.replace(/host\.html.*$/, "");
@@ -264,7 +264,7 @@ function podium(list) {
   const col = (p, cls, delay) => p ? `<div class="pcol ${cls}" style="animation-delay:${delay}s"><div class="who">${face(p.id, p.name, "big")}<span class="pn">${esc(p.name)}</span><span class="ps">${fmt(p.score)}</span></div><div class="step">${ord(p.rank)}</div></div>` : `<div class="pcol ${cls} empty"></div>`;
   const rest = list.slice(3);
   return `<div class="podium2">${col(list[1], "p2", 1.6)}${col(list[0], "p1", 2.9)}${col(list[2], "p3", 0.4)}</div>` +
-    (rest.length ? `<div class="podrest" style="animation-delay:${list.length > 2 ? 3.8 : 2.4}s">${bars(rest)}</div>` : "");
+    (rest.length ? `<div class="podrest" style="animation-delay:${list.length > 2 ? 3.8 : 2.4}s">${rest.map(p => `<div class="pr"><span class="rk">${ord(p.rank)}</span>${face(p.id, p.name)}<span class="nm">${esc(p.name)}</span><span class="sc">${fmt(p.score)}</span></div>`).join("")}</div>` : "");
 }
 function bars(list) {
   if (!list.length) return `<p class="sub">No players yet.</p>`;
