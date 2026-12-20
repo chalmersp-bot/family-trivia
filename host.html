@@ -262,7 +262,7 @@ function renderAward() {
 }
 function setHTML(el, html) { if (el && el._h !== html) { el.innerHTML = html; el._h = html; } }
 function answerBox(s) {
-  return `<div class="answer"><b>Answer:</b> ${esc(answerText(s))}${s.q.note ? `<div class="note">${esc(s.q.note)}</div>` : ""}${s.q.by ? `<div class="tag">Shared by ${esc(s.q.by)}</div>` : ""}${s.q.img ? `<img src="${esc(s.q.img)}" alt="" style="display:block;max-width:100%;max-height:45vh;border-radius:10px;margin:12px auto 0">` : ""}</div>`;
+  return `<div class="answer"><b>Answer:</b> ${esc(answerText(s))}${s.q.note ? `<div class="note">${esc(s.q.note)}</div>` : ""}${s.q.by ? `<div class="tag">Shared by ${esc(s.q.by)}</div>` : ""}${s.q.img ? `<img src="${esc(s.q.img)}" alt="" style="display:block;max-width:100%;max-height:34vh;border-radius:10px;margin:12px auto 0">` : ""}</div>`;
 }
 document.addEventListener("keydown", e => {
   if (e.target.tagName === "TEXTAREA" || !st.room) return;

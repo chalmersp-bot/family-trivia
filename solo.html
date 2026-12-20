@@ -169,7 +169,7 @@ function render(){
     if (q.opts) h += `<div class="opts">${q.opts.map((o,k)=>`<div class="opt" data-k="${k}"><b>${L[k]}</b>${esc(o)}</div>`).join("")}</div>`;
     if (!s.r.vote) {
       const a = q.opts ? `${L[q.a]}) ${q.opts[q.a]}` : q.ans;
-      h += `<div class="answer" id="ans"><b>Answer:</b> ${esc(a)}${q.note?`<div class="note">${esc(q.note)}</div>`:""}${q.by?`<div class="tag">Shared by ${esc(q.by)}</div>`:""}${q.img?`<img src="${esc(q.img)}" alt="" style="display:block;max-width:100%;max-height:48vh;width:auto;height:auto;border-radius:10px;margin:12px auto 0">`:""}</div>`;
+      h += `<div class="answer" id="ans"><b>Answer:</b> ${esc(a)}${q.note?`<div class="note">${esc(q.note)}</div>`:""}${q.by?`<div class="tag">Shared by ${esc(q.by)}</div>`:""}${q.img?`<img src="${esc(q.img)}" alt="" style="display:block;max-width:100%;max-height:32vh;width:auto;height:auto;border-radius:10px;margin:12px auto 0">`:""}</div>`;
     } else {
       h += `<div class="answer" id="ans"><b>One, two, three... point!</b></div>`;
     }
