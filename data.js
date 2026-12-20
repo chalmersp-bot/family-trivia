@@ -77,7 +77,8 @@ const ROUNDS = [
     {q:"Who rocked the '70s hairstyle better?", vote:true, names:["A","B","C","D","E"], qimg:"img/hair70s.jpg", by:"Scott"},
     {q:"Name That Baby! Who is this?", ans:"Mom, who is it?", note:"Mom has the final word.", qimg:"img/baby1.jpg", by:"Scott", noauto:true},
     {q:"Name That Baby! Who is this one?", ans:"Mom, who is it?", note:"Mom has the final word.", qimg:"img/baby2.jpg", by:"Scott", noauto:true},
-    {q:"What did the license plate on the Plymouth Voyager say when we lived in California?", ans:"WERELDS", img:"img/plate.jpg", by:"Michelle", accept:["werelds", "were elds"]}
+    {q:"What did the license plate on the Plymouth Voyager say when we lived in California?", ans:"WERELDS", img:"img/plate.jpg", by:"Michelle", accept:["werelds", "were elds"]},
+    {q:"What happened to the van the first time we went to church in Florida?", opts:["It got a flat tire","The door fell off","It ran out of gas","It got towed from the parking lot"], a:1, note:"Grand entrance.", img:"img/vandoor.jpg", by:"Lynette"}
  ]},
  { title:"Most Likely To", blurb:"On the count of three, everyone points. Mom and Dad break ties.", vote:true, qs:[
   {q:"Which sibling is most likely to remember your birthday?"},
