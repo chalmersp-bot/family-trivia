@@ -84,7 +84,11 @@ const ROUNDS = [
     {q:"What did we use as a swimming pool in West Bountiful?", opts:["A horse trough","Garbage cans","The bathtub","A kiddie pool from the neighbors"], a:1, note:"Fancy.", img:"img/garbagecans.jpg", by:"Lynette"},
     {q:"How did Mom and Dad make sure Kim didn't sneak out again while camping in Nauvoo?", opts:["Zip-tied her tent zipper shut","Made her sleep in their tent","Put their tent doors together"], a:2, note:"Nobody gets past Big Al.", img:"img/tents.jpg", by:"Kim"},
     {q:"Which sister got in a knife fight with a neighbor?", opts:["Michelle","Becky","Jenni","Kim","Lynette"], a:1, fixed:true, img:"img/knifefight.jpg", by:"Lynette and Kim"},
-    {q:"What was the favorite activity on Sunday drives with the kids in West Bountiful?", opts:["Going to Dairy Queen","Getting pizza from Little Caesars","Seeing how much air we could get over the railroad tracks","All of the above"], a:3, fixed:true, note:"Sunday best.", img:"img/tracks.jpg", by:"Lynette"}
+    {q:"What was the favorite activity on Sunday drives with the kids in West Bountiful?", opts:["Going to Dairy Queen","Getting pizza from Little Caesars","Seeing how much air we could get over the railroad tracks","All of the above"], a:3, fixed:true, note:"Sunday best.", img:"img/tracks.jpg", by:"Lynette"},
+  {q:"On a trip to Mexico, what did a restaurant have to send someone out to buy because our family ran them out of it?", opts:["Tortillas","Water","Ice","Limes"], a:1, fixed:true, by:"Becky"},
+  {q:"After a long day at Disney World, what did we do as a family while waiting in line?", opts:["Played I Spy","Started everyone in line singing Christmas carols","Had a dance-off","Played the quiet game"], a:1, fixed:true, by:"Becky"},
+  {q:"On which girls' trip did we give each other nicknames like Shark Bait and Barbie?", opts:["Bear Lake","St. George","Carolina Beach","San Diego"], a:2, fixed:true, by:"Becky"},
+  {q:"Which is your favorite memory with Mom and Dad?", vote:true, pct:true, names:["Making cookies with Grandmama","Their mission stories, postcards and gifts","Memorable dates with grandkids","Camping trips growing up"], ans:"Mom and Dad, which one is yours?", by:"Becky"}
  ]},
  { title:"Most Likely To", blurb:"On the count of three, everyone points. Mom and Dad break ties.", vote:true, qs:[
   {q:"Which sibling is most likely to remember your birthday?", pct:true, names:["Michelle","Becky","Jenni","Scott","Larry","Kim","Lynette","Paul","Kent","Keith"]},
