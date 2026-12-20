@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Host: Chalmers Family Trivia</title>
-<link rel="stylesheet" href="game.css?v=piano1">
+<link rel="stylesheet" href="game.css?v=confess1">
 <style>
   .card { max-width:1200px; padding:36px 44px; }
   h1 { font-size:clamp(36px,5.5vw,72px); margin:0 0 12px; }
@@ -67,8 +67,8 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="data.js?v=piano1"></script>
-<script src="common.js?v=piano1"></script>
+<script src="data.js?v=confess1"></script>
+<script src="common.js?v=confess1"></script>
 <script>
 const card = document.getElementById("card");
 const BASE = location.origin + location.pathname.replace(/host\.html.*$/, "");
@@ -109,6 +109,13 @@ async function refresh() {
 }
 const slide = () => SLIDES[st.room.step] || SLIDES[0];
 
+async function awardConfess(w, key) {
+  const k = "trivia_confess_" + code + "_" + key;
+  if (!w.length || localStorage.getItem(k)) return;
+  localStorage.setItem(k, "1");
+  const hits = st.players.filter(p => { const a = normAns(p.name); return w.some(n => { const b = normAns(n); return a === b || a.startsWith(b); }); });
+  for (const p of hits) await call("trivia_award", { p_player: p.id, p_points: 500 });
+}
 async function call(fn, args) {
   const { error } = await sb.rpc(fn, Object.assign({ p_code: code, p_token: token }, args));
   if (error) { alert("Something went wrong: " + error.message); return false; }
@@ -269,6 +276,7 @@ function dynamic() {
     const html = tot ? `<div class="bars">${rows.map(x => `<div class="barrow ${x.p >= 50 && x.c ? "top" : ""}"><span class="nm">${esc(x.n)}</span><span class="track"><span class="fill" style="display:block;width:${Math.max(x.c ? 2 : 0, x.p)}%"></span></span><span class="val">${x.p}%</span></div>`).join("")}</div><div class="tag" style="font-size:18px;margin-bottom:12px">${tot} vote${tot === 1 ? "" : "s"}</div>`
       : `<p class="sub">${r.phase === "reveal" ? "No votes came in. Vote out loud on the count of three!" : "Waiting for votes..."}</p>`;
     if (r.phase !== "reveal") { setHTML(document.getElementById("pctBox"), html); return; }
+    if (s.q.confess) { const w = confessWinners(st.answers, s.q.names); setHTML(document.getElementById("revealBox"), html + confessHTML(w)); awardConfess(w, s.key); return; }
     setHTML(document.getElementById("revealBox"), html + (s.q.ans || s.q.note ? answerBox(s) : (s.q.by ? `<div class="tag" style="font-size:18px">Shared by ${esc(s.q.by)}</div>` : ""))); return;
   }
   // Who picked a choice, fastest first

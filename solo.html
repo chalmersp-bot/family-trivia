@@ -50,6 +50,10 @@
     .btns button{ flex:1; max-width:220px; padding:16px 20px; font-size:19px; } .hint{ display:none; } }
   .opts.two { grid-template-columns:1fr 1fr; }
   .opts.two .opt { text-align:center; }
+.confess { background:var(--accent, #c0392b); color:#fff; border-radius:18px; padding:22px 20px; margin:14px auto; text-align:center; font-family:Helvetica,Arial,sans-serif; font-size:clamp(18px,2.6vw,28px); box-shadow:0 10px 30px rgba(0,0,0,.25); animation:pop .5s cubic-bezier(.2,1.6,.4,1); }
+  .confess .big { font-weight:800; font-size:clamp(26px,4.6vw,54px); line-height:1.15; margin-bottom:6px; }
+  @keyframes pop { from { transform:scale(.4); opacity:0 } to { transform:scale(1); opacity:1 } }
+  @media (prefers-reduced-motion: reduce) { .confess { animation:none } }
   .home { text-align:center; margin-top:14px; }
   .home a { display:inline-block; color:#fff; border:2px solid rgba(255,255,255,.7); border-radius:999px; padding:12px 26px; font-family:Helvetica,Arial,sans-serif; font-size:17px; text-decoration:none; }
 </style>
@@ -136,7 +140,7 @@ const ROUNDS = [
     {q:"Who wears the outfit better, Keith or Kent?", vote:true, pct:true, names:["Keith","Kent"], qimg:"img/outfit.jpg", by:"Scott"},
     {q:"Who rocked the '70s hairstyle better?", vote:true, pct:true, names:["A","B","C","D","E"], qimg:"img/hair70s.jpg", by:"Scott"},
     {q:"What was carved into the piano?", opts:["A Superman symbol","A heart","A Z","Keith's initial (K)"], a:2, fixed:true, img:"img/piano.jpg", by:"Scott"},
-    {q:"Who carved it into the piano?", vote:true, pct:true, names:["Keith","Becky","Larry","Kent","Scott"], ans:"Scott, who did it?", by:"Scott"},
+    {q:"Who carved it into the piano?", vote:true, pct:true, names:["Keith","Becky","Larry","Kent","Scott"], confess:true, by:"Scott"},
     {q:"Name That Baby! Who is this?", vote:true, pct:true, names:["Michelle","Becky","Jenni","Scott","Larry","Kim","Lynette","Paul","Kent","Keith"], ans:"Mom, who is it?", note:"Mom has the final word.", qimg:"img/baby1.jpg", by:"Scott"},
     {q:"Name That Baby! Who is this one?", vote:true, pct:true, names:["Michelle","Becky","Jenni","Scott","Larry","Kim","Lynette","Paul","Kent","Keith"], ans:"Mom, who is it?", note:"Mom has the final word.", qimg:"img/baby2.jpg", by:"Scott"},
     {q:"What did the license plate on the Plymouth Voyager say when we lived in California?", ans:"WERELDS", img:"img/plate.jpg", by:"Michelle", accept:["werelds", "were elds"]},
@@ -244,7 +248,9 @@ function render(){
     if (canVote(s)) h += `<div class="opts${q.names.length > 5 ? " two" : ""}">${q.names.map((n,k)=>`<button class="opt" data-n="${esc(n)}" onclick="castVote(this.dataset.n)">${n === L[k] ? `<b>${L[k]}</b>` : (q.names.length <= L.length ? `<b>${L[k]}</b>${esc(n)}` : esc(n))}</button>`).join("")}</div><div class="result" id="res"></div>`;
     if (canType(s)) h += `<form class="guess" id="guess" onsubmit="event.preventDefault();check()"><input id="gin" type="text" placeholder="Type your answer" autocomplete="off" autocapitalize="sentences" maxlength="120"><button type="submit">Check</button></form>`;
     if (canPick(s) || canType(s)) h += `<div class="result" id="res"></div>`;
-    if (q.pct) {
+    if (q.confess) {
+      h += `<div id="ans" class="answer" style="background:none;border:0;padding:0"><div id="cf"></div></div>`;
+    } else if (q.pct) {
       h += `<div class="answer" id="ans">${q.ans?esc(q.ans):"<b>Thanks for voting!</b>"}${q.note?`<div class="note">${esc(q.note)}</div>`:""}${q.by?`<div class="tag">Shared by ${esc(q.by)}</div>`:""}</div>`;
     } else if (q.vote && q.names) {
       h += `<div class="answer" id="ans"><b>Vote out loud!</b> On the count of three, everyone shout ${q.names.length<2?esc(q.names[0]||""):q.names.slice(0,-1).map(esc).join(", ")+" or "+esc(q.names[q.names.length-1])}.${q.by?`<div class="tag">Shared by ${esc(q.by)}</div>`:""}</div>`;
@@ -268,6 +274,8 @@ function castVote(n){ if (revealed || votes[i]) return; votes[i] = n; render(); 
 function showVote(){
   const r = document.getElementById("res");
   if (r) { r.className = "result show good"; r.textContent = "Vote counted"; }
+  const cf = document.getElementById("cf");
+  if (cf) cf.innerHTML = `<div class="confess"><div class="big">${esc(votes[i])} gets 500 points</div><div>for finally coming clean!</div></div>`;
   document.querySelectorAll("button.opt").forEach(el => { el.disabled = true; el.classList.add(el.dataset.n === votes[i] ? "right" : "dim"); });
   reveal();
 }

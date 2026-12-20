@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chalmers Family Trivia</title>
-<link rel="stylesheet" href="game.css?v=piano1">
+<link rel="stylesheet" href="game.css?v=confess1">
 <style>
   .wrap { justify-content:flex-start; padding:16px 14px 28px; }
   .card { max-width:560px; padding:24px 18px; }
@@ -74,9 +74,9 @@
   <div class="links" id="links" style="display:none"><a href="./">Back to the start page</a></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="data.js?v=piano1"></script>
-<script src="common.js?v=piano1"></script>
-<script src="face.js?v=piano1"></script>
+<script src="data.js?v=confess1"></script>
+<script src="common.js?v=confess1"></script>
+<script src="face.js?v=confess1"></script>
 <script>
 const card = document.getElementById("card"), topBar = document.getElementById("top");
 let me = JSON.parse(localStorage.getItem("trivia_player") || "null");
@@ -291,7 +291,8 @@ function render() {
       if (s.q.pct) {
         const rows = pctRows(st.answers, s.q.names);
         h += rows.length && rows[0].total ? `<div class="lb">${rows.map(x => `<div class="${a && a.choice === x.n ? "mine" : ""}"><span>${esc(x.n)}</span><span>${x.p}%</span></div>`).join("")}</div>` : `<p class="sub">No votes came in.</p>`;
-        if (s.q.ans || s.q.note) h += `<div class="answer">${esc(s.q.ans || "")}${s.q.note ? `<div class="note">${esc(s.q.note)}</div>` : ""}</div>`;
+        if (s.q.confess) h += confessHTML(confessWinners(st.answers, s.q.names));
+        else if (s.q.ans || s.q.note) h += `<div class="answer">${esc(s.q.ans || "")}${s.q.note ? `<div class="note">${esc(s.q.note)}</div>` : ""}</div>`;
       } else if (s.kind === "vote") {
         const t = Object.entries(tally(st.answers)).sort((x, y) => y[1] - x[1]);
         h += t.length ? `<div class="lb">${t.slice(0, 5).map(([n, c]) => `<div class="${a && a.choice === n ? "mine" : ""}"><span>${esc(n)}</span><span>${c} vote${c === 1 ? "" : "s"}</span></div>`).join("")}</div>` : `<p class="sub">No votes came in.</p>`;

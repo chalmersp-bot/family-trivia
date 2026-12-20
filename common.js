@@ -104,3 +104,17 @@ function matchOpen(q, text) {
     return false;
   });
 }
+
+// "Who did it?" votes: the most-voted name(s) win 500 points for coming clean.
+function confessWinners(answers, names) {
+  const rows = pctRows(answers, names).filter(x => x.c);
+  if (!rows.length) return [];
+  const m = Math.max(...rows.map(x => x.c));
+  return rows.filter(x => x.c === m).map(x => x.n);
+}
+function andList(a) { return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; }
+function confessHTML(w) {
+  return w.length
+    ? `<div class="confess"><div class="big">${esc(andList(w))} ${w.length > 1 ? "get" : "gets"} 500 points</div><div>for finally coming clean!</div></div>`
+    : `<div class="confess"><div class="big">Nobody voted</div><div>The piano keeps its secret.</div></div>`;
+}
