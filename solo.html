@@ -20,6 +20,17 @@
   .opt b { color:var(--accent); margin-right:8px; font-family:Helvetica,Arial,sans-serif; }
   .opt.right { background:#e7f6ea; border-color:#2e8b57; }
   .opt.dim { opacity:.4; }
+  button.opt { display:block; width:100%; text-align:left; font-family:inherit; color:var(--ink); cursor:pointer; }
+  button.opt:disabled { cursor:default; }
+  .opt.wrong { background:#fbe3e0; border-color:#c0392b; opacity:1; }
+  .result { display:none; font-family:Helvetica,Arial,sans-serif; font-weight:800; font-size:clamp(22px,3.4vw,34px); margin:0 0 14px; }
+  .result.show { display:block; }
+  .result.good { color:#2e8b57; } .result.bad { color:#c0392b; }
+  .guess { display:flex; gap:10px; margin:0 0 18px; }
+  .guess input { flex:1; min-width:0; font-size:20px; padding:14px 16px; border:2px solid #cfc7b2; border-radius:12px; font-family:inherit; background:#fff; }
+  .guess button { background:#2e8b57; color:#fff; }
+  .yours { font-family:Helvetica,Arial,sans-serif; color:var(--muted); font-size:16px; margin:-6px 0 12px; }
+  .score { color:var(--accent); font-weight:700; }
   .namelist { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:0 0 22px; }
   .namelist span { font-family:Helvetica,Arial,sans-serif; background:#fff; border:2px solid #e2dccb; border-radius:999px; padding:6px 14px; font-size:clamp(15px,2vw,22px); }
   .star { font-family:Helvetica,Arial,sans-serif; font-weight:700; color:var(--accent); font-size:clamp(18px,2.6vw,28px); margin:0 0 14px; }
@@ -45,7 +56,7 @@
 <div class="wrap">
   <div class="card" id="card"></div>
   <div class="progress"><div class="bar" id="bar"></div></div>
-  <div class="hint">Tap Reveal to show the answer. Arrow keys and spacebar work too.</div>
+  <div class="hint">Tap a choice or type your answer, or tap Just show me. Arrow keys work too.</div>
   <div class="home"><a href="./">Back to the start page</a></div>
 </div>
 <script>
@@ -171,6 +182,36 @@ const TOTAL = qn;
 let i = 0, revealed = false;
 const card = document.getElementById("card"), bar = document.getElementById("bar");
 const L = "ABCDE";
+const picks = {};   // slide index -> {k} or {text, ok}
+const score = () => { let r = 0, t = 0; for (const p of Object.values(picks)) { t++; if (p.ok) r++; } return {r, t}; };
+function normAns(s) {
+  return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/&/g, " and ").replace(/['\u2019]/g, "").replace(/[^a-z0-9]+/g, " ")
+    .split(" ").filter(w => w && !["the", "a", "an"].includes(w)).join(" ");
+}
+function editDist(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+function matchOpen(q, text) {
+  if (!q || q.noauto || !q.accept || !q.accept.length) return false;
+  const g = normAns(text); if (!g) return false;
+  const gw = g.split(" "), gs = g.replace(/ /g, "");
+  return q.accept.some(t => {
+    const n = normAns(t); if (!n) return false;
+    const tol = n.length <= 3 ? 0 : n.length <= 6 ? 1 : 2;
+    if ((" " + g + " ").includes(" " + n + " ")) return true;
+    if (editDist(gs, n.replace(/ /g, "")) <= tol) return true;
+    const k = n.split(" ").length;
+    for (let i = 0; i + k <= gw.length; i++) if (editDist(gw.slice(i, i + k).join(" "), n) <= tol) return true;
+    return false;
+  });
+}
+const canPick = s => s.type === "q" && !s.r.vote && !s.q.vote && !!s.q.opts;
+const canType = s => s.type === "q" && !s.r.vote && !s.q.vote && !s.q.opts && !s.q.noauto && !!(s.q.accept && s.q.accept.length);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 function render(){
@@ -186,11 +227,14 @@ function render(){
       <p class="sub">${esc(s.r.blurb)}</p>${nav(true)}`;
   } else if (s.type === "q") {
     const q = s.q;
-    h = `<div class="round">${esc(s.r.title)}</div><div class="num">Question ${s.n} of ${TOTAL}</div>
+    h = `<div class="round">${esc(s.r.title)}</div><div class="num">Question ${s.n} of ${TOTAL}${score().t ? ` · <span class="score">${score().r} of ${score().t} right</span>` : ""}</div>
       <p class="q">${esc(q.q)}</p>`;
     if (q.list) h += `<div class="namelist">${q.list.map(n=>`<span>${esc(n)}</span>`).join("")}</div>`;
     if (q.qimg) h += `<img src="${esc(q.qimg)}" alt="" style="display:block;max-width:100%;max-height:30vh;width:auto;height:auto;border-radius:10px;margin:0 auto 18px">`;
-    if (q.opts) h += `<div class="opts">${q.opts.map((o,k)=>`<div class="opt" data-k="${k}"><b>${L[k]}</b>${esc(o)}</div>`).join("")}</div>`;
+    if (q.opts && canPick(s)) h += `<div class="opts">${q.opts.map((o,k)=>`<button class="opt" data-k="${k}" onclick="pick(${k})"><b>${L[k]}</b>${esc(o)}</button>`).join("")}</div>`;
+    else if (q.opts) h += `<div class="opts">${q.opts.map((o,k)=>`<div class="opt" data-k="${k}"><b>${L[k]}</b>${esc(o)}</div>`).join("")}</div>`;
+    if (canType(s)) h += `<form class="guess" id="guess" onsubmit="event.preventDefault();check()"><input id="gin" type="text" placeholder="Type your answer" autocomplete="off" autocapitalize="sentences" maxlength="120"><button type="submit">Check</button></form>`;
+    if (canPick(s) || canType(s)) h += `<div class="result" id="res"></div>`;
     if (q.vote && q.names) {
       h += `<div class="answer" id="ans"><b>Vote out loud!</b> On the count of three, everyone shout ${q.names.length<2?esc(q.names[0]||""):q.names.slice(0,-1).map(esc).join(", ")+" or "+esc(q.names[q.names.length-1])}.${q.by?`<div class="tag">Shared by ${esc(q.by)}</div>`:""}</div>`;
     } else if (!s.r.vote) {
@@ -203,23 +247,49 @@ function render(){
   } else {
     h = `<div class="round">That's the game</div><h1>We love you, Mom and Dad.</h1>
       <p class="sub">Thank you for raising ten kids who survived the Pit, the crickets, the couch fire and each other.<br><br>Merry Christmas.</p>
-      <div class="btns"><button class="ghost" onclick="i=0;render()">Play again</button></div>`;
+      <div class="btns"><button class="ghost" onclick="for (const k in picks) delete picks[k]; i=0; render()">Play again</button></div>`;
   }
   card.innerHTML = h;
+  if (picks[i]) showResult();
 }
 function nav(isRound){
   return `<div class="btns">${i>0?`<button class="ghost" onclick="go(-1)">Back</button>`:""}
-    ${isRound?`<button class="primary" onclick="go(1)">Let's go</button>`:`<button class="primary" id="main" onclick="step()">Reveal</button>`}</div>`;
+    ${isRound?`<button class="primary" onclick="go(1)">Let's go</button>`:`<button class="primary" id="main" onclick="step()">${canPick(slides[i]) || canType(slides[i]) ? "Just show me" : "Reveal"}</button>`}</div>`;
 }
 function reveal(){
   const s = slides[i]; revealed = true;
   const a = document.getElementById("ans"); if (a) a.classList.add("show");
-  if (s.q && s.q.opts) document.querySelectorAll(".opt").forEach(el => el.classList.add(+el.dataset.k===s.q.a?"right":"dim"));
+  const p = picks[i];
+  if (s.q && s.q.opts) document.querySelectorAll(".opt").forEach(el => {
+    const k = +el.dataset.k; el.disabled = true;
+    el.classList.add(k === s.q.a ? "right" : (p && p.k === k ? "wrong" : "dim"));
+  });
+  const g = document.getElementById("guess"); if (g) g.style.display = "none";
   const m = document.getElementById("main"); if (m) m.textContent = "Next";
+}
+function pick(k){
+  const s = slides[i]; if (revealed || picks[i]) return;
+  picks[i] = {k, ok: k === s.q.a};
+  render();
+}
+function check(){
+  const s = slides[i]; if (revealed || picks[i]) return;
+  const t = (document.getElementById("gin").value || "").trim(); if (!t) return;
+  picks[i] = {text: t, ok: matchOpen(s.q, t)};
+  render();
+}
+function showResult(){
+  const p = picks[i], r = document.getElementById("res");
+  if (r && p) {
+    r.className = "result show " + (p.ok ? "good" : "bad");
+    r.innerHTML = (p.ok ? "Correct!" : "Not quite.") + (p.text != null ? `<div class="yours">You said: ${esc(p.text)}</div>` : "");
+  }
+  reveal();
 }
 function step(){ revealed ? go(1) : reveal(); }
 function go(d){ i = Math.max(0, Math.min(slides.length-1, i+d)); render(); }
 document.addEventListener("keydown", e => {
+  if (e.target && e.target.tagName === "INPUT") return;
   if (e.key==="ArrowRight"||e.key===" ") { e.preventDefault(); slides[i].type==="q" ? step() : go(1); }
   if (e.key==="ArrowLeft") go(-1);
 });
