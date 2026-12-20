@@ -39,6 +39,8 @@
   .facebox { display:flex; flex-direction:column; align-items:center; gap:10px; margin:16px 0 8px; }
   .facebox img, .facebox .av { width:170px; height:170px; border-radius:50%; object-fit:cover; box-shadow:0 0 0 5px #fff, 0 0 0 8px var(--gold); }
   .facebox .av.ini { font-size:56px; }
+  .go { background:var(--d); color:#fff; font-size:26px; font-weight:800; padding:20px; }
+  .go:disabled { opacity:.7; }
   a.homebtn { display:block; border-radius:999px; text-align:center; text-decoration:none; font-family:Helvetica,Arial,sans-serif; color:var(--ink); }
   label.btn { display:block; border-radius:999px; text-align:center; cursor:pointer; color:#fff; font-family:Helvetica,Arial,sans-serif; }
   .me .av { width:28px; height:28px; margin-right:4px; } .me .av.ini { font-size:11px; }
@@ -53,7 +55,7 @@
 <div class="wrap">
   <div class="top" id="top"></div>
   <div class="card" id="card"><p class="sub">Loading...</p></div>
-  <div class="links" id="links"><a href="./">Back to the start page</a></div>
+  <div class="links" id="links" style="display:none"><a href="./">Back to the start page</a></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="data.js?v=6bf3b80"></script>
@@ -64,81 +66,99 @@ const card = document.getElementById("card"), topBar = document.getElementById("
 let me = JSON.parse(localStorage.getItem("trivia_player") || "null");
 let st = { room:null, players:[], answers:[] }, viewKey = "", sending = false, watching = false;
 
-function showJoin(msg, name, offerRejoin) {
-  const pre = (new URLSearchParams(location.search).get("room") || (me && me.code) || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
-  topBar.innerHTML = ""; viewKey = "join"; document.getElementById("links").style.display = "";
-  card.innerHTML = `<img src="cover.jpg" alt="The Chalmers family" style="display:block;max-width:100%;max-height:36vh;width:auto;height:auto;border-radius:12px;margin:0 auto 12px"><div class="kicker">Merry Christmas</div><h1>Chalmers Family Trivia</h1>
-    <p class="sub">Enter the room code on the TV and your name.</p>
-    <label for="code">Room code</label><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" value="${esc(pre)}">
-    <label for="name">Your name</label><input id="name" maxlength="20" autocomplete="given-name" value="${esc(name || (me && me.name) || "")}">
+// Join flow: 1) take a selfie (or skip), 2) confirm name, 3) Let's Play! -> straight into the game
+let faceData = null, joinCode = (new URLSearchParams(location.search).get("room") || (me && me.code) || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
+const hideLinks = () => { document.getElementById("links").style.display = "none"; };
+function camInput() { return `<input id="cam" type="file" accept="image/*" capture="user" style="display:none">`; }
+function wireCam(after) {
+  document.getElementById("cam").onchange = async e => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    const err = document.getElementById("faceErr"); if (err) err.textContent = "Making your cartoon...";
+    try { faceData = cartoonize(await loadImageFile(f), 240); after(); }
+    catch (x) { if (err) err.textContent = "That picture didn't work. Try another one."; }
+    e.target.value = "";
+  };
+}
+function smallLink(id, text) { return `<p style="margin:16px 0 0"><a href="#" id="${id}" class="sans" style="color:var(--muted);font-size:16px">${text}</a></p>`; }
+function onLink(id, fn) { const el = document.getElementById(id); if (el) el.onclick = e => { e.preventDefault(); fn(); }; }
+
+// Step 1 (also used to change your picture from the waiting room)
+function showSelfie(changing) {
+  topBar.innerHTML = changing || !joinCode ? "" : `<span>Room ${esc(joinCode)}</span><span></span>`;
+  viewKey = "face"; hideLinks();
+  const pic = faceData ? `<img src="${faceData}" alt="Your cartoon">`
+    : changing && AV[me.id] ? `<img src="${esc(AV[me.id])}" alt="">` : `<img src="cover.jpg" alt="">`;
+  const next = changing ? "Save my picture" : "Confirm name";
+  card.innerHTML = `<div class="kicker">${changing ? "Your picture" : "Chalmers Family Trivia"}</div>
+    <h2>${faceData ? "Looking good!" : "Take a selfie"}</h2>
+    <p class="sub">${faceData ? "This cartoon shows next to your name on the TV." : "It turns into a cartoon that shows next to your name on the TV."}</p>
+    <div class="facebox">${pic}</div>
+    <p class="err" id="faceErr"></p>
+    ${faceData
+      ? `<button class="big go" id="nextBtn">${next}</button>${camInput()}<p style="margin:16px 0 0"><label for="cam" class="sans" style="display:inline;color:var(--muted);font-size:16px;text-decoration:underline;cursor:pointer">Retake the selfie</label></p>`
+      : `<label class="btn big optB" for="cam">Take a selfie</label>${camInput()}${smallLink("skip", changing ? "Back to the game" : "Skip the picture")}`}`;
+  wireCam(() => showSelfie(changing));
+  if (faceData) document.getElementById("nextBtn").onclick = changing ? saveFace : () => showName();
+  onLink("skip", changing ? () => { faceData = null; enter(); } : () => showName());
+}
+async function saveFace() {
+  const b = document.getElementById("nextBtn"); b.disabled = true; b.textContent = "Saving your picture...";
+  const { error } = await sb.rpc("trivia_set_avatar", { p_player: me.id, p_token: me.token, p_img: faceData });
+  if (error) { b.disabled = false; b.textContent = "Save my picture"; document.getElementById("faceErr").textContent = "Couldn't save the picture. Try again."; return; }
+  AV[me.id] = faceData; faceData = null; enter();
+}
+
+// Step 2: confirm name, then the big green Let's Play!
+function showName(msg, name, offerRejoin, askCode) {
+  const needCode = askCode || joinCode.length !== 4;
+  topBar.innerHTML = needCode ? "" : `<span>Room ${esc(joinCode)}</span><span></span>`;
+  viewKey = "join"; hideLinks();
+  const nm = name != null ? name : (me && me.name) || "";
+  card.innerHTML = `<div class="facebox">${faceData ? `<img src="${faceData}" alt="Your cartoon">` : `<img src="cover.jpg" alt="">`}</div>
+    ${needCode ? `<label for="code">Room code on the TV</label><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" value="${esc(joinCode)}">` : ""}
+    <label for="name">Your name</label><input id="name" maxlength="20" autocomplete="given-name" value="${esc(nm)}">
     ${msg ? `<p class="err">${esc(msg)}</p>` : ""}
-    <button class="primary big" id="join">Join the game</button>
-    ${offerRejoin ? `<button class="ghost big" id="rejoin">That's me, rejoin as ${esc(name)}</button>` : ""}`;
+    <button class="big go" id="join">Let's Play!</button>
+    ${offerRejoin ? `<button class="ghost big" id="rejoin">That's me, rejoin as ${esc(nm)}</button>` : ""}
+    ${smallLink("back", faceData ? "Retake the selfie" : "Take a selfie first")}`;
   document.getElementById("join").onclick = () => join(false);
   if (offerRejoin) document.getElementById("rejoin").onclick = () => join(true);
+  onLink("back", () => { faceData = null; showSelfie(false); });
+  const first = document.getElementById(needCode && joinCode.length !== 4 ? "code" : "name");
+  if (first && !first.value) first.focus();
 }
 async function join(rejoin) {
-  const code = document.getElementById("code").value.trim().toUpperCase(), name = document.getElementById("name").value.trim();
-  if (code.length !== 4) return showJoin("The room code is 4 letters.", name);
-  if (!name) return showJoin("Please type your name.", name);
-  document.getElementById("join").disabled = true;
+  const codeEl = document.getElementById("code");
+  if (codeEl) joinCode = codeEl.value.trim().toUpperCase().replace(/[^A-Z]/g, "");
+  const code = joinCode, name = document.getElementById("name").value.trim();
+  if (code.length !== 4) return showName("The room code is the 4 letters on the TV.", name, false, true);
+  if (!name) return showName("Please type your name.", name);
+  const b = document.getElementById("join"); b.disabled = true; b.textContent = "Joining...";
   const { data, error } = await sb.rpc("trivia_join", { p_code: code, p_name: name, p_rejoin: !!rejoin });
   if (error) {
     const m = error.message || "";
-    if (m.includes("room not found")) return showJoin(`No game with code ${code}. Check the TV and try again.`, name);
-    if (m.includes("name taken")) return showJoin(`Someone already joined as ${name}. Pick another name, or rejoin if that was you.`, name, true);
-    return showJoin("Couldn't join: " + m, name);
+    if (m.includes("room not found")) return showName(`No game with code ${code}. Check the TV and try again.`, name, false, true);
+    if (m.includes("name taken")) return showName(`Someone already joined as ${name}. Pick another name, or rejoin if that was you.`, name, true);
+    return showName("Couldn't join: " + m, name);
   }
   me = { code, name, id: data[0].player_id, token: data[0].token };
   localStorage.setItem("trivia_player", JSON.stringify(me));
   history.replaceState(null, "", location.pathname);
-  if (rejoin) enter(); else showFace(false);
+  if (faceData) {
+    const { error: e2 } = await sb.rpc("trivia_set_avatar", { p_player: me.id, p_token: me.token, p_img: faceData });
+    if (!e2) AV[me.id] = faceData; // if it fails they still get in, with initials
+    faceData = null;
+  }
+  enter();
 }
-
-// Optional cartoon selfie, shown next to your name on the TV
-let faceData = null;
-function showFace(changing) {
-  topBar.innerHTML = ""; viewKey = "face"; faceData = null;
-  document.getElementById("links").style.display = "none"; // the big button in the card replaces it here
-  card.innerHTML = `<div class="kicker">${changing ? "Your picture" : "One more thing"}</div><h2>Add your cartoon face</h2>
-    <p class="sub">Take a selfie and it turns into a cartoon that shows next to your name on the TV.</p>
-    <div class="facebox" id="facebox">${AV[me.id] ? `<img src="${esc(AV[me.id])}" alt="">` : `<span class="av ini">${esc(initials(me.name))}</span>`}</div>
-    <p class="err" id="faceErr"></p>
-    <label class="btn big optB" for="cam" id="camLbl">Take a selfie</label>
-    <input id="cam" type="file" accept="image/*" capture="user" style="display:none">
-    <button class="primary big" id="playBtn">Let's Play!</button>
-    <p style="margin:16px 0 0"><a href="#" id="startOver" class="sans" style="color:var(--muted);font-size:15px">Wrong name or room? Start over</a></p>`;
-  document.getElementById("cam").onchange = async e => {
-    const f = e.target.files && e.target.files[0]; if (!f) return;
-    const err = document.getElementById("faceErr"); err.textContent = "Making your cartoon...";
-    try {
-      const img = await loadImageFile(f);
-      faceData = cartoonize(img, 240);
-      document.getElementById("facebox").innerHTML = `<img src="${faceData}" alt="Your cartoon">`;
-      document.getElementById("camLbl").textContent = "Take another";
-      err.textContent = "";
-    } catch (x) { err.textContent = "That picture didn't work. Try another, or skip."; }
-    e.target.value = "";
-  };
-  // Let's Play! saves a new picture if they took one, then goes straight into the game
-  document.getElementById("playBtn").onclick = async () => {
-    const b = document.getElementById("playBtn");
-    if (faceData) {
-      b.disabled = true; b.textContent = "Saving your picture...";
-      const { error } = await sb.rpc("trivia_set_avatar", { p_player: me.id, p_token: me.token, p_img: faceData });
-      if (error) { b.disabled = false; b.textContent = "Let's Play!"; document.getElementById("faceErr").textContent = "Couldn't save the picture. Tap Let's Play! to try again."; return; }
-      AV[me.id] = faceData;
-    }
-    enter();
-  };
-  document.getElementById("startOver").onclick = e => { e.preventDefault(); localStorage.removeItem("trivia_player"); me = null; location.href = "./"; };
-}
+const showFace = showSelfie;
+function showJoin(msg, name, offerRejoin) { showName(msg, name, offerRejoin); }
 function enter() {
-  viewKey = ""; document.getElementById("links").style.display = "";
+  viewKey = ""; hideLinks();
   if (!watching) { watching = true; watchRoom(me.code, refresh); setInterval(tick, 250); }
   refresh();
 }
-function leave() { localStorage.removeItem("trivia_player"); me = null; location.reload(); }
+function leave() { localStorage.removeItem("trivia_player"); me = null; faceData = null; showSelfie(false); }
 
 async function refresh() {
   if (!me) return;
@@ -146,7 +166,7 @@ async function refresh() {
   if (s.error || !me) return;
   if (viewKey === "face") return;
   await loadAvatars(me.code, s.players);
-  if (!s.room || !s.players.find(p => p.id === me.id)) { localStorage.removeItem("trivia_player"); const n = me.name; me = null; return showJoin("That game has ended. Join a new one.", n); }
+  if (!s.room || !s.players.find(p => p.id === me.id)) { localStorage.removeItem("trivia_player"); const n = me.name; me = null; return showName("That game has ended. Type the room code on the TV to join the new one.", n, false, true); }
   // keep an answer we just sent even if the fetch raced ahead of it
   const local = st.room && st.room.q_key === s.room.q_key ? st.answers.find(a => a.player_id === me.id && a.local) : null;
   if (local && !s.answers.find(a => a.player_id === me.id)) s.answers.push(local);
@@ -248,6 +268,7 @@ function render() {
   // Keep what someone is typing when the page refreshes itself
   const ti = document.getElementById("typed");
   const keep = ti ? { v: ti.value, f: document.activeElement === ti, p: ti.selectionStart } : null;
+  document.getElementById("links").style.display = r.phase === "end" ? "" : "none";
   card.innerHTML = h;
   const ti2 = document.getElementById("typed");
   if (ti2 && keep) { ti2.value = keep.v; if (keep.f) { ti2.focus(); try { ti2.setSelectionRange(keep.p, keep.p); } catch (e) {} } }
@@ -257,7 +278,7 @@ function render() {
 (async () => {
   await syncClock();
   const urlRoom = (new URLSearchParams(location.search).get("room") || "").toUpperCase();
-  if (me && (!urlRoom || urlRoom === me.code)) enter(); else showJoin();
+  if (me && (!urlRoom || urlRoom === me.code)) enter(); else showSelfie(false);
 })();
 </script>
 </body>

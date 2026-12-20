@@ -232,7 +232,7 @@ function bars(list) {
   return `<div class="bars">${list.map((p, i) => `<div class="barrow ${p.rank === 1 ? "top" : ""}"><span class="nm">${ord(p.rank)} ${face(p.id, p.name)} ${esc(p.name)}</span><span class="track"><span class="fill" style="display:block;width:${Math.max(2, p.score / max * 100)}%"></span></span><span class="val">${fmt(p.score)}</span></div>`).join("")}</div>`;
 }
 function lobbySetup() {
-  const qr = qrcode(0, "M"); qr.addData(BASE + "join.html?room=" + code); qr.make();
+  const qr = qrcode(0, "M"); qr.addData(BASE + "join.html?room=" + code + "&v=" + Date.now().toString(36)); qr.make();
   document.getElementById("qr").innerHTML = qr.createSvgTag({ scalable: true, margin: 2 });
   const ta = document.getElementById("names"); ta.value = (st.room.names || []).join("\n");
   document.getElementById("saveNames").onclick = async () => {
