@@ -139,7 +139,7 @@ function render() {
       <p class="me">${st.players.length} player${st.players.length === 1 ? "" : "s"} here: ${st.players.map(p => esc(p.name)).join(", ")}</p>
       <button class="ghost" style="padding:10px 18px;margin-top:18px;font-size:14px" onclick="leave()">Not you? Leave</button>`;
   } else if (s.type === "title") {
-    h = `<img src="cover.jpg" alt="The Chalmers family" style="display:block;max-width:100%;max-height:36vh;width:auto;height:auto;border-radius:12px;margin:0 auto 12px"><div class="kicker">Merry Christmas, Mom and Dad</div><h1>The Chalmers Family Trivia</h1><p class="sub">${TOTAL_Q} questions. Tap your answer as fast as you can. Faster right answers score more.</p>`;
+    h = `<img src="cover.jpg" alt="The Chalmers family" style="display:block;max-width:100%;max-height:36vh;width:auto;height:auto;border-radius:12px;margin:0 auto 12px"><div class="kicker">Merry Christmas, Mom and Dad</div><h1>The Chalmers Family Trivia</h1><p class="me" style="font-weight:700;color:var(--accent);margin:0 0 10px">Starring Mom (Sweet Sally) and Dad (Big Al)</p><p class="sub">${TOTAL_Q} questions. Tap your answer as fast as you can. Faster right answers score more.</p>`;
   } else if (s.type === "round") {
     h = `<div class="kicker">Round ${s.ri + 1} of ${ROUNDS.length}</div><h2>${esc(s.r.title)}</h2><p class="sub">${esc(s.r.blurb)}</p>${s.r.vote ? `<p class="sub">Vote for a sibling each time. No points this round.</p>` : ""}`;
   } else if (s.type === "q") {

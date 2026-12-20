@@ -17,6 +17,7 @@
   .lobby { display:grid; grid-template-columns: 1.2fr 1fr; gap:28px; text-align:left; align-items:start; }
   .code { font-family:Helvetica,Arial,sans-serif; font-size:clamp(64px,10vw,140px); font-weight:800; letter-spacing:.12em; color:var(--accent); line-height:1; margin:6px 0 10px; }
   .url { font-family:Helvetica,Arial,sans-serif; font-size:clamp(18px,2vw,28px); }
+  .star { font-family:Helvetica,Arial,sans-serif; font-weight:700; color:var(--accent); font-size:clamp(20px,2.4vw,32px); margin:0 0 14px; }
   .cover { display:block; width:auto; height:auto; border-radius:12px; margin:0 auto 18px; }
   .qr svg { width:180px; height:180px; background:#fff; border-radius:12px; padding:8px; }
   .plist { display:flex; flex-wrap:wrap; gap:10px; margin-top:10px; }
@@ -161,6 +162,7 @@ function render() {
     h = `<div class="lobby"><div>
         <div class="kicker">Merry Christmas, Mom and Dad</div>
         <h2 style="margin-bottom:6px">The Chalmers Family Trivia</h2>
+        <div class="star">Starring Mom (Sweet Sally) and Dad (Big Al)</div>
         <div class="url">On your phone, go to <b>${esc(join)}</b>, tap <b>Join a group game</b> and enter</div>
         <div class="code">${esc(code)}</div>
         <div class="kicker" style="margin-top:18px">Players (<span id="pcount">0</span>)</div>
@@ -178,6 +180,7 @@ function render() {
   } else if (s.type === "title") {
     h = `<img src="cover.jpg" alt="The Chalmers family" class="cover" style="max-width:620px;max-height:42vh">
       <div class="kicker">Merry Christmas, Mom and Dad</div><h1>The Chalmers Family Trivia</h1>
+      <div class="star">Starring Mom (Sweet Sally) and Dad (Big Al)</div>
       <p class="sub">${TOTAL_Q} questions from your kids. Every story is true. Some are still disputed.<br>Answer on your phone. Faster right answers score more.</p>${nav("Let's go")}`;
   } else if (s.type === "round") {
     const how = s.r.vote ? "Vote on your phone. Results show on the TV. No points this round, just bragging rights." : "";
