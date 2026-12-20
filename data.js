@@ -57,7 +57,8 @@ const ROUNDS = [
   {q:"Which of the kids was the first to get married?", ans:"Jenni"},
   {q:"And which of the kids was the first to have a baby?", ans:"Jenni", note:"Jenni, leading the way."},
   {q:"Mom and Dad took each of the kids to an amusement park, just Mom, Dad and one kid. Which park did each kid go to?", list:["Michelle","Becky","Jenni","Scott","Larry","Kim","Lynette","Paul","Kent","Keith"], ans:"Go down the list and have each kid say which park was theirs.", note:"One kid, two parents, a whole day of rides.", by:"Scott"},
-  {q:"Every kid had their own food rule. Which kid would never eat a sandwich with mustard on it?", opts:["Kent","Larry","Scott","Keith"], a:2, note:"Hold the mustard.", by:"Scott"},
+  {q:"Which child would never eat a sandwich with mustard on it?", opts:["Kent","Larry","Scott","Keith"], a:2, note:"Hold the mustard.", by:"Scott"},
+  {q:"Which child would never eat a sandwich with mayonnaise?", opts:["Scott","Kent","Larry","Keith"], a:3, note:"Hold the mayo."},
   {q:"What was Scott's favorite family Christmas vacation?", opts:["Disneyland","Disney World","Hawaii","St. George"], a:1, note:"The whole family, the Magic Kingdom, at Christmas.", by:"Scott"}
  ]},
  { title:"Most Likely To", blurb:"On the count of three, everyone points. Mom and Dad break ties.", vote:true, qs:[
