@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chalmers Family Trivia</title>
-<link rel="stylesheet" href="game.css?v=becky3">
+<link rel="stylesheet" href="game.css?v=mem2">
 <style>
   .wrap { justify-content:flex-start; padding:16px 14px 28px; }
   .card { max-width:560px; padding:24px 18px; }
@@ -74,9 +74,9 @@
   <div class="links" id="links" style="display:none"><a href="./">Back to the start page</a></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="data.js?v=becky3"></script>
-<script src="common.js?v=becky3"></script>
-<script src="face.js?v=becky3"></script>
+<script src="data.js?v=mem2"></script>
+<script src="common.js?v=mem2"></script>
+<script src="face.js?v=mem2"></script>
 <script>
 const card = document.getElementById("card"), topBar = document.getElementById("top");
 let me = JSON.parse(localStorage.getItem("trivia_player") || "null");
@@ -279,8 +279,8 @@ function render() {
       } else {
         h += a
           ? `<div class="answer"><b>Your answer:</b> ${esc(a.choice)}</div>`
-          : `<form class="typed" onsubmit="event.preventDefault();sendTyped()">${s.q.roll ? `<textarea id="typed" maxlength="1500" placeholder="Type or say every name you can think of"></textarea>` : `<input id="typed" type="text" maxlength="120" autocomplete="off" placeholder="Type your answer">`}<button type="submit" class="choice optD" style="justify-content:center">Send</button></form>
-             <p class="sub" style="margin-top:8px">${s.q.roll ? "Nicknames and small typos count. Whoever names the most gets 500 points." : "Answers show on the TV when the host reveals it. The host gives points for anything close enough."}</p>`;
+          : `<form class="typed" onsubmit="event.preventDefault();sendTyped()">${s.q.memory ? `<textarea id="typed" maxlength="1500" placeholder="Type or say your memory"></textarea>` : s.q.roll ? `<textarea id="typed" maxlength="1500" placeholder="Type or say every name you can think of"></textarea>` : `<input id="typed" type="text" maxlength="120" autocomplete="off" placeholder="Type your answer">`}<button type="submit" class="choice optD" style="justify-content:center">Send</button></form>
+             <p class="sub" style="margin-top:8px">${s.q.memory ? "No points. Everyone's memories show on the TV." : s.q.roll ? "Nicknames and small typos count. Whoever names the most gets 500 points." : "Answers show on the TV when the host reveals it. The host gives points for anything close enough."}</p>`;
       }
       h += `<p class="me" id="pmsg">${a ? "Locked in. Watch the TV!" : ""}</p>`;
     } else {
@@ -297,6 +297,8 @@ function render() {
       } else if (s.kind === "vote") {
         const t = Object.entries(tally(st.answers)).sort((x, y) => y[1] - x[1]);
         h += t.length ? `<div class="lb">${t.slice(0, 5).map(([n, c]) => `<div class="${a && a.choice === n ? "mine" : ""}"><span>${esc(n)}</span><span>${c} vote${c === 1 ? "" : "s"}</span></div>`).join("")}</div>` : `<p class="sub">No votes came in.</p>`;
+      } else if (s.q.memory) {
+        h += `<div class="memtitle">${esc(s.q.reveal || "Your memories")}</div>` + memoryWall(st.answers, st.players, me.id);
       } else {
         if (s.kind === "open" && s.q.roll) h += a ? `<div class="result ${a.points > 0 ? "good" : ""}">You named ${rollCount(s.q, a.choice)} of ${s.q.roll.length}${a.points > 0 ? "! +" + fmt(a.points) : ""}</div>` : `<p class="me">You didn't send an answer.</p>`;
         else if (s.kind === "open") h += a ? `${a.points > 0 ? `<div class="result good">Got it! +${fmt(a.points)}</div>` : ""}<p class="me">You said: ${esc(a.choice)}</p>` : `<p class="me">You didn't send an answer.</p>`;

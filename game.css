@@ -32,3 +32,9 @@ a { color:inherit; }
 .rollcols { columns:6 120px; column-gap:18px; font-size:clamp(14px,1.6vw,20px); line-height:1.5; margin-top:8px; text-align:left; }
 .rollcols span { display:block; break-inside:avoid; }
 textarea#typed { width:100%; min-height:38vh; font-size:18px; padding:12px; border:2px solid #cfc7b2; border-radius:12px; font-family:inherit; box-sizing:border-box; }
+.memwall { columns:2 340px; column-gap:16px; text-align:left; max-height:56vh; overflow:auto; margin:4px 0 8px; padding-right:4px; }
+.mem { break-inside:avoid; background:#fff7e6; border-left:5px solid var(--accent, #c0392b); border-radius:10px; padding:10px 14px; margin:0 0 12px; }
+.mem .who { display:flex; align-items:center; gap:8px; font-family:system-ui, sans-serif; font-weight:700; font-size:16px; margin-bottom:4px; }
+.mem .tx { font-size:clamp(16px,1.9vw,22px); line-height:1.35; white-space:pre-wrap; }
+.mem.mine { outline:2px solid var(--accent, #c0392b); }
+.memtitle { font-family:system-ui, sans-serif; letter-spacing:.06em; text-transform:uppercase; color:var(--accent, #c0392b); font-size:15px; margin:2px 0 10px; }

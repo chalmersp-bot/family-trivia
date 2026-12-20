@@ -88,7 +88,8 @@ const ROUNDS = [
   {q:"On a trip to Mexico, what did a restaurant have to send someone out to buy because our family ran them out of it?", opts:["Tortillas","Water","Ice","Limes"], a:1, fixed:true, by:"Becky"},
   {q:"After a long day at Disney World, what did we do as a family while waiting in line?", opts:["Played I Spy","Started everyone in line singing Christmas carols","Had a dance-off","Played the quiet game"], a:1, fixed:true, by:"Becky"},
   {q:"On which girls' trip did we give each other nicknames like Shark Bait and Barbie?", opts:["Bear Lake","St. George","Carolina Beach","San Diego"], a:2, fixed:true, by:"Becky"},
-  {q:"Which is your favorite memory with Mom and Dad?", vote:true, pct:true, names:["Making cookies with Grandmama","Their mission stories, postcards and gifts","Memorable dates with grandkids","Camping trips growing up"], ans:"Mom and Dad, which one is yours?", by:"Becky"}
+  {q:"What's your favorite memory with Mom and Dad?", memory:"family", sub:"Type or say it on your phone. No points, just memories.", reveal:"Your favorite memories with Mom and Dad", by:"Becky"},
+  {q:"What's your favorite Christmas memory as a family?", memory:"christmas", sub:"Type or say it on your phone. No points, just memories.", reveal:"Your favorite Christmas memories as a family"}
  ]},
  { title:"Most Likely To", blurb:"On the count of three, everyone points. Mom and Dad break ties.", vote:true, qs:[
   {q:"Which sibling is most likely to remember your birthday?", pct:true, names:["Michelle","Becky","Jenni","Scott","Larry","Kim","Lynette","Paul","Kent","Keith"]},

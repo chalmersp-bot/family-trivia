@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Host: Chalmers Family Trivia</title>
-<link rel="stylesheet" href="game.css?v=becky3">
+<link rel="stylesheet" href="game.css?v=mem2">
 <style>
   .card { max-width:1200px; padding:36px 44px; }
   h1 { font-size:clamp(36px,5.5vw,72px); margin:0 0 12px; }
@@ -67,8 +67,8 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="data.js?v=becky3"></script>
-<script src="common.js?v=becky3"></script>
+<script src="data.js?v=mem2"></script>
+<script src="common.js?v=mem2"></script>
 <script>
 const card = document.getElementById("card");
 const BASE = location.origin + location.pathname.replace(/host\.html.*$/, "");
@@ -136,7 +136,7 @@ async function reveal() {
   if (s.kind === "open") {
     // Score every typed answer that matches the accepted answers (the server scores a question only once)
     const fresh = await fetchState(code);
-    let hits = (fresh.answers || []).filter(a => matchOpen(s.q, a.choice)).map(a => a.player_id);
+    let hits = s.q.memory ? [] : (fresh.answers || []).filter(a => matchOpen(s.q, a.choice)).map(a => a.player_id);
     if (s.q.roll) {   // whoever names the most gets the points (ties share)
       const c = (fresh.answers || []).map(a => ({ id: a.player_id, n: rollCount(s.q, a.choice) }));
       const m = Math.max(0, ...c.map(x => x.n));
@@ -228,13 +228,13 @@ function render() {
     if (s.q.sub) h += `<p class="sub" style="margin-top:-10px">${esc(s.q.sub)}</p>`;
     if (s.q.qimg) h += `<img src="${esc(s.q.qimg)}" alt="" style="display:block;max-width:100%;max-height:30vh;border-radius:10px;margin:-6px auto 18px">`;
     if (s.kind === "mc") h += `<div class="opts">${s.q.opts.map((o, k) => `<div class="opt opt${L[k]}" data-k="${k}"><span class="L">${L[k]}</span><span>${esc(o)}</span><span class="cnt" style="display:none"></span><div class="pk"></div></div>`).join("")}</div>`;
-    if (s.kind === "open" && r.phase === "question") h += `<p class="sub">${s.q.roll ? "Type or say every name on your phone. Nicknames and small typos count. Whoever names the most gets 500 points." : "Type your answer on your phone. Everyone's answers show when it's revealed."}</p>`;
+    if (s.kind === "open" && r.phase === "question") h += `<p class="sub">${s.q.memory ? "Everyone's memories show here when you reveal them." : s.q.roll ? "Type or say every name on your phone. Nicknames and small typos count. Whoever names the most gets 500 points." : "Type your answer on your phone. Everyone's answers show when it's revealed."}</p>`;
     if (s.kind === "vote" && r.phase === "question") h += `<p class="sub">${s.q.confess ? "Vote " + orList(s.q.names) + " on your phone. Whoever gets the most votes earns 500 points for coming clean." : s.q.names ? (s.q.names.length > 5 ? "Pick a name on your phone. No points, just bragging rights." : s.q.names.some(n => n.length > 12) ? "Pick one on your phone. No points, just bragging rights." : "Vote " + orList(s.q.names) + " on your phone. No points, just bragging rights.") : "Pick a sibling on your phone."}</p>`;
     if (r.phase === "question" && s.q.pct) h += `<div id="pctBox"></div>`;
     if (r.phase === "question" && s.kind !== "vote") h += `<div class="plist" id="whoIn" style="justify-content:center;margin:0 0 16px"></div>`;
     h += `<div id="revealBox"></div>`;
     h += r.phase === "question"
-      ? nav(s.kind === "open" ? "Reveal answer" : "Reveal now")
+      ? nav(s.q.memory ? "Show everyone's memories" : s.kind === "open" ? "Reveal answer" : "Reveal now")
       : nav(st.room.step + 1 < SLIDES.length && SLIDES[st.room.step + 1].type === "board" ? "Show scores" : "Next");
   } else if (s.type === "board") {
     h = `<div class="kicker">After round ${s.ri + 1}: ${esc(s.r.title)}</div><h2>Leaderboard</h2>${bars(ranked(st.players))}${nav("Next round")}`;
@@ -244,12 +244,21 @@ function render() {
     h = `<div class="kicker">That's the game</div><h1>We love you, Mom and Dad.</h1>
       <p class="sub">Thank you for raising ten kids who survived the Pit, the crickets, the couch fire and each other. Merry Christmas.</p>
       ${top.length ? `<div class="podium">${pod}</div>${bars(top.slice(3, 10))}` : ""}
+      ${MEM_Q.length ? `<div class="btns"><button class="primary" id="saveMem" onclick="openKeepsake()">See our memories</button></div><p class="small muted" style="margin:-4px 0 10px">Your memories are saved. This opens the keepsake pictures to download.</p>` : ""}
       <div class="btns"><button class="ghost" onclick="back()">Back</button><button class="ghost" onclick="if(confirm('Start a brand new game? Scores reset.')){localStorage.removeItem('trivia_host');location.reload()}">New game</button></div>`;
   }
   card.innerHTML = h;
+  if (s.type === "end") finishGame();
   if (r.phase === "lobby") lobbySetup();
   dynamic();
 }
+const MEM_Q = SLIDES.filter(x => x.type === "q" && x.q.memory);
+let finishedSent = false;
+async function finishGame() {   // keep the memory answers (with names) after the room is cleaned up
+  if (finishedSent || !MEM_Q.length) return; finishedSent = true;
+  await call("trivia_finish", { p_keys: MEM_Q.map(x => x.key), p_topics: MEM_Q.map(x => x.q.memory), p_questions: MEM_Q.map(x => x.q.q) });
+}
+async function openKeepsake() { await finishGame(); window.open("keepsake.html?room=" + encodeURIComponent(code), "_blank"); }
 function nav(label) {
   return `<div class="btns">${st.room.step > 0 ? `<button class="ghost" onclick="back()">Back</button>` : ""}<button class="primary" id="main" onclick="next()">${label}</button></div>`;
 }
@@ -310,6 +319,8 @@ function dynamic() {
     const list = Object.entries(t).sort((x, y) => y[1] - x[1]);
     const max = Math.max(1, ...list.map(x => x[1]));
     setHTML(box, list.length ? `<div class="bars">${list.map(([n, c], i) => `<div class="barrow ${c === max ? "top" : ""}"><span class="nm">${esc(n)}</span><span class="track"><span class="fill" style="display:block;width:${c / max * 100}%"></span></span><span class="val">${c} vote${c === 1 ? "" : "s"}</span></div>`).join("")}</div>` : `<p class="sub">${s.q.names ? "No votes came in. Vote out loud on the count of three!" : "No votes came in. On the count of three, everyone point!"}</p>`);
+  } else if (s.q.memory) {
+    setHTML(box, `<div class="memtitle">${esc(s.q.reveal || "Your memories")}</div>` + memoryWall(st.answers, st.players));
   } else {
     setHTML(box, answerBox(s) + `<div class="small muted" style="margin:6px 0">${s.q.roll ? "Whoever named the most got 500 points. Tap anyone to give or take back 500 points." : s.q.noauto ? "Tap everyone who got it right or close enough to give them 500 points. Tap again to take it back." : "Green answers matched and got 500 points. Tap any answer to give or take back 500 points."}</div><div class="tlist" id="award"></div>`);
     renderAward();

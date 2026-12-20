@@ -144,3 +144,10 @@ function picsHTML(img, maxh, mt) {
   if (a.length === 1) return `<img src="${esc(a[0])}" alt="" style="display:block;max-width:100%;max-height:${maxh};width:auto;height:auto;border-radius:10px;margin:${mt} auto 0">`;
   return `<div style="display:flex;gap:10px;justify-content:center;align-items:flex-start;margin-top:${mt}">${a.map(s => `<img src="${esc(s)}" alt="" style="display:block;max-width:${Math.floor(100 / a.length) - 2}%;max-height:${maxh};width:auto;height:auto;border-radius:10px">`).join("")}</div>`;
 }
+
+function memoryWall(answers, players, mine) {
+  const nm = id => (players.find(p => p.id === id) || {}).name || "";
+  const list = (answers || []).filter(a => (a.choice || "").trim()).slice().sort((x, y) => x.elapsed_ms - y.elapsed_ms);
+  if (!list.length) return `<p class="sub">No memories came in. Go around the room and share them out loud!</p>`;
+  return `<div class="memwall">${list.map(a => `<div class="mem ${a.player_id === mine ? "mine" : ""}"><div class="who">${face(a.player_id, nm(a.player_id))}<span>${esc(nm(a.player_id))}</span></div><div class="tx">${esc(a.choice)}</div></div>`).join("")}</div>`;
+}
