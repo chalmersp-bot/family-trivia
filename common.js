@@ -74,7 +74,10 @@ function pctRows(answers, names) {
   return names.length > 5 ? rows.filter(x => x.c).sort((x, y) => y.c - x.c) : rows;
 }
 function tally(answers) { const m = {}; answers.forEach(a => m[a.choice] = (m[a.choice] || 0) + 1); return m; }
-function answerText(s) { return s.q.opts ? `${L[s.q.a]}) ${s.q.opts[s.q.a]}` : s.q.ans; }
+function answerText(s) { return s.q.opts ? (Array.isArray(s.q.a) ? s.q.a.map(k => `${L[k]}) ${s.q.opts[k]}`).join(" and ") : `${L[s.q.a]}) ${s.q.opts[s.q.a]}`) : s.q.ans; }
+// Pick-two questions: q.a is a list of right letters, and an answer is saved as "0,1"
+function isRightK(q, k) { return Array.isArray(q.a) ? q.a.includes(k) : k === q.a; }
+function choiceHas(c, k) { return String(c).split(",").includes(String(k)); }
 
 // Loose match of a typed answer against a question's accepted answers (q.accept).
 // Ignores case, accents, punctuation, spacing and "the/a/an", and allows small typos.

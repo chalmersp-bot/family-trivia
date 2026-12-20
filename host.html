@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Host: Chalmers Family Trivia</title>
-<link rel="stylesheet" href="game.css?v=rounds2">
+<link rel="stylesheet" href="game.css?v=pick2">
 <style>
   .card { max-width:1200px; padding:36px 44px; }
   h1 { font-size:clamp(36px,5.5vw,72px); margin:0 0 12px; }
@@ -64,8 +64,8 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="data.js?v=rounds2"></script>
-<script src="common.js?v=rounds2"></script>
+<script src="data.js?v=pick2"></script>
+<script src="common.js?v=pick2"></script>
 <script>
 const card = document.getElementById("card");
 const BASE = location.origin + location.pathname.replace(/host\.html.*$/, "");
@@ -308,7 +308,7 @@ function dynamic() {
     setHTML(document.getElementById("revealBox"), html + (s.q.ans || s.q.note ? answerBox(s) : (s.q.by ? `<div class="tag" style="font-size:18px">Shared by ${esc(s.q.by)}</div>` : ""))); return;
   }
   // Who picked a choice, fastest first
-  const pickers = k => st.answers.filter(x => x.choice === String(k)).sort((x, y) => x.elapsed_ms - y.elapsed_ms)
+  const pickers = k => st.answers.filter(x => Array.isArray(s.q.a) ? choiceHas(x.choice, k) : x.choice === String(k)).sort((x, y) => x.elapsed_ms - y.elapsed_ms)
     .map(x => st.players.find(p => p.id === x.player_id)).filter(Boolean);
   if (r.phase !== "reveal") {
     // While answers come in, show who has answered (not what they picked)
@@ -320,10 +320,10 @@ function dynamic() {
   const t = tally(st.answers), box = document.getElementById("revealBox");
   if (s.kind === "mc") {
     document.querySelectorAll(".opt").forEach(el => {
-      const k = +el.dataset.k; el.classList.add(k === s.q.a ? "right" : "dim");
-      const c = el.querySelector(".cnt"); c.style.display = ""; c.textContent = t[String(k)] || 0;
+      const k = +el.dataset.k; el.classList.add(isRightK(s.q, k) ? "right" : "dim");
+      const c = el.querySelector(".cnt"); c.style.display = ""; c.textContent = Array.isArray(s.q.a) ? pickers(k).length : (t[String(k)] || 0);
       // On the reveal, only the right answer keeps its names
-      setHTML(el.querySelector(".pk"), k === s.q.a ? pickers(k).map(p => `<span>${face(p.id, p.name)}${esc(p.name)}</span>`).join("") : "");
+      setHTML(el.querySelector(".pk"), isRightK(s.q, k) ? pickers(k).map(p => `<span>${face(p.id, p.name)}${esc(p.name)}</span>`).join("") : "");
     });
     const winners = st.answers.filter(x => x.points > 0).sort((x, y) => x.elapsed_ms - y.elapsed_ms);
     const nameOf = id => (st.players.find(p => p.id === id) || {}).name || "";

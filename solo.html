@@ -23,6 +23,7 @@
   button.opt { display:block; width:100%; text-align:left; font-family:inherit; color:var(--ink); cursor:pointer; }
   button.opt:disabled { cursor:default; }
   .opt.wrong { background:#fbe3e0; border-color:#c0392b; opacity:1; }
+  .opt.sel { border-color:var(--ink); box-shadow:0 0 0 2px var(--ink); }
   .result { display:none; font-family:Helvetica,Arial,sans-serif; font-weight:800; font-size:clamp(22px,3.4vw,34px); margin:0 0 14px; }
   .result.show { display:block; }
   .result.good { color:#2e8b57; } .result.bad { color:#c0392b; }
@@ -155,6 +156,7 @@ const ROUNDS = [
     {q:"What did we use as a swimming pool in West Bountiful?", opts:["A horse trough","Garbage cans","The bathtub","A kiddie pool from the neighbors"], a:1, note:"Fancy.", img:"img/garbagecans.jpg", by:"Lynette"},
     {q:"How did Mom and Dad make sure Kim didn't sneak out again while camping in Nauvoo?", opts:["Zip-tied her tent zipper shut","Made her sleep in their tent","Put their tent doors together"], a:2, note:"Nobody gets past Big Al.", img:"img/tents.jpg", by:"Kim"},
     {q:"Which sister got in a knife fight with a neighbor?", opts:["Michelle","Becky","Jenni","Kim","Lynette"], a:1, fixed:true, img:"img/knifefight.jpg", by:"Lynette and Kim"},
+    {q:"Which two sisters got in a fight about music, including one jumping on the other's back?", sub:"Pick two. You need both for the points.", opts:["Michelle","Becky","Jenni","Kim","Lynette"], a:[0,1], fixed:true, img:"img/musicfight.jpg", by:"Larry"},
     {q:"What was the favorite activity on Sunday drives with the kids in West Bountiful?", opts:["Going to Dairy Queen","Getting pizza from Little Caesars","Seeing how much air we could get over the railroad tracks","All of the above"], a:3, fixed:true, note:"Sunday best.", img:"img/tracks.jpg", by:"Lynette"},
   {q:"On a trip to Mexico, what did a restaurant have to send someone out to buy because our family ran them out of it?", opts:["Tortillas","Water","Ice","Limes"], a:1, fixed:true, by:"Becky"},
   {q:"After a long day at Disney World, what did we do as a family while waiting in line?", opts:["Played I Spy","Started everyone in line singing Christmas carols","Had a dance-off","Played the quiet game"], a:1, fixed:true, by:"Becky"},
@@ -296,7 +298,7 @@ function render(){
       <p class="q">${esc(q.q)}</p>${q.sub ? `<p class="sub" style="margin-top:-10px">${esc(q.sub)}</p>` : ""}`;
     if (q.list) h += `<div class="namelist">${q.list.map(n=>`<span>${esc(n)}</span>`).join("")}</div>`;
     if (q.qimg) h += `<img src="${esc(q.qimg)}" alt="" style="display:block;max-width:100%;max-height:30vh;width:auto;height:auto;border-radius:10px;margin:0 auto 18px">`;
-    if (q.opts && canPick(s)) h += `<div class="opts">${q.opts.map((o,k)=>`<button class="opt" data-k="${k}" onclick="pick(${k})"><b>${L[k]}</b>${esc(o)}</button>`).join("")}</div>`;
+    if (q.opts && canPick(s)) h += `<div class="opts">${q.opts.map((o,k)=>`<button class="opt${Array.isArray(q.a) && sel2i === i && sel2.includes(k) ? " sel" : ""}" data-k="${k}" onclick="${Array.isArray(q.a) ? "pick2" : "pick"}(${k})"><b>${L[k]}</b>${esc(o)}</button>`).join("")}</div>`;
     else if (q.opts) h += `<div class="opts">${q.opts.map((o,k)=>`<div class="opt" data-k="${k}"><b>${L[k]}</b>${esc(o)}</div>`).join("")}</div>`;
     if (canVote(s)) h += `<div class="opts${q.names.length > 5 ? " two" : ""}">${q.names.map((n,k)=>`<button class="opt" data-n="${esc(n)}" onclick="castVote(this.dataset.n)">${n === L[k] ? `<b>${L[k]}</b>` : (q.names.length <= L.length ? `<b>${L[k]}</b>${esc(n)}` : esc(n))}</button>`).join("")}</div><div class="result" id="res"></div>`;
     if (canType(s)) h += `<form class="guess${q.roll || q.memory ? " roll" : ""}" id="guess" onsubmit="event.preventDefault();check()">${q.memory ? `<textarea id="gin" placeholder="Type or say your memory" maxlength="1500"></textarea>` : q.roll ? `<textarea id="gin" placeholder="Type or say every name you can think of" maxlength="1500"></textarea>` : `<input id="gin" type="text" placeholder="Type your answer" autocomplete="off" autocapitalize="sentences" maxlength="120">`}<button type="submit">${q.memory ? "Save" : "Check"}</button></form>`;
@@ -310,7 +312,7 @@ function render(){
     } else if (q.vote && q.names) {
       h += `<div class="answer" id="ans"><b>Vote out loud!</b> On the count of three, everyone shout ${q.names.length<2?esc(q.names[0]||""):q.names.slice(0,-1).map(esc).join(", ")+" or "+esc(q.names[q.names.length-1])}.${q.by?`<div class="tag">Shared by ${esc(q.by)}</div>`:""}</div>`;
     } else if (!s.r.vote) {
-      const a = q.opts ? `${L[q.a]}) ${q.opts[q.a]}` : q.ans;
+      const a = q.opts ? (Array.isArray(q.a) ? q.a.map(k => `${L[k]}) ${q.opts[k]}`).join(" and ") : `${L[q.a]}) ${q.opts[q.a]}`) : q.ans;
       h += q.roll ? `<div class="answer" id="ans"><b>All ${q.roll.length}:</b><div class="rollcols">${q.roll.map(e => `<span>${esc(rollName(e))}</span>`).join("")}</div></div>` : `<div class="answer" id="ans"><b>Answer:</b> ${esc(a)}${q.note?`<div class="note">${esc(q.note)}</div>`:""}${q.by?`<div class="tag">Shared by ${esc(q.by)}</div>`:""}${q.img?picsHTML(q.img,"32vh","12px"):""}</div>`;
     } else {
       h += `<div class="answer" id="ans"><b>One, two, three... point!</b></div>`;
@@ -357,10 +359,19 @@ function reveal(){
   const p = picks[i];
   if (s.q && s.q.opts) document.querySelectorAll(".opt").forEach(el => {
     const k = +el.dataset.k; el.disabled = true;
-    el.classList.add(k === s.q.a ? "right" : (p && p.k === k ? "wrong" : "dim"));
+    el.classList.add((Array.isArray(s.q.a) ? s.q.a.includes(k) : k === s.q.a) ? "right" : (p && (p.k === k || (p.ks && p.ks.includes(k))) ? "wrong" : "dim"));
   });
   const g = document.getElementById("guess"); if (g) g.style.display = "none";
   const m = document.getElementById("main"); if (m) m.textContent = "Next";
+}
+// Pick-two questions: the answer checks once two are tapped
+let sel2 = [], sel2i = -1;
+function pick2(k){
+  const s = slides[i]; if (revealed || picks[i]) return;
+  if (sel2i !== i) { sel2 = []; sel2i = i; }
+  const n = sel2.indexOf(k); if (n >= 0) sel2.splice(n, 1); else sel2.push(k);
+  if (sel2.length === 2) { const ks = sel2.slice().sort((x, y) => x - y); picks[i] = {ks, ok: ks.join(",") === s.q.a.join(",")}; }
+  render();
 }
 function pick(k){
   const s = slides[i]; if (revealed || picks[i]) return;

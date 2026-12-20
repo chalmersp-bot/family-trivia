@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chalmers Family Trivia</title>
-<link rel="stylesheet" href="game.css?v=rounds2">
+<link rel="stylesheet" href="game.css?v=pick2">
 <style>
   .wrap { justify-content:flex-start; padding:16px 14px 28px; }
   .card { max-width:560px; padding:24px 18px; }
@@ -74,9 +74,9 @@
   <div class="links" id="links" style="display:none"><a href="./">Back to the start page</a></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="data.js?v=rounds2"></script>
-<script src="common.js?v=rounds2"></script>
-<script src="face.js?v=rounds2"></script>
+<script src="data.js?v=pick2"></script>
+<script src="common.js?v=pick2"></script>
+<script src="face.js?v=pick2"></script>
 <script>
 const card = document.getElementById("card"), topBar = document.getElementById("top");
 let me = JSON.parse(localStorage.getItem("trivia_player") || "null");
@@ -205,10 +205,19 @@ function sendTyped() {
   if (el) el.blur();
   pick(v);
 }
+// Pick-two questions: tap two choices, then lock them in
+let sel = [], selKey = null;
+function toggle2(k) {
+  if (sending || mine()) return;
+  const n = sel.indexOf(k);
+  if (n >= 0) sel.splice(n, 1); else { if (sel.length >= 2) sel.shift(); sel.push(k); }
+  render();
+}
+function send2() { if (sel.length === 2) pick(sel.slice().sort((x, y) => x - y).join(",")); }
 async function pick(choice) {
   if (sending || mine()) return;
   sending = true;
-  document.querySelectorAll(".choice").forEach(b => { b.disabled = true; b.classList.add(b.dataset.c === choice ? "picked" : "dim"); });
+  document.querySelectorAll(".choice").forEach(b => { b.disabled = true; b.classList.add(b.dataset.c === choice || (Array.isArray(slide().q.a) && b.dataset.c != null && choiceHas(choice, b.dataset.c)) ? "picked" : "dim"); });
   const s = slide();
   const { data, error } = await sb.rpc("trivia_answer", { p_player: me.id, p_token: me.token, p_q_key: s.key, p_choice: choice });
   sending = false;
@@ -271,7 +280,11 @@ function render() {
     if (s.q.qimg) h += `<img src="${esc(s.q.qimg)}" alt="" style="display:block;max-width:100%;max-height:24vh;width:auto;height:auto;border-radius:10px;margin:0 auto 12px">`;
     const a = mine();
     if (r.phase === "question") {
-      if (s.kind === "mc") {
+      if (s.kind === "mc" && Array.isArray(s.q.a)) {
+        if (selKey !== s.key) { sel = []; selKey = s.key; }
+        h += `<div class="choices">${s.q.opts.map((o, k) => `<button class="choice opt${L[k]} ${a ? (choiceHas(a.choice, k) ? "picked" : "dim") : (sel.includes(k) ? "picked" : "")}" data-c="${k}" ${a ? "disabled" : ""} onclick="toggle2(${k})"><span class="L">${L[k]}</span><span>${esc(o)}</span></button>`).join("")}</div>`;
+        if (!a) h += `<button class="choice optD" style="justify-content:center;margin-top:10px" ${sel.length === 2 ? "" : "disabled"} onclick="send2()">${sel.length === 2 ? "Lock in my two" : "Pick " + (2 - sel.length) + " more"}</button>`;
+      } else if (s.kind === "mc") {
         h += `<div class="choices">${s.q.opts.map((o, k) => `<button class="choice opt${L[k]} ${a ? (a.choice === String(k) ? "picked" : "dim") : ""}" data-c="${k}" ${a ? "disabled" : ""} onclick="pick('${k}')"><span class="L">${L[k]}</span><span>${esc(o)}</span></button>`).join("")}</div>`;
       } else if (s.kind === "vote") {
         const names = s.q.names || (r.names && r.names.length ? r.names : DEFAULT_NAMES);
@@ -288,6 +301,7 @@ function render() {
         if (!a) h += `<div class="result bad">No answer</div>`;
         else if (a.choice === String(s.q.a)) h += `<div class="result good">Correct!${a.points ? " +" + fmt(a.points) : ""}</div>`;
         else h += `<div class="result bad">Not quite</div>`;
+        if (a && Array.isArray(s.q.a)) h += `<p class="me">You picked ${a.choice.split(",").map(k => esc(s.q.opts[+k] || "")).join(" and ")}</p>`;
       }
       if (s.q.pct) {
         const rows = pctRows(st.answers, s.q.names);
