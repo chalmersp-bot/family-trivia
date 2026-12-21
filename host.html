@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Host: Chalmers Family Trivia</title>
-<link rel="stylesheet" href="game.css?v=waterpark1">
+<link rel="stylesheet" href="game.css?v=shuffle1">
 <style>
   .card { max-width:1200px; padding:36px 44px; }
   h1 { font-size:clamp(36px,5.5vw,72px); margin:0 0 12px; }
@@ -64,8 +64,8 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="data.js?v=waterpark1"></script>
-<script src="common.js?v=waterpark1"></script>
+<script src="data.js?v=shuffle1"></script>
+<script src="common.js?v=shuffle1"></script>
 <script>
 const card = document.getElementById("card");
 const BASE = location.origin + location.pathname.replace(/host\.html.*$/, "");
@@ -96,7 +96,7 @@ async function newRoom() {
   if (error || !data || !data[0]) { card.innerHTML = `<p class="err">Couldn't make a room: ${esc(error && error.message)}</p><div class="btns"><button class="primary" onclick="newRoom()">Try again</button></div>`; return; }
   code = data[0].code; token = data[0].host_token; save(); go();
 }
-function go() { watchRoom(code, refresh); refresh(); setInterval(tick, 250); }
+function go() { buildGame(code); watchRoom(code, refresh); refresh(); setInterval(tick, 250); }
 
 async function refresh() {
   const s = await fetchState(code);
@@ -104,7 +104,7 @@ async function refresh() {
   await loadAvatars(code, s.players);
   st = s; render();
 }
-const slide = () => SLIDES[st.room.step] || SLIDES[0];
+const slide = () => { buildGame(code); return SLIDES[st.room.step] || SLIDES[0]; };
 
 async function awardConfess(w, key) {
   const k = "trivia_confess_" + code + "_" + key;
@@ -246,7 +246,7 @@ function render() {
     h = `<div class="kicker">That's the game &middot; Overall winner</div><h1>We love you, Mom and Dad.</h1>
       <p class="sub">Thank you for raising ten kids who survived the Pit, the crickets, the couch fire and each other. Merry Christmas.</p>
       ${top.length ? podium(top) : ""}
-      ${MEM_Q.length ? `<div class="btns"><button class="primary" id="saveMem" onclick="openKeepsake()">See our memories</button></div><p class="small muted" style="margin:-4px 0 10px">Your memories are saved. This opens the keepsake pictures to download.</p>` : ""}
+      ${memQ().length ? `<div class="btns"><button class="primary" id="saveMem" onclick="openKeepsake()">See our memories</button></div><p class="small muted" style="margin:-4px 0 10px">Your memories are saved. This opens the keepsake pictures to download.</p>` : ""}
       <div class="btns"><button class="ghost" onclick="back()">Back</button><button class="ghost" onclick="if(confirm('Start a brand new game? Scores reset.')){localStorage.removeItem('trivia_host');location.reload()}">New game</button></div>`;
   }
   card.innerHTML = h;
@@ -254,11 +254,11 @@ function render() {
   if (r.phase === "lobby") lobbySetup();
   dynamic();
 }
-const MEM_Q = SLIDES.filter(x => x.type === "q" && x.q.memory);
+const memQ = () => SLIDES.filter(x => x.type === "q" && x.q.memory);
 let finishedSent = false;
 async function finishGame() {   // keep the memory answers (with names) after the room is cleaned up
-  if (finishedSent || !MEM_Q.length) return; finishedSent = true;
-  await call("trivia_finish", { p_keys: MEM_Q.map(x => x.key), p_topics: MEM_Q.map(x => x.q.memory), p_questions: MEM_Q.map(x => x.q.q) });
+  if (finishedSent || !memQ().length) return; finishedSent = true;
+  await call("trivia_finish", { p_keys: memQ().map(x => x.key), p_topics: memQ().map(x => x.q.memory), p_questions: memQ().map(x => x.q.q) });
 }
 async function openKeepsake() { await finishGame(); window.open("keepsake.html?room=" + encodeURIComponent(code), "_blank"); }
 function nav(label) {

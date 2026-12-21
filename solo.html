@@ -157,6 +157,7 @@ const ROUNDS = [
     {q:"How did Mom and Dad make sure Kim didn't sneak out again while camping in Nauvoo?", opts:["Zip-tied her tent zipper shut","Made her sleep in their tent","Put their tent doors together"], a:2, note:"Nobody gets past Big Al.", img:"img/tents.jpg", by:"Kim"},
     {q:"Which sister got in a knife fight with a neighbor?", opts:["Michelle","Becky","Jenni","Kim","Lynette"], a:1, fixed:true, img:"img/knifefight.jpg", by:"Lynette and Kim"},
     {q:"Which two sisters got in a fight about music, including one jumping on the other's back?", sub:"Pick two. You need both for the points.", opts:["Michelle","Becky","Jenni","Kim","Lynette"], a:[0,1], fixed:true, img:"img/musicfight.jpg", by:"Larry"},
+    {q:"Which two brothers pulled over the car and got in a fist fight in front of it on the side of the road?", sub:"Pick two. You need both for the points.", opts:["Scott","Larry","Paul","Kent","Keith"], a:[0,1], fixed:true, by:"Kent"},
     {q:"What was the favorite activity on Sunday drives with the kids in West Bountiful?", opts:["Going to Dairy Queen","Getting pizza from Little Caesars","Seeing how much air we could get over the railroad tracks","All of the above"], a:3, fixed:true, note:"Sunday best.", img:"img/tracks.jpg", by:"Lynette"},
   {q:"On a trip to Mexico, what did a restaurant have to send someone out to buy because our family ran them out of it?", opts:["Tortillas","Water","Ice","Limes"], a:1, fixed:true, by:"Becky"},
   {q:"After a long day at Disney World, what did we do as a family while waiting in line?", opts:["Played I Spy","Started everyone in line singing Christmas carols","Had a dance-off","Played the quiet game"], a:1, fixed:true, by:"Becky"},
@@ -198,25 +199,31 @@ ROUNDS.forEach(r => r.qs.forEach(q => {
   q.opts = others; q.a = target;
 }));
 
-// Build slide list
-// Rounds of about 20 questions; a question marked link:true stays with the one before it
-const ROUND_SIZE = 20, GAMES = [];
-(() => { let cur = [];
-  ROUNDS.forEach((r, ri) => r.qs.forEach(q => { if (cur.length >= ROUND_SIZE && !q.link) { GAMES.push(cur); cur = []; } cur.push({r, ri, q}); }));
+// Build slide list. The order is shuffled for every game: questions marked link:true stay right
+// after the one before them, and the Final Question always comes last. Then the order is cut into
+// rounds of about 20 (a little more when a linked block runs over).
+const ROUND_SIZE = 20;
+const ROUND_NAMES = ["Warm Up", "Turning Up the Heat", "Family Secrets", "No Holding Back", "For All the Marbles", "Bonus Round"];
+let GAMES = [], slides = [], TOTAL = 0;
+function buildSolo() {
+  const blocks = [], lastRi = ROUNDS.length - 1;
+  ROUNDS.forEach((r, ri) => r.qs.forEach(q => { const x = {r, ri, q}; if (q.link && blocks.length) blocks[blocks.length - 1].push(x); else blocks.push([x]); }));
+  const body = blocks.filter(b => b[0].ri !== lastRi), tail = blocks.filter(b => b[0].ri === lastRi);
+  for (let a = body.length - 1; a > 0; a--) { const b = Math.floor(Math.random() * (a + 1)); [body[a], body[b]] = [body[b], body[a]]; }
+  GAMES = []; let cur = [];
+  body.concat(tail).flat().forEach(x => { if (cur.length >= ROUND_SIZE && !x.q.link) { GAMES.push(cur); cur = []; } cur.push(x); });
   if (cur.length) GAMES.push(cur);
-})();
-const slides = [{type:"title"}];
-let qn = 0;
-GAMES.forEach((g, gi) => {
-  let lastRi = -1;
-  g.forEach((x, k) => {
-    if (x.ri !== lastRi) { slides.push({type:"round", r: x.r, ri: x.ri, gi, first: k === 0}); lastRi = x.ri; }
-    slides.push({type:"q", r: x.r, q: x.q, n: ++qn, gi, gn: k + 1, gsize: g.length});
+  slides = [{type:"title"}];
+  let qn = 0;
+  GAMES.forEach((g, gi) => {
+    slides.push({type:"round", r: {title: ROUND_NAMES[gi % ROUND_NAMES.length], blurb: gi === GAMES.length - 1 ? "The last round, and it ends with the final question." : "Questions come in a new order every game."}, gi, first: true});
+    g.forEach((x, k) => slides.push({type:"q", r: x.r, q: x.q, n: ++qn, gi, gn: k + 1, gsize: g.length}));
+    slides.push({type:"gend", gi, last: gi === GAMES.length - 1});
   });
-  slides.push({type:"gend", gi, last: gi === GAMES.length - 1});
-});
-slides.push({type:"end"});
-const TOTAL = qn;
+  slides.push({type:"end"});
+  TOTAL = qn;
+}
+buildSolo();
 
 let i = 0, revealed = false;
 const card = document.getElementById("card"), bar = document.getElementById("bar");
@@ -328,7 +335,7 @@ function render(){
     h = `<div class="round">That's the game${all.t ? ` · ${all.r} of ${all.t} right overall` : ""}</div><h1>We love you, Mom and Dad.</h1>
       <p class="sub">Thank you for raising ten kids who survived the Pit, the crickets, the couch fire and each other.<br><br>Merry Christmas.</p>
       ${slides.some((x, k) => x.q && x.q.memory && picks[k]) ? `<div class="btns"><button class="primary" onclick="saveMine()">See our memories</button></div><p class="sub" style="font-size:15px;margin-top:-6px">Turns your memories into keepsake pictures to download.</p>` : ""}
-      <div class="btns"><button class="ghost" onclick="for (const k in picks) delete picks[k]; for (const k in votes) delete votes[k]; i=0; render()">Play again</button></div>`;
+      <div class="btns"><button class="ghost" onclick="for (const k in picks) delete picks[k]; for (const k in votes) delete votes[k]; buildSolo(); i=0; render()">Play again</button></div>`;
   }
   card.innerHTML = h;
   if (picks[i]) showResult();

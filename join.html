@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chalmers Family Trivia</title>
-<link rel="stylesheet" href="game.css?v=waterpark1">
+<link rel="stylesheet" href="game.css?v=shuffle1">
 <style>
   .wrap { justify-content:flex-start; padding:16px 14px 28px; }
   .card { max-width:560px; padding:24px 18px; }
@@ -74,9 +74,9 @@
   <div class="links" id="links" style="display:none"><a href="./">Back to the start page</a></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="data.js?v=waterpark1"></script>
-<script src="common.js?v=waterpark1"></script>
-<script src="face.js?v=waterpark1"></script>
+<script src="data.js?v=shuffle1"></script>
+<script src="common.js?v=shuffle1"></script>
+<script src="face.js?v=shuffle1"></script>
 <script>
 const card = document.getElementById("card"), topBar = document.getElementById("top");
 let me = JSON.parse(localStorage.getItem("trivia_player") || "null");
@@ -170,7 +170,7 @@ async function join(rejoin) {
 const showFace = showSelfie;
 function showJoin(msg, name, offerRejoin) { showName(msg, name, offerRejoin); }
 function enter() {
-  viewKey = ""; hideLinks();
+  viewKey = ""; hideLinks(); buildGame(me.code);
   if (!watching) { watching = true; watchRoom(me.code, refresh); setInterval(tick, 250); }
   refresh();
 }
@@ -188,7 +188,7 @@ async function refresh() {
   if (local && !s.answers.find(a => a.player_id === me.id)) s.answers.push(local);
   st = s; render();
 }
-const slide = () => SLIDES[st.room.step] || SLIDES[0];
+const slide = () => { buildGame(me.code); return SLIDES[st.room.step] || SLIDES[0]; };
 const mine = () => st.answers.find(a => a.player_id === me.id);
 
 function tick() {
