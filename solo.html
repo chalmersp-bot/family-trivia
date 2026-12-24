@@ -48,7 +48,7 @@
   .cat .ctx { display:flex; flex-direction:column; align-items:center; gap:3px; padding:10px 8px 12px; }
   .cat .ct { font-weight:800; font-size:clamp(19px,2.6vw,26px); line-height:1.15; }
   .cat .cn { font-size:16px; font-weight:600; opacity:.95; }
-  .cat .pbadge { position:absolute; top:8px; left:8px; background:#14213d; color:#fff; font:800 13px/1 system-ui,sans-serif; letter-spacing:.08em; text-transform:uppercase; padding:6px 10px; border-radius:999px; }
+  .cat .pbadge { position:absolute; z-index:2; top:8px; left:8px; background:#14213d; color:#fff; font:800 13px/1 system-ui,sans-serif; letter-spacing:.08em; text-transform:uppercase; padding:6px 10px; border-radius:999px; }
   .cat.done { background:#ddd8cc; border-color:#b8b0a0; color:#4a4a4a; box-shadow:none; }
   .cat.done .cimg { filter:grayscale(1); opacity:.5; }
   button { font-family: Helvetica, Arial, sans-serif; font-size:18px; border:0; border-radius:999px; padding:14px 26px; cursor:pointer; }
@@ -94,7 +94,7 @@
   <div class="hint">Tap a choice or type your answer, or tap Just show me. Arrow keys work too.</div>
   <div class="home"><a href="./">Back to the start page</a></div>
 </div>
-<script src="music.js?v=cards1"></script>
+<script src="music.js?v=cards2"></script>
 <script>
 // opts: list of choices; a = index of correct choice in opts (as written). Options are reordered at build time so the right letter varies.
 const ROUNDS = [
