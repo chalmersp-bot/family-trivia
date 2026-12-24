@@ -414,7 +414,7 @@ function showResult(){
   if (r && p) {
     r.className = "result show " + (p.ok ? "good" : "bad");
     if (p.memo) { r.className = "result show good"; r.innerHTML = `Saved.<div class="yours">${esc(p.text)}</div>`; reveal(); return; }
-    if (p.roll != null) { r.className = "result show good"; r.textContent = `You named ${p.roll} of ${slides[i].q.roll.length}!`; reveal(); return; }
+    if (p.roll != null) { r.className = "result show good"; r.textContent = `You named ${p.roll} of ${slides[i].q.roll.length}! That's ${(p.roll * 25).toLocaleString("en-US")} points at 25 a name.`; reveal(); return; }
     r.innerHTML = (p.ok ? "Correct!" : "Not quite.") + (p.text != null ? `<div class="yours">You said: ${esc(p.text)}</div>` : "");
   }
   reveal();

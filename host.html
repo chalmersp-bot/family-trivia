@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Host: Chalmers Family Trivia</title>
-<link rel="stylesheet" href="game.css?v=cat3">
+<link rel="stylesheet" href="game.css?v=roll1">
 <style>
   .card { max-width:1200px; padding:36px 44px; }
   h1 { font-size:clamp(36px,5.5vw,72px); margin:0 0 12px; }
@@ -69,8 +69,8 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="data.js?v=cat3"></script>
-<script src="common.js?v=cat3"></script>
+<script src="data.js?v=roll1"></script>
+<script src="common.js?v=roll1"></script>
 <script>
 const card = document.getElementById("card");
 const BASE = location.origin + location.pathname.replace(/host\.html.*$/, "");
@@ -139,10 +139,10 @@ async function reveal() {
     // Score every typed answer that matches the accepted answers (the server scores a question only once)
     const fresh = await fetchState(code);
     let hits = s.q.memory ? [] : (fresh.answers || []).filter(a => matchOpen(s.q, a.choice)).map(a => a.player_id);
-    if (s.q.roll) {   // whoever names the most gets the points (ties share)
-      const c = (fresh.answers || []).map(a => ({ id: a.player_id, n: rollCount(s.q, a.choice) }));
-      const m = Math.max(0, ...c.map(x => x.n));
-      hits = m > 0 ? c.filter(x => x.n === m).map(x => x.id) : [];
+    if (s.q.roll) {   // every player gets ROLL_PTS for each right name
+      const c = (fresh.answers || []).map(a => ({ id: a.player_id, pts: rollCount(s.q, a.choice) * ROLL_PTS })).filter(x => x.pts > 0);
+      await call("trivia_reveal_roll", { p_q_key: s.key, p_players: c.map(x => x.id), p_points: c.map(x => x.pts) });
+      busy = false; return refresh();
     }
     await call("trivia_reveal_open", { p_q_key: s.key, p_players: hits });
   } else {
@@ -172,6 +172,12 @@ function next() {
 }
 async function toggleAward(pid) {
   const a = st.answers.find(x => x.player_id === pid);
+  if (a && slide().q.roll) {   // name lists: tap takes a player's name points away or gives them back
+    const pts = a.points > 0 ? 0 : rollCount(slide().q, a.choice) * ROLL_PTS;
+    a.points = pts; renderAward();
+    await call("trivia_set_roll_points", { p_q_key: slide().key, p_player: pid, p_points: pts });
+    return refresh();
+  }
   if (a) {   // a typed answer: its points live on the server, so a reload can't double them
     const on = !(a.points > 0); a.points = on ? 500 : 0; renderAward();
     await call("trivia_set_open_points", { p_q_key: slide().key, p_player: pid, p_on: on });
@@ -239,7 +245,7 @@ function render() {
     if (s.q.sub) h += `<p class="sub" style="margin-top:-10px">${esc(s.q.sub)}</p>`;
     if (s.q.qimg) h += `<img src="${esc(s.q.qimg)}" alt="" style="display:block;max-width:100%;max-height:30vh;border-radius:10px;margin:-6px auto 18px">`;
     if (s.kind === "mc") h += `<div class="opts">${s.q.opts.map((o, k) => `<div class="opt opt${L[k]}" data-k="${k}"><span class="L">${L[k]}</span><span>${esc(o)}</span><span class="cnt" style="display:none"></span><div class="pk"></div></div>`).join("")}</div>`;
-    if (s.kind === "open" && r.phase === "question") h += `<p class="sub">${s.q.memory ? "Everyone's memories show here when you reveal them." : s.q.roll ? "Type or say every name on your phone. Nicknames and small typos count. Whoever names the most gets 500 points." : "Type your answer on your phone. Everyone's answers show when it's revealed."}</p>`;
+    if (s.kind === "open" && r.phase === "question") h += `<p class="sub">${s.q.memory ? "Everyone's memories show here when you reveal them." : s.q.roll ? `Type or say every name on your phone. Nicknames and small typos count. You get ${ROLL_PTS} points for every name you get right.` : "Type your answer on your phone. Everyone's answers show when it's revealed."}</p>`;
     if (s.kind === "vote" && r.phase === "question") h += `<p class="sub">${s.q.confess ? "Vote " + orList(s.q.names) + " on your phone. Whoever gets the most votes earns 500 points for coming clean." : s.q.names ? (s.q.names.length > 5 ? "Pick a name on your phone. No points, just bragging rights." : s.q.names.some(n => n.length > 12) ? "Pick one on your phone. No points, just bragging rights." : "Vote " + orList(s.q.names) + " on your phone. No points, just bragging rights.") : "Pick a sibling on your phone."}</p>`;
     if (r.phase === "question" && s.q.pct) h += `<div id="pctBox"></div>`;
     if (r.phase === "question" && s.kind !== "vote") h += `<div class="plist" id="whoIn" style="justify-content:center;margin:0 0 16px"></div>`;
@@ -349,7 +355,7 @@ function dynamic() {
   } else if (s.q.memory) {
     setHTML(box, `<div class="memtitle">${esc(s.q.reveal || "Your memories")}</div>` + memoryWall(st.answers, st.players));
   } else {
-    setHTML(box, answerBox(s) + `<div class="small muted" style="margin:6px 0">${s.q.roll ? "Whoever named the most got 500 points. Tap anyone to give or take back 500 points." : s.q.noauto ? "Tap everyone who got it right or close enough to give them 500 points. Tap again to take it back." : "Green answers matched and got 500 points. Tap any answer to give or take back 500 points."}</div><div class="tlist" id="award"></div>`);
+    setHTML(box, answerBox(s) + `<div class="small muted" style="margin:6px 0">${s.q.roll ? `${ROLL_PTS} points for every right name. Tap anyone to take their name points away or give them back.` : s.q.noauto ? "Tap everyone who got it right or close enough to give them 500 points. Tap again to take it back." : "Green answers matched and got 500 points. Tap any answer to give or take back 500 points."}</div><div class="tlist" id="award"></div>`);
     renderAward();
   }
 }
@@ -359,7 +365,7 @@ function renderAward() {
   const ans = {}; st.answers.forEach(x => { ans[x.player_id] = x; });
   const order = st.players.slice().sort((x, y) => (ans[x.id] ? ans[x.id].elapsed_ms : 1e12) - (ans[y.id] ? ans[y.id].elapsed_ms : 1e12));
   const got = p => ans[p.id] ? ans[p.id].points > 0 : !!awarded[p.id];
-  setHTML(el, order.map(p => `<button class="tans ${got(p) ? "on" : ""} ${ans[p.id] ? "" : "none"}" onclick="toggleAward('${p.id}')"><span class="nm">${face(p.id, p.name)} ${esc(p.name)}${got(p) ? ` <span class="pts">+500</span>` : ""}</span><span class="tx">${ans[p.id] ? (slide().q.roll ? `${rollCount(slide().q, ans[p.id].choice)} of ${slide().q.roll.length} named` : esc(ans[p.id].choice)) : "No answer"}</span></button>`).join("") || `<span class="muted sans">No players yet.</span>`);
+  setHTML(el, order.map(p => `<button class="tans ${got(p) ? "on" : ""} ${ans[p.id] ? "" : "none"}" onclick="toggleAward('${p.id}')"><span class="nm">${face(p.id, p.name)} ${esc(p.name)}${got(p) ? ` <span class="pts">+${fmt(ans[p.id] ? ans[p.id].points : 500)}</span>` : ""}</span><span class="tx">${ans[p.id] ? (slide().q.roll ? `${rollCount(slide().q, ans[p.id].choice)} of ${slide().q.roll.length} named` : esc(ans[p.id].choice)) : "No answer"}</span></button>`).join("") || `<span class="muted sans">No players yet.</span>`);
 }
 function orList(a) { a = a.map(esc); return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " or " + a[a.length - 1]; }
 function setHTML(el, html) { if (el && el._h !== html) { el.innerHTML = html; el._h = html; } }
