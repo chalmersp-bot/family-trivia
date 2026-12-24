@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Host: Chalmers Family Trivia</title>
-<link rel="stylesheet" href="game.css?v=news1">
+<link rel="stylesheet" href="game.css?v=music1">
 <style>
   .card { max-width:1200px; padding:36px 44px; }
   h1 { font-size:clamp(36px,5.5vw,72px); margin:0 0 12px; }
@@ -74,8 +74,9 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="data.js?v=news1"></script>
-<script src="common.js?v=news1"></script>
+<script src="data.js?v=music1"></script>
+<script src="common.js?v=music1"></script>
+<script src="music.js?v=music1"></script>
 <script>
 const card = document.getElementById("card");
 const BASE = location.origin + location.pathname.replace(/host\.html.*$/, "");
@@ -192,12 +193,20 @@ async function toggleAward(pid) {
   await call("trivia_award", { p_player: pid, p_points: on ? 500 : -500 });
 }
 
+let musicKey = null;
 function tick() {
   if (!st.room) return;
   const el = document.getElementById("timer");
   const left = secondsLeft(st.room);
   if (el) el.textContent = left == null ? "" : Math.ceil(left);
   const s = slide();
+  // Music: thinking loop while a question is open; a sting when the answer or the scores come up
+  Music.want(st.room.phase === "question" && s.type === "q");
+  const mk = st.room.phase + ":" + st.room.step;
+  if (mk !== musicKey) {
+    if (musicKey && ((st.room.phase === "reveal" && s.type === "q") || st.room.phase === "leaderboard" || st.room.phase === "end")) Music.sting();
+    musicKey = mk;
+  }
   if (st.room.phase === "question" && s.type === "q" && !busy && !s.q.parks) {   // parks: wait for the host, so Mom and Dad can guess first
     const everyone = st.players.length > 0 && st.answers.length >= st.players.length;
     if ((left !== null && left <= 0) || everyone) reveal();

@@ -93,6 +93,7 @@
   <div class="hint">Tap a choice or type your answer, or tap Just show me. Arrow keys work too.</div>
   <div class="home"><a href="./">Back to the start page</a></div>
 </div>
+<script src="music.js?v=music1"></script>
 <script>
 // opts: list of choices; a = index of correct choice in opts (as written). Options are reordered at build time so the right letter varies.
 const ROUNDS = [
@@ -240,7 +241,7 @@ function buildSolo() {
 }
 buildSolo();
 
-let i = 0, revealed = false;
+let i = 0, revealed = false, stungAt = -1, lastSting = -1, renderedI = -1;
 const card = document.getElementById("card"), bar = document.getElementById("bar");
 const L = "ABCDE";
 const picks = {};   // slide index -> {k} or {text, ok}
@@ -304,6 +305,7 @@ const canType = s => s.type === "q" && !s.r.vote && !s.q.vote && !s.q.opts && !s
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 function render(){
+  if (i !== renderedI) { renderedI = i; stungAt = -1; }
   const s = slides[i]; revealed = false;
   if (s.type === "q") playedSolo.add(s.gi);
   const doneQ = GAMES.reduce((t, g, gi) => t + (playedSolo.has(gi) ? g.length : 0), 0);
@@ -370,6 +372,9 @@ function render(){
   if (picks[i]) showResult();
   if (votes[i]) showVote();
   else if (moms[i] != null) reveal();
+  Music.want(s.type === "q" && !revealed);
+  if ((s.type === "gend" || s.type === "end") && lastSting !== i) { lastSting = i; Music.sting(); }
+  if (s.type !== "gend" && s.type !== "end") lastSting = -1;
 }
 function saveMine(){
   const out = {};
@@ -393,7 +398,7 @@ function nav(isRound){
     ${isRound?`<button class="primary" onclick="go(1)">Let's go</button>`:`<button class="primary" id="main" onclick="step()">${canPick(slides[i]) || canType(slides[i]) || canVote(slides[i]) ? "Just show me" : "Reveal"}</button>`}</div>`;
 }
 function reveal(){
-  const s = slides[i]; revealed = true;
+  const s = slides[i]; if (!revealed && stungAt !== i) { stungAt = i; Music.want(false); Music.sting(); } revealed = true;
   const a = document.getElementById("ans"); if (a) a.classList.add("show");
   const p = picks[i];
   if (s.q && s.q.opts) document.querySelectorAll(".opt").forEach(el => {
