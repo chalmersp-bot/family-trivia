@@ -69,6 +69,49 @@ const Music = (() => {
     [72, 76, 79, 84].forEach(n => tone(hz(n), t + 0.3, 0.9, "triangle", 0.12));
     if (!playing) g0.setTargetAtTime(0, t + 1.3, 0.3);
   }
+  // Keep the speakers up for a one-off sound even when the loop is off
+  function boost(until) {
+    const g0 = master.gain;
+    g0.cancelScheduledValues(ctx.currentTime); g0.setTargetAtTime(0.16, ctx.currentTime, 0.05);
+    if (!playing) g0.setTargetAtTime(0, ctx.currentTime + until, 0.3);
+  }
+  // A snare drum roll that speeds up, for a big reveal
+  function drumroll(secs) {
+    if (!ctx || muted || ctx.state !== "running") return;
+    boost(secs + 0.4);
+    let t = ctx.currentTime + 0.05; const end = t + secs;
+    while (t < end) {
+      const k = (t - ctx.currentTime) / secs;
+      const n = Math.floor(ctx.sampleRate * 0.06), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0);
+      for (let j = 0; j < n; j++) d[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / n, 3);
+      const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+      f.type = "bandpass"; f.frequency.value = 1800; f.Q.value = 0.7; g.gain.value = 0.35 + 0.5 * k;
+      src.buffer = b; src.connect(f); f.connect(g); g.connect(master); src.start(t);
+      t += 0.09 - 0.055 * k;
+    }
+    tone(hz(36), end, 0.6, "sine", 0.9);   // boom at the end
+  }
+  // A goofy "wah wah wah waaah" for last place, then a little ta-da
+  function wahwah() {
+    if (!ctx || muted || ctx.state !== "running") return;
+    boost(4.2);
+    const t0 = ctx.currentTime + 0.1;
+    [[67, 0, 0.42], [66, 0.48, 0.42], [65, 0.96, 0.42], [64, 1.44, 1.4]].forEach(([n, at, len], k) => {
+      const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain(), t = t0 + at;
+      o.type = "sawtooth"; o.frequency.setValueAtTime(hz(n - 12), t);
+      if (k === 3) {   // wobble on the last note
+        const l = ctx.createOscillator(), lg = ctx.createGain(); l.frequency.value = 6; lg.gain.value = 6;
+        l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t + len);
+        o.frequency.linearRampToValueAtTime(hz(n - 13), t + len);
+      }
+      f.type = "lowpass"; f.frequency.setValueAtTime(500, t); f.frequency.linearRampToValueAtTime(1400, t + 0.12); f.frequency.linearRampToValueAtTime(700, t + len);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + 0.05); g.gain.setValueAtTime(0.35, t + len - 0.12); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      o.connect(f); f.connect(g); g.connect(master); o.start(t); o.stop(t + len + 0.05);
+    });
+    const t = t0 + 3.1;
+    [72, 76, 79].forEach((n, k) => tone(hz(n), t + k * 0.09, 0.25, "square", 0.08));
+    [72, 76, 79, 84].forEach(n => tone(hz(n), t + 0.3, 0.9, "triangle", 0.12));
+  }
   function want(on) { if (wantOn !== on) { wantOn = on; sync(); } }
   function toggle() { muted = !muted; localStorage.setItem("trivia_music", muted ? "off" : "on"); unlock(); sync(); paint(); }
   function paint() { const b = document.getElementById("musicBtn"); if (b) b.textContent = muted ? "Music off" : "Music on"; }
@@ -81,5 +124,5 @@ const Music = (() => {
   }
   ["pointerdown", "keydown", "touchstart"].forEach(ev => document.addEventListener(ev, unlock, { passive: true }));
   if (document.body) addButton(); else document.addEventListener("DOMContentLoaded", addButton);
-  return { want, sting, toggle, unlock };
+  return { want, sting, drumroll, wahwah, toggle, unlock };
 })();

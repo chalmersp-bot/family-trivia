@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Host: Chalmers Family Trivia</title>
-<link rel="stylesheet" href="game.css?v=cards2">
+<link rel="stylesheet" href="game.css?v=throne1">
 <style>
   .card { max-width:1200px; padding:36px 44px; }
   h1 { font-size:clamp(36px,5.5vw,72px); margin:0 0 12px; }
@@ -67,6 +67,28 @@
   .small { font-size:15px; font-family:Helvetica,Arial,sans-serif; }
   .foot { color:rgba(255,255,255,.55); font-family:Helvetica,Arial,sans-serif; font-size:14px; margin-top:12px; text-align:center; }
   @media (max-width:800px){ .lobby{grid-template-columns:1fr;} .opts{grid-template-columns:1fr;} .card{padding:24px 18px;} }
+
+.throneBtn { opacity:0; animation:podFade .6s ease-out forwards; }
+.throne { position:fixed; inset:0; z-index:55; background:radial-gradient(circle at 50% 40%, #2a3b66, #0d1730 70%); color:#fff; display:flex; align-items:center; justify-content:center; font-family:Helvetica, Arial, sans-serif; }
+.thHead { font:700 clamp(30px,4vw,64px) Georgia, serif; text-align:center; padding:0 4vw; }
+.thHead .dots i { font-style:normal; animation:thDot 1.2s infinite; opacity:0; }
+.thHead .dots i:nth-child(2) { animation-delay:.3s; } .thHead .dots i:nth-child(3) { animation-delay:.6s; }
+@keyframes thDot { 30%, 80% { opacity:1; } }
+.thWrap { display:flex; align-items:center; justify-content:center; gap:4vw; width:94vw; max-height:94vh; }
+.thPic { height:min(86vh, 52vw); width:auto; border-radius:18px; box-shadow:0 10px 50px rgba(0,0,0,.6); animation:thIn .7s cubic-bezier(.2,1.4,.4,1) both; }
+.thSide { flex:1; max-width:44vw; text-align:center; animation:thIn .7s .35s cubic-bezier(.2,1.4,.4,1) both; }
+.thKick { color:#e9b949; font-weight:800; letter-spacing:.06em; text-transform:uppercase; font-size:clamp(20px,2.2vw,34px); margin-bottom:2vh; }
+.thLords { display:flex; flex-wrap:wrap; justify-content:center; gap:2vh 3vw; }
+.thLord .av.big { width:min(26vh,15vw); height:min(26vh,15vw); border:6px solid #e9b949; box-shadow:0 0 0 6px rgba(233,185,73,.25), 0 8px 30px rgba(0,0,0,.5); }
+.thLord .av.ini.big { font-size:min(9vh,5vw); width:min(26vh,15vw); height:min(26vh,15vw); }
+.thLords.many .thLord .av.big { width:min(16vh,10vw); height:min(16vh,10vw); }
+.thLords.many .thLord .av.ini.big { font-size:min(6vh,3.4vw); }
+.thName { font:800 clamp(34px,4.6vw,80px) Georgia, serif; line-height:1.1; margin-top:1.4vh; }
+.thLords.many .thName { font-size:clamp(24px,2.6vw,44px); }
+.thScore { color:#c8d0e0; font-size:clamp(18px,1.8vw,28px); margin:2.4vh 0 1vh; }
+.throne .ghost { background:transparent; color:#fff; border-color:rgba(255,255,255,.5); }
+@keyframes thIn { from { opacity:0; transform:scale(.6); } to { opacity:1; transform:none; } }
+@media (max-width:900px) { .thWrap { flex-direction:column; gap:2vh; } .thPic { height:auto; width:min(80vw,46vh); } .thSide { max-width:90vw; } }
 </style>
 </head>
 <body>
@@ -76,9 +98,9 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="data.js?v=cards2"></script>
-<script src="common.js?v=cards2"></script>
-<script src="music.js?v=cards2"></script>
+<script src="data.js?v=throne1"></script>
+<script src="common.js?v=throne1"></script>
+<script src="music.js?v=throne1"></script>
 <script>
 const card = document.getElementById("card");
 const BASE = location.origin + location.pathname.replace(/host\.html.*$/, "");
@@ -176,6 +198,7 @@ function next() {
   const s = slide();
   if (s.type === "pick") { const p = playedRounds(st.room), g = p.indexOf(false); return setStep(g < 0 ? END_STEP : ROUND_START[g]); }
   if (s.type === "board") return setStep(playedRounds(st.room).every(Boolean) ? END_STEP : PICK);
+  if (s.type === "end") return document.getElementById("throne") ? hideThrone() : ranked(st.players).length > 1 ? showThrone() : null;
   setStep(st.room.step + 1);
 }
 async function toggleAward(pid) {
@@ -282,6 +305,7 @@ function render() {
     h = `<div class="kicker">That's the game &middot; Overall winner</div><h1>We love you, Mom and Dad.</h1>
       <p class="sub">Thank you for raising ten kids who survived the Pit, the crickets, the couch fire and each other. Merry Christmas.</p>
       ${top.length ? podium(top) : ""}
+      ${top.length > 1 ? `<div class="btns throneBtn" style="animation-delay:${top.length > 3 ? 4.4 : 3.4}s"><button class="primary" id="main" onclick="showThrone()">Who is the Lord of the Porcelain Throne?</button></div>` : ""}
       ${memQ().length ? `<div class="btns"><button class="primary" id="saveMem" onclick="openKeepsake()">See our memories</button></div><p class="small muted" style="margin:-4px 0 10px">Your memories are saved. This opens the keepsake pictures to download.</p>` : ""}
       <div class="btns"><button class="ghost" onclick="back()">Back</button><button class="ghost" onclick="if(confirm('Start a brand new game? Scores reset.')){localStorage.removeItem('trivia_host');location.reload()}">New game</button></div>`;
   }
@@ -308,6 +332,30 @@ function podium(list, noRest) {
   return `<div class="podium2">${col(list[1], "p2", 1.6)}${col(list[0], "p1", 2.9)}${col(list[2], "p3", 0.4)}</div>` +
     (rest.length ? `<div class="podrest" style="animation-delay:${list.length > 2 ? 3.8 : 2.4}s">${rest.map(p => `<div class="pr"><span class="rk">${ord(p.rank)}</span>${face(p.id, p.name)}<span class="nm">${esc(p.name)}</span><span class="sc">${fmt(p.score)}</span></div>`).join("")}</div>` : "");
 }
+// Last place gets the porcelain throne: drum roll, then the picture with their name and selfie. Ties share it.
+const thronePic = new Image();
+function showThrone() {
+  if (document.getElementById("throne")) return;
+  thronePic.src = "img/porcelain.jpg";
+  const all = ranked(st.players); if (all.length < 2) return;
+  const low = Math.min(...all.map(p => p.score)), lords = all.filter(p => p.score === low);
+  const o = document.createElement("div"); o.id = "throne"; o.className = "throne";
+  o.innerHTML = `<div class="thHead">And the Lord of the Porcelain Throne is<span class="dots"><i>.</i><i>.</i><i>.</i></span></div>`;
+  document.body.appendChild(o);
+  Music.want(false); Music.drumroll(2.6);
+  setTimeout(() => {
+    if (!document.getElementById("throne")) return;
+    o.classList.add("shown");
+    o.innerHTML = `<div class="thWrap"><img class="thPic" src="img/porcelain.jpg" alt="Lord of the Porcelain Throne">
+      <div class="thSide"><div class="thKick">Lord${lords.length > 1 ? "s" : ""} of the Porcelain Throne</div>
+        <div class="thLords ${lords.length > 2 ? "many" : ""}">${lords.map(p => `<div class="thLord">${face(p.id, p.name, "big")}<div class="thName">${esc(p.name)}</div></div>`).join("")}</div>
+        <div class="thScore">Last place with ${fmt(low)} point${low === 1 ? "" : "s"}${lords.length > 1 ? ", all tied" : ""}</div>
+        <div class="btns"><button class="ghost" onclick="hideThrone()">Back to the scores</button></div></div></div>`;
+    Music.wahwah();
+  }, 2800);
+}
+function hideThrone() { const o = document.getElementById("throne"); if (o) o.remove(); }
+document.addEventListener("keydown", e => { if ((e.key === "Escape" || e.key === "ArrowLeft") && document.getElementById("throne")) { e.stopImmediatePropagation(); hideThrone(); } }, true);
 function overall(list) {
   return `<div class="podrest" style="animation-delay:3.8s">${list.map(p => `<div class="pr"><span class="rk">${ord(p.rank)}</span>${face(p.id, p.name)}<span class="nm">${esc(p.name)}</span><span class="sc">${fmt(p.score)}</span></div>`).join("")}</div>`;
 }
