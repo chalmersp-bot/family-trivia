@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Host: Chalmers Family Trivia</title>
-<link rel="stylesheet" href="game.css?v=mom1">
+<link rel="stylesheet" href="game.css?v=pics1">
 <style>
   .card { max-width:1200px; padding:36px 44px; }
   h1 { font-size:clamp(36px,5.5vw,72px); margin:0 0 12px; }
@@ -17,7 +17,10 @@
   .momrow { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin:12px 0 6px; }
   .momrow button { font-size:20px; padding:10px 22px; }
   .cats { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:12px; margin:8px 0 6px; }
-  .cat { display:flex; flex-direction:column; align-items:flex-start; gap:4px; text-align:left; padding:16px 18px; border-radius:12px; background:var(--accent); color:#fff; font-size:20px; }
+  .cat { display:flex; flex-direction:row; align-items:center; gap:14px; text-align:left; padding:10px 14px 10px 10px; border-radius:12px; background:var(--accent); color:#fff; font-size:20px; }
+  .cat .cimg { width:84px; height:84px; object-fit:cover; border-radius:8px; flex:none; background:#fff; }
+  .cat .ctx { display:flex; flex-direction:column; gap:4px; }
+  .cat.done .cimg { opacity:.6; }
   .cat .ct { font-weight:800; line-height:1.2; }
   .cat .cn { font-size:15px; opacity:.85; }
   .cat.done { background:#e9e6df; color:var(--ink); }
@@ -71,8 +74,8 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="data.js?v=mom1"></script>
-<script src="common.js?v=mom1"></script>
+<script src="data.js?v=pics1"></script>
+<script src="common.js?v=pics1"></script>
 <script>
 const card = document.getElementById("card");
 const BASE = location.origin + location.pathname.replace(/host\.html.*$/, "");
@@ -235,11 +238,11 @@ function render() {
   } else if (s.type === "pick") {
     const played = playedRounds(r), left = played.filter(x => !x).length;
     h = `<div class="kicker">${left === GAMES.length ? "Pick the first round" : left ? `Pick the next round &middot; ${left} left` : "Every round is played"}</div><h2>Choose a category</h2>
-      <div class="cats">${GAMES.map((g, gi) => `<button class="cat ${played[gi] ? "done" : ""}" onclick="setStep(ROUND_START[${gi}])"><span class="ct">${esc(ROUNDS[gi].title)}</span><span class="cn">${g.length} question${g.length === 1 ? "" : "s"}${played[gi] ? " &middot; Played" : ""}</span></button>`).join("")}</div>
+      <div class="cats">${GAMES.map((g, gi) => `<button class="cat ${played[gi] ? "done" : ""}" onclick="setStep(ROUND_START[${gi}])">${ROUNDS[gi].pic ? `<img class="cimg" src="${esc(ROUNDS[gi].pic)}" alt="">` : ""}<span class="ctx"><span class="ct">${esc(ROUNDS[gi].title)}</span><span class="cn">${g.length} question${g.length === 1 ? "" : "s"}${played[gi] ? " &middot; Played" : ""}</span></span></button>`).join("")}</div>
       <div class="btns"><button class="ghost" onclick="back()">Back</button>${left === GAMES.length ? "" : left ? `<button class="ghost" onclick="if(confirm('End the game now and show the final results?')) setStep(END_STEP)">End the game</button>` : `<button class="primary" id="main" onclick="setStep(END_STEP)">See the final results</button>`}</div>`;
   } else if (s.type === "round") {
     const how = s.r.vote ? "Vote on your phone. Results show on the TV. No points this round, just bragging rights." : "";
-    h = `<div class="kicker">${playedRounds(r)[s.gi] ? "Played already &middot; " : ""}${GAMES[s.gi].length} question${GAMES[s.gi].length === 1 ? "" : "s"}</div><h2>${esc(s.r.title)}</h2><p class="sub">${esc(s.r.blurb)}${how ? "<br>" + how : ""}</p><div class="btns"><button class="ghost" onclick="back()">Pick a different round</button><button class="primary" id="main" onclick="next()">Start this round</button></div>`;
+    h = `<div class="kicker">${playedRounds(r)[s.gi] ? "Played already &middot; " : ""}${GAMES[s.gi].length} question${GAMES[s.gi].length === 1 ? "" : "s"}</div>${s.r.pic ? `<img src="${esc(s.r.pic)}" alt="" style="display:block;max-width:100%;max-height:34vh;border-radius:12px;margin:0 auto 14px">` : ""}<h2>${esc(s.r.title)}</h2><p class="sub">${esc(s.r.blurb)}${how ? "<br>" + how : ""}</p><div class="btns"><button class="ghost" onclick="back()">Pick a different round</button><button class="primary" id="main" onclick="next()">Start this round</button></div>`;
   } else if (s.type === "q") {
     h = `<div class="status"><span>${esc(s.r.title)} &middot; Question ${s.gn} of ${s.gsize}</span><span id="answered"></span><span class="timer" id="timer"></span></div>
       <p class="q">${esc(s.q.q)}</p>`;
