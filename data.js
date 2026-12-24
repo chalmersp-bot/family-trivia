@@ -31,7 +31,7 @@ const ROUNDS = [
   {q:'Leaving a water park, we heard a child screaming and Mom said, "That poor child\'s parents." Who was it?', opts:["Lynette","Keith","Kent","Paul"], a:2, fixed:true, note:"Left behind at the water park and chasing after us.", img:"img/waterpark.jpg"},
   {q:"On a camping trip in Nauvoo, who disappeared in the middle of the night and needed a search party?", opts:["Scott","Larry","Kim","Paul","Lynette"], a:2, fixed:true, img:"img/nauvoo.jpg"},
   {link:true, q:"When the search party found Kimberly, what was she doing?", opts:["Sleeping in the car","Hanging out with boys","Lost in the woods","At the camp store"], a:1},
-  {q:"Playing hide and go seek, where was Paul hiding when Mom and Dad came home?", ans:"Hanging off the balcony.", accept:["balcony"], img:"img/balcony.jpg"},
+  {q:"Playing hide and go seek, where was Paul hiding when Mom and Dad came home?", opts:["Under the van","In the clothes dryer","Hanging off the balcony","Up in the tree"], a:2, fixed:true, img:"img/balcony.jpg"},
   {q:"The brothers dug a pool in the backyard. Who got drafted to test it first?", opts:["Lynette","Keith","Kent","Paul"], a:3, fixed:true, img:"img/pool2.jpg"},
   {q:"The brothers tied Paul upside down in his underwear to what?", opts:["The basketball hoop","The mailbox","The swing set","The clothesline"], a:1, img:["img/mailbox2.jpg", "img/mailbox.jpg"]},
   {q:"During a family game night, what secret got spilled to Mom and Dad about Paul?", opts:["A speeding ticket","A tattoo","A secret engagement","A wrecked car"], a:1, note:"Fitting, since we're playing a game right now."},
