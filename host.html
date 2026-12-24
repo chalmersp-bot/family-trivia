@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Host: Chalmers Family Trivia</title>
-<link rel="stylesheet" href="game.css?v=pics1">
+<link rel="stylesheet" href="game.css?v=rounds5">
 <style>
   .card { max-width:1200px; padding:36px 44px; }
   h1 { font-size:clamp(36px,5.5vw,72px); margin:0 0 12px; }
@@ -74,8 +74,8 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="data.js?v=pics1"></script>
-<script src="common.js?v=pics1"></script>
+<script src="data.js?v=rounds5"></script>
+<script src="common.js?v=rounds5"></script>
 <script>
 const card = document.getElementById("card");
 const BASE = location.origin + location.pathname.replace(/host\.html.*$/, "");
@@ -234,10 +234,10 @@ function render() {
     h = `<img src="cover.jpg" alt="The Chalmers family" class="cover" style="max-width:620px;max-height:42vh">
       <div class="kicker">Merry Christmas, Mom and Dad</div><h1>The Chalmers Family Trivia</h1>
       <div class="star">Starring Mom (Sweet Sally) and Dad (Big Al)</div>
-      <p class="sub">${TOTAL_Q} questions from your kids, in ${GAMES.length} categories. Pick a category to play, in any order. Every story is true. Some are still disputed.<br>Answer on your phone. Faster right answers score more.</p>${nav("Let's go")}`;
+      <p class="sub">${TOTAL_Q} questions from your kids, in ${GAMES.length} rounds. Pick a round to play, in any order. Every story is true. Some are still disputed.<br>Answer on your phone. Faster right answers score more.</p>${nav("Let's go")}`;
   } else if (s.type === "pick") {
     const played = playedRounds(r), left = played.filter(x => !x).length;
-    h = `<div class="kicker">${left === GAMES.length ? "Pick the first round" : left ? `Pick the next round &middot; ${left} left` : "Every round is played"}</div><h2>Choose a category</h2>
+    h = `<div class="kicker">${left === GAMES.length ? "Pick the first round" : left ? `Pick the next round &middot; ${left} left` : "Every round is played"}</div><h2>Choose a round</h2>
       <div class="cats">${GAMES.map((g, gi) => `<button class="cat ${played[gi] ? "done" : ""}" onclick="setStep(ROUND_START[${gi}])">${ROUNDS[gi].pic ? `<img class="cimg" src="${esc(ROUNDS[gi].pic)}" alt="">` : ""}<span class="ctx"><span class="ct">${esc(ROUNDS[gi].title)}</span><span class="cn">${g.length} question${g.length === 1 ? "" : "s"}${played[gi] ? " &middot; Played" : ""}</span></span></button>`).join("")}</div>
       <div class="btns"><button class="ghost" onclick="back()">Back</button>${left === GAMES.length ? "" : left ? `<button class="ghost" onclick="if(confirm('End the game now and show the final results?')) setStep(END_STEP)">End the game</button>` : `<button class="primary" id="main" onclick="setStep(END_STEP)">See the final results</button>`}</div>`;
   } else if (s.type === "round") {

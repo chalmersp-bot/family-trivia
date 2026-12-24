@@ -83,12 +83,10 @@
 <script>
 // opts: list of choices; a = index of correct choice in opts (as written). Options are reordered at build time so the right letter varies.
 const ROUNDS = [
- { title:"Things We Heard Every Day", pic:"img/grandma.jpg", blurb:"Warm up those memories.", qs:[
+ { title:"Life at the Chalmers House", pic:"img/grandma.jpg", blurb:"What we heard every day, what we ate and what we did to the house.", qs:[
   {q:'Finish Mom\'s morning wake-up song: "Wake up, wake up, you sleepy head..."', ans:'"...wake up, wake up, get out of bed!"', note:"Sing it together.", by:"Michelle", accept:["get out of bed", "out of bed"]},
   {link:true, q:"What did the kids do every morning when Mom started singing it?", opts:["Sang along","Pulled the blankets over their heads","Ran to breakfast","Turned up the radio"], a:1, img:"img/wakeup.jpg", by:"Michelle"},
-  {q:"What was Grandma's favorite thing to say to Paul, Kent and Keith?", opts:['"Go outside and play"','"I\'m going to knock your teeth out"','"Wait till your father gets home"','"Eat your vegetables"'], a:1, qimg:"img/grandma.jpg"}
- ]},
- { title:"Kitchen and Table", pic:"img/crickets.jpg", blurb:"Food, fire and the occasional cricket.", qs:[
+  {q:"What was Grandma's favorite thing to say to Paul, Kent and Keith?", opts:['"Go outside and play"','"I\'m going to knock your teeth out"','"Wait till your father gets home"','"Eat your vegetables"'], a:1, qimg:"img/grandma.jpg"},
   {q:"After Thanksgiving dinner, which brother stuffed his pockets with turkey?", opts:["Scott","Larry","Paul","Kent","Keith"], a:1, fixed:true, img:"img/turkeypockets.jpg"},
   {link:true, q:'Where did the turkey carcass supposedly end up "for later"?', opts:["The freezer","Under his bed","The garage","The dog"], a:1, img:"turkey.jpg"},
   {link:true, q:"Official ruling: did the turkey carcass under the bed really happen?", vote:true, pct:true, names:["Yes","No"], ans:"Mom and Dad, the floor is yours.", note:"Still disputed to this day."},
@@ -98,36 +96,28 @@ const ROUNDS = [
   {q:"Larry learned you can make microwave popcorn in a paper lunch bag. What did he use instead?", opts:["A lunch bag","A paper grocery bag","A pillowcase","A garbage bag"], a:1, note:"He liked to eat.", img:"img/popcornbag2.jpg"},
   {link:true, q:"When the bag caught fire, what did Larry do?", opts:["Used the fire extinguisher","Unplugged the microwave and threw it out on the patio","Dumped water on it","Yelled for Mom"], a:1, img:"img/microwave.jpg"},
   {q:"What did Dad keep in the fridge in his closet while we were all drinking powdered milk?", opts:["Real milk","Pies","Chocolate","All of the above"], a:3, fixed:true, img:"img/closetfridge.jpg"},
- ]},
- { title:"Church and Sundays", pic:"img/foodfight.jpg", blurb:"Reverence not guaranteed.", qs:[
-  {q:"Kent skipped school and said he slept where?", opts:["The barn","A little room upstairs at the church","A friend's car","The library"], a:1},
-  {link:true, q:"How did Kent claim he got through the locked door?", opts:["Snuck in through a window","Kicked the bottom of the door so it would open","The door was unlocked","A hatch in the roof"], a:1, fixed:true, img:"img/kentdoor.jpg"},
-  {link:true, q:"When Dad made him go to the church and prove it, how many times did the kick work?", ans:"Zero. He kicked it over and over.", accept:["zero", "0", "none", "never", "not once", "no times"]},
-  {q:"What was our family's name for Sunday afternoon activities?", opts:["The Den","The Pit","Family Hour","The Huddle"], a:1},
-  {link:true, q:"What usually happened in the Pit?", opts:["Board games","Wrestling","Scripture study","Naps"], a:1, img:"img/pit.jpg"},
-  {q:'At a youth activity spaghetti dinner with everyone\'s hands tied together, boy, girl, boy, girl, which brother yelled "Food fight!"?', opts:["Scott","Larry","Paul","Kent","Keith"], a:4, fixed:true, qimg:"img/foodfight.jpg"},
-  {link:true, q:"What ended up all over the church walls?", opts:["Jell-O","Spaghetti","Mashed potatoes","Whipped cream"], a:1}
- ]},
- { title:"Lost and Found", pic:"img/waterpark.jpg", blurb:"Headcount, anyone?", qs:[
-  {q:'Leaving a water park, we heard a child screaming and Mom said, "That poor child\'s parents." Who was it?', opts:["Lynette","Keith","Kent","Paul"], a:2, fixed:true, note:"Left behind at the water park and chasing after us.", img:"img/waterpark.jpg"},
-  {q:"On a camping trip in Nauvoo, who disappeared in the middle of the night and needed a search party?", opts:["Scott","Larry","Kim","Paul","Lynette"], a:2, fixed:true, img:"img/nauvoo.jpg"},
-  {link:true, q:"When the search party found Kimberly, what was she doing?", opts:["Sleeping in the car","Hanging out with boys","Lost in the woods","At the camp store"], a:1}
- ]},
- { title:"The House Took a Beating", pic:"img/doors.jpg", blurb:"Mom and Dad, we're sorry about the house.", qs:[
   {q:"Two brothers were fighting and Dad broke it up. What did one of them cut his head on?", opts:["The doorknob","The bolt lock","The coffee table","The stair railing"], a:1},
   {q:"One brother hid behind a door. What did the other brother use to poke holes through it?", opts:["His fists","A broom handle","A baseball bat","A hockey stick"], a:1, img:"img/broom.jpg"},
   {q:"Scott was so upset about one chore that he punched through a window. Which chore?", opts:["Doing the dishes","Mowing the lawn","Cleaning his room","Weeding the garden"], a:1, note:"He cut his arm.", img:"img/mower.jpg"},
   {q:"The brothers were locked in their room (lock on the outside, so the older kids could babysit). Which neighbor climbed onto the patio roof and stuck his face in the window?", ans:"Mickey", qimg:"img/doors.jpg", accept:["mickey", "mikey", "micky"]},
   {link:true, q:"How was Mickey's face painted when he yelled at us to shut up?", opts:["Like a clown","Like the devil","Like a zombie","Camo face paint"], a:1}
  ]},
- { title:"Poor Paul", pic:"img/pool2.jpg", blurb:"The brothers' favorite target.", qs:[
+ { title:"Saints and Sinners", pic:"img/foodfight.jpg", blurb:"Sundays, lost kids, poor Paul and grown-ups who should have known better.", qs:[
+  {q:"Kent skipped school and said he slept where?", opts:["The barn","A little room upstairs at the church","A friend's car","The library"], a:1},
+  {link:true, q:"How did Kent claim he got through the locked door?", opts:["Snuck in through a window","Kicked the bottom of the door so it would open","The door was unlocked","A hatch in the roof"], a:1, fixed:true, img:"img/kentdoor.jpg"},
+  {link:true, q:"When Dad made him go to the church and prove it, how many times did the kick work?", ans:"Zero. He kicked it over and over.", accept:["zero", "0", "none", "never", "not once", "no times"]},
+  {q:"What was our family's name for Sunday afternoon activities?", opts:["The Den","The Pit","Family Hour","The Huddle"], a:1},
+  {link:true, q:"What usually happened in the Pit?", opts:["Board games","Wrestling","Scripture study","Naps"], a:1, img:"img/pit.jpg"},
+  {q:'At a youth activity spaghetti dinner with everyone\'s hands tied together, boy, girl, boy, girl, which brother yelled "Food fight!"?', opts:["Scott","Larry","Paul","Kent","Keith"], a:4, fixed:true, qimg:"img/foodfight.jpg"},
+  {link:true, q:"What ended up all over the church walls?", opts:["Jell-O","Spaghetti","Mashed potatoes","Whipped cream"], a:1},
+  {q:'Leaving a water park, we heard a child screaming and Mom said, "That poor child\'s parents." Who was it?', opts:["Lynette","Keith","Kent","Paul"], a:2, fixed:true, note:"Left behind at the water park and chasing after us.", img:"img/waterpark.jpg"},
+  {q:"On a camping trip in Nauvoo, who disappeared in the middle of the night and needed a search party?", opts:["Scott","Larry","Kim","Paul","Lynette"], a:2, fixed:true, img:"img/nauvoo.jpg"},
+  {link:true, q:"When the search party found Kimberly, what was she doing?", opts:["Sleeping in the car","Hanging out with boys","Lost in the woods","At the camp store"], a:1},
   {q:"Playing hide and go seek, where was Paul hiding when Mom and Dad came home?", ans:"Hanging off the balcony.", accept:["balcony"], img:"img/balcony.jpg"},
   {q:"The brothers dug a pool in the backyard. Who got drafted to test it first?", opts:["Lynette","Keith","Kent","Paul"], a:3, fixed:true, img:"img/pool2.jpg"},
   {q:"The brothers tied Paul upside down in his underwear to what?", opts:["The basketball hoop","The mailbox","The swing set","The clothesline"], a:1, img:["img/mailbox2.jpg", "img/mailbox.jpg"]},
   {q:"During a family game night, what secret got spilled to Mom and Dad about Paul?", opts:["A speeding ticket","A tattoo","A secret engagement","A wrecked car"], a:1, note:"Fitting, since we're playing a game right now."},
-  {link:true, q:"Which sibling spilled it?", opts:["Jenni","Becky","Michelle","Kim","Kent"], a:1, fixed:true}
- ]},
- { title:"Grown-Up Mischief", pic:"img/dad.jpg", blurb:"We didn't all grow out of it.", qs:[
+  {link:true, q:"Which sibling spilled it?", opts:["Jenni","Becky","Michelle","Kim","Kent"], a:1, fixed:true},
   {q:"After Paul got kicked out of Rick's, what was his first plan for his couch?", opts:["Sell it","Soak it in gas and push it into an intersection","Leave it on the curb","Donate it"], a:1},
   {link:true, q:"The brothers talked him out of that. What did they do instead?", opts:["Set it on fire on top of a snow pile","Took it to the dump","Moved it into Mom and Dad's basement","Sank it in a pond"], a:0},
   {link:true, q:"Who showed up?", opts:["The president of Rick's College","All the police in town","All the fire trucks in town","All of the above"], a:3, fixed:true, img:"img/couchfire.jpg"}
@@ -176,29 +166,25 @@ const ROUNDS = [
     {q:"Which two sisters got in a fight about music, including one jumping on the other's back?", sub:"Pick two. You need both for the points.", opts:["Michelle","Becky","Jenni","Kim","Lynette"], a:[0,1], fixed:true, img:"img/musicfight.jpg", by:"Larry"},
     {q:"Which two brothers pulled over the car and got in a fist fight in front of it on the side of the road?", sub:"Pick two. You need both for the points.", opts:["Scott","Larry","Paul","Kent","Keith"], a:[0,1], fixed:true, by:"Kent"},
     {q:"What was the favorite activity on Sunday drives with the kids in West Bountiful?", opts:["Going to Dairy Queen","Getting pizza from Little Caesars","Seeing how much air we could get over the railroad tracks","All of the above"], a:3, fixed:true, note:"Sunday best.", img:"img/tracks.jpg", by:"Lynette"},
-    {q:"In West Bountiful, who forgot to put the little car in park, so it rolled out of our driveway and into the Devores' fence?", vote:true, pct:true, names:["Michelle","Becky","Jenni","Kim","Lynette"], ans:"Who's ready to confess?", note:"Michelle chased it and tried to jump in but couldn't. It stopped when it hit the Devores' fence and broke a sprinkler, which went off. Going over to apologize was humiliating, but he was so kind.", qimg:"img/runawaycar.jpg", by:"Michelle"},
+    {q:"In West Bountiful, who forgot to put the little car in park, so it rolled out of our driveway and into the Devores' fence?", vote:true, pct:true, names:["Michelle","Becky","Jenni","Kim","Lynette"], ans:"Who's ready to confess?", note:"Michelle chased it and tried to jump in but couldn't. It stopped when it hit the Devores' fence and broke a sprinkler, which went off. Going over to apologize was humiliating, but he was so kind.", qimg:"img/runawaycar.jpg", by:"Michelle"}
  ]},
- { title:"Most Likely To", pic:"img/mom.jpg", blurb:"On the count of three, everyone points. Mom and Dad break ties.", vote:true, qs:[
-  {q:"Which sibling is most likely to remember your birthday?", pct:true, names:["Michelle","Becky","Jenni","Scott","Larry","Kim","Lynette","Paul","Kent","Keith"]},
-  {q:"If you're in jail, which sibling (not your spouse) is your one call?", pct:true, names:["Michelle","Becky","Jenni","Scott","Larry","Kim","Lynette","Paul","Kent","Keith"]},
-  {q:"Which sibling is most likely to show up late to family dinner?", pct:true, names:["Michelle","Becky","Jenni","Scott","Larry","Kim","Lynette","Paul","Kent","Keith"]},
-  {q:"Which sibling would Mom call first with family news?", pct:true, names:["Michelle","Becky","Jenni","Scott","Larry","Kim","Lynette","Paul","Kent","Keith"]},
-  {q:"Which sibling is most likely to start a food fight at a church activity?", pct:true, names:["Michelle","Becky","Jenni","Scott","Larry","Kim","Lynette","Paul","Kent","Keith"]},
-  {q:"Which sibling would survive longest on a deserted island?", pct:true, names:["Michelle","Becky","Jenni","Scott","Larry","Kim","Lynette","Paul","Kent","Keith"]},
-  {q:"Which sibling still has the most childhood stuff at Mom and Dad's house?", pct:true, names:["Michelle","Becky","Jenni","Scott","Larry","Kim","Lynette","Paul","Kent","Keith"]},
-  {q:"Which sibling is most likely to give the longest talk in sacrament meeting?", pct:true, names:["Michelle","Becky","Jenni","Scott","Larry","Kim","Lynette","Paul","Kent","Keith"]},
-    {q:"Who is Mom's favorite child?", pct:true, names:["Michelle","Becky","Jenni","Scott","Larry","Kim","Lynette","Paul","Kent","Keith"], ans:"Mom, the floor is yours."}
- ]},
- { title:"How Well Do You Know Your Family?", pic:"img/momdad.jpg", blurb:"Mom and Dad's wedding, the grandkids and the great-grandkids.", qs:[
+ { title:"The Grand Finale", pic:"img/momdad.jpg", blurb:"Most likely to, how well you really know this family, and the final question.", qs:[
+  {vote:true, q:"Which sibling is most likely to remember your birthday?", pct:true, names:["Michelle","Becky","Jenni","Scott","Larry","Kim","Lynette","Paul","Kent","Keith"]},
+  {vote:true, q:"If you're in jail, which sibling (not your spouse) is your one call?", pct:true, names:["Michelle","Becky","Jenni","Scott","Larry","Kim","Lynette","Paul","Kent","Keith"]},
+  {vote:true, q:"Which sibling is most likely to show up late to family dinner?", pct:true, names:["Michelle","Becky","Jenni","Scott","Larry","Kim","Lynette","Paul","Kent","Keith"]},
+  {vote:true, q:"Which sibling would Mom call first with family news?", pct:true, names:["Michelle","Becky","Jenni","Scott","Larry","Kim","Lynette","Paul","Kent","Keith"]},
+  {vote:true, q:"Which sibling is most likely to start a food fight at a church activity?", pct:true, names:["Michelle","Becky","Jenni","Scott","Larry","Kim","Lynette","Paul","Kent","Keith"]},
+  {vote:true, q:"Which sibling would survive longest on a deserted island?", pct:true, names:["Michelle","Becky","Jenni","Scott","Larry","Kim","Lynette","Paul","Kent","Keith"]},
+  {vote:true, q:"Which sibling still has the most childhood stuff at Mom and Dad's house?", pct:true, names:["Michelle","Becky","Jenni","Scott","Larry","Kim","Lynette","Paul","Kent","Keith"]},
+  {vote:true, q:"Which sibling is most likely to give the longest talk in sacrament meeting?", pct:true, names:["Michelle","Becky","Jenni","Scott","Larry","Kim","Lynette","Paul","Kent","Keith"]},
+    {last:true, vote:true, q:"Who is Mom's favorite child?", pct:true, names:["Michelle","Becky","Jenni","Scott","Larry","Kim","Lynette","Paul","Kent","Keith"], ans:"Mom, the floor is yours."},
     {q:"What date did Mom and Dad get married?", opts:["May 31, 1969","June 14, 1969","May 31, 1968","August 22, 1969"], a:0},
     {link:true, q:"How many years have Mom and Dad been married?", opts:["52","55","57","60"], a:2, fixed:true, note:"Married May 31, 1969. They hit 57 years this May."},
     {q:"How many grandkids are there, not counting great-grandkids and including significant others?", ans:"54", accept:["54", "fifty four"]},
     {link:true, q:"Name all of them!", sub:"Use dictation on your phone, you boomer!", roll:["Tanner", "Emily|emilie", "Bre|bree|brie", "Nathan|nate|nathaniel", "Haley|hailey|hayley", "Ken|kenny", "Katie|katy|kate", "Rick|ricky", "Micah", "Brickley", "Julia", "Paige", "Carter", "Ellie", "Natalie", "Ashton", "Tighe", "Vance", "Jocelyn", "Ryan", "Haden|hayden|hadin", "Taylor", "Addie|addy", "Woodie|woody", "Jaxon|jackson|jaxson", "Megan|meghan", "Ty", "Cierra|sierra|ciera", "Weston", "Matt|matthew", "Brittnee|brittney|britney|brittany", "Bj", "Olivia", "Sammie|sammy|sami", "Payton|peyton", "Kylie", "Lauren", "Bailey", "Cole", "Kade|cade", "Jaxon|jackson|jaxson", "Kaylee (Kay)|kay|kaley|kailey|kayley|kaylie", "Hannah|hanna", "Albreicht|albrecht|albright", "Madeline|madelyn|madeleine|maddie", "Katarina|katrina|catarina", "Dietrict|dietrich|dieter", "Adela", "Ava", "Andi|andy", "Jayde|jade", "Blake", "Max", "Royce"], ans:"Tanner, Emily, Bre, Nathan, Haley, Ken, Katie, Rick, Micah, Brickley, Julia, Paige, Carter, Ellie, Natalie, Ashton, Tighe, Vance, Jocelyn, Ryan, Haden, Taylor, Addie, Woodie, Jaxon, Megan, Ty, Cierra, Weston, Matt, Brittnee, Bj, Olivia, Sammie, Payton, Kylie, Lauren, Bailey, Cole, Kade, Jaxon, Kaylee (Kay), Hannah, Albreicht, Madeline, Katarina, Dietrict, Adela, Ava, Andi, Jayde, Blake, Max, Royce"},
     {link:true, q:"How many great-grandkids are there?", ans:"13", accept:["13", "thirteen"]},
-    {link:true, q:"Name them all!", sub:"Use dictation on your phone, you boomer!", roll:["Carson", "Nolan", "Hudson", "Kendall|kendal", "Emery|emory", "Sadie|sady", "Hewitt|hewit", "Haley|hailey|hayley", "Ruby", "Bailey|baily", "Oakley", "Melody", "Hailey|haley|hayley"], ans:"Carson, Nolan, Hudson, Kendall, Emery, Sadie, Hewitt, Haley, Ruby, Bailey, Oakley, Melody, Hailey"}
- ]},
- { title:"Final Question", pic:"cover.jpg", blurb:"For all the marbles.", qs:[
-  {q:"Which grandkids wrote a school paper about these family stories and got accused of making them up?", ans:"Jenni's kids", note:"Everything in tonight's game is true.", accept:["jenni", "jenny", "jennis", "jennys"]}
+    {link:true, q:"Name them all!", sub:"Use dictation on your phone, you boomer!", roll:["Carson", "Nolan", "Hudson", "Kendall|kendal", "Emery|emory", "Sadie|sady", "Hewitt|hewit", "Haley|hailey|hayley", "Ruby", "Bailey|baily", "Oakley", "Melody", "Hailey|haley|hayley"], ans:"Carson, Nolan, Hudson, Kendall, Emery, Sadie, Hewitt, Haley, Ruby, Bailey, Oakley, Melody, Hailey"},
+  {last:true, q:"Which grandkids wrote a school paper about these family stories and got accused of making them up?", ans:"Jenni's kids", note:"Everything in tonight's game is true.", accept:["jenni", "jenny", "jennis", "jennys"]}
  ]}
 ];
 
@@ -224,8 +210,9 @@ function buildSolo() {
   GAMES = ROUNDS.map((r, ri) => {
     const blocks = [];
     r.qs.forEach(q => { const x = {r, ri, q}; if (q.link && blocks.length) blocks[blocks.length - 1].push(x); else blocks.push([x]); });
-    for (let a = blocks.length - 1; a > 0; a--) { const b = Math.floor(Math.random() * (a + 1)); [blocks[a], blocks[b]] = [blocks[b], blocks[a]]; }
-    return blocks.flat();
+    const tail = blocks.filter(b => b[0].q.last), body = blocks.filter(b => !b[0].q.last);  // last: stays at the end, in order
+    for (let a = body.length - 1; a > 0; a--) { const b = Math.floor(Math.random() * (a + 1)); [body[a], body[b]] = [body[b], body[a]]; }
+    return body.concat(tail).flat();
   });
   slides = [{type:"title"}, {type:"pick"}]; ROUND_START = [];
   let qn = 0;
@@ -312,11 +299,11 @@ function render(){
   let h = "";
   if (s.type === "title") {
     h = `<img src="cover.jpg" alt="The Chalmers family" style="max-width:100%;max-height:45vh;width:auto;height:auto;border-radius:12px;margin:0 auto 18px;display:block"><div class="round">Merry Christmas, Mom and Dad</div><h1>The Chalmers Family Trivia</h1><div class="star">Starring Mom (Sweet Sally) and Dad (Big Al)</div>
-      <p class="sub">${TOTAL} questions from your kids, in ${GAMES.length} categories. Pick a category to play, in any order. Every story is true. Some are still disputed.</p>
+      <p class="sub">${TOTAL} questions from your kids, in ${GAMES.length} rounds. Pick a round to play, in any order. Every story is true. Some are still disputed.</p>
       <div class="btns"><button class="primary" onclick="go(1)">Start</button></div>`;
   } else if (s.type === "pick") {
     const left = GAMES.filter((g, gi) => !playedSolo.has(gi)).length;
-    h = `<div class="round">${left === GAMES.length ? "Pick the first round" : left ? `Pick the next round · ${left} left` : "Every round is played"}</div><h2>Choose a category</h2>
+    h = `<div class="round">${left === GAMES.length ? "Pick the first round" : left ? `Pick the next round · ${left} left` : "Every round is played"}</div><h2>Choose a round</h2>
       <div class="cats">${GAMES.map((g, gi) => `<button class="cat${playedSolo.has(gi) ? " done" : ""}" onclick="i = ROUND_START[${gi}]; render()">${ROUNDS[gi].pic ? `<img class="cimg" src="${esc(ROUNDS[gi].pic)}" alt="">` : ""}<span class="ctx"><span class="ct">${esc(ROUNDS[gi].title)}</span><span class="cn">${g.length} question${g.length === 1 ? "" : "s"}${playedSolo.has(gi) ? " · Played" : ""}</span></span></button>`).join("")}</div>
       <div class="btns"><button class="ghost" onclick="go(-1)">Back</button>${left === GAMES.length ? "" : left ? `<button class="ghost" onclick="i = END_STEP; render()">End the game</button>` : `<button class="primary" onclick="i = END_STEP; render()">See the final results</button>`}</div>`;
   } else if (s.type === "round") {
