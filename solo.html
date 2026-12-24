@@ -40,6 +40,8 @@
   .note { font-size: clamp(15px, 2vw, 21px); color:var(--muted); font-style:italic; margin-top:6px; }
   .tag { font-family:Helvetica,Arial,sans-serif; font-size:14px; color:var(--muted); margin-top:4px; }
   .btns { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+  .momrow { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:10px 0 4px; }
+  .momrow button { font-size:16px; padding:8px 16px; }
   .cats { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px; margin:6px 0 18px; }
   .cat { display:flex; flex-direction:column; align-items:flex-start; gap:3px; text-align:left; border-radius:12px; padding:14px 16px; background:var(--accent); color:#fff; font-size:18px; }
   .cat .ct { font-weight:800; line-height:1.2; }
@@ -154,14 +156,14 @@ const ROUNDS = [
  ]},
  { title:"Pure Chalmers Chaos", blurb:"Every picture tells a story.", qs:[
     {q:"What science experiment was done on these glasses?", opts:["Frozen in the freezer","Put in the microwave","Run through the dishwasher","Left on the dashboard in the sun"], a:1, note:"Don't try this at home.", qimg:"img/glasses.jpg", img:"img/glasses_answer.jpg", by:"Scott"},
-    {q:"Which grandkid looks best in glasses?", vote:true, pct:true, names:["A","B","C","D"], qimg:"img/grandkids_glasses.jpg", by:"Scott"},
-    {q:"Who wears the outfit better, Keith or Kent?", vote:true, pct:true, names:["Keith","Kent"], qimg:"img/outfit.jpg", by:"Scott"},
-    {q:"Who rocked the '70s hairstyle better?", vote:true, pct:true, names:["A","B","C","D","E"], qimg:"img/hair70s.jpg", by:"Scott"},
-    {q:"What was carved into the piano?", opts:["A Superman symbol","A heart","A Z","Keith's initial (K)"], a:2, fixed:true, img:"img/piano.jpg", by:"Scott"},
+    {q:"Which grandkid looks best in glasses?", vote:true, mom:true, pct:true, names:["A","B","C","D"], qimg:"img/grandkids_glasses.jpg", by:"Scott"},
+    {q:"Who wears the outfit better, Keith or Kent?", vote:true, mom:true, pct:true, names:["Keith","Kent"], qimg:"img/outfit.jpg", by:"Scott"},
+    {q:"Who rocked the '70s hairstyle better?", vote:true, mom:true, pct:true, names:["A","B","C","D","E"], qimg:"img/hair70s.jpg", by:"Scott"},
+    {q:"What was carved into the piano?", opts:["A Superman symbol","A heart","Z","Keith's initial (K)"], a:2, fixed:true, img:"img/piano.jpg", by:"Scott"},
     {link:true, q:"Who carved it into the piano?", vote:true, pct:true, names:["Keith","Becky","Larry","Kent","Scott"], confess:true, by:"Scott"},
     {q:"Who drove the van into a tree branch?", opts:["Becky","Scott","Larry","Paul","Jenni"], a:1, fixed:true, img:"img/vantree.jpg", by:"Scott"},
-    {q:"Name That Baby! Who is this?", vote:true, pct:true, names:["Michelle","Becky","Jenni","Scott","Larry","Kim","Lynette","Paul","Kent","Keith"], ans:"Mom, who is it?", note:"Mom has the final word.", qimg:"img/baby1.jpg", by:"Scott"},
-    {link:true, q:"Name That Baby! Who is this one?", vote:true, pct:true, names:["Michelle","Becky","Jenni","Scott","Larry","Kim","Lynette","Paul","Kent","Keith"], ans:"Mom, who is it?", note:"Mom has the final word.", qimg:"img/baby2.jpg", by:"Scott"},
+    {q:"Name That Baby! Who is this?", vote:true, mom:true, pct:true, names:["Michelle","Becky","Jenni","Scott","Larry","Kim","Lynette","Paul","Kent","Keith"], ans:"Mom, who is it?", note:"Mom has the final word.", qimg:"img/baby1.jpg", by:"Scott"},
+    {link:true, q:"Name That Baby! Who is this one?", vote:true, mom:true, pct:true, names:["Michelle","Becky","Jenni","Scott","Larry","Kim","Lynette","Paul","Kent","Keith"], ans:"Mom, who is it?", note:"Mom has the final word.", qimg:"img/baby2.jpg", by:"Scott"},
     {q:"What did the license plate on the Plymouth Voyager say when we lived in California?", ans:"WERELDS", img:"img/plate.jpg", by:"Michelle", accept:["werelds", "were elds"]},
     {q:"What happened to the van the first time we went to church in Florida?", opts:["It got a flat tire","The door fell off","It ran out of gas","It got towed from the parking lot"], a:1, note:"Grand entrance.", img:"img/vandoor.jpg", by:"Lynette"},
     {q:"Why was Kim driving the car at 14?", opts:["Mom and Dad were too tired to drive","She lost a bet","So the older kids could moon people out the windows","Dad was teaching her early"], a:2, note:"Full moon tonight.", img:"img/kimdriving.jpg", by:"Kim"},
@@ -240,7 +242,7 @@ let i = 0, revealed = false;
 const card = document.getElementById("card"), bar = document.getElementById("bar");
 const L = "ABCDE";
 const picks = {};   // slide index -> {k} or {text, ok}
-const score = (gi) => { let r = 0, t = 0; for (const [k, p] of Object.entries(picks)) { if (gi != null && slides[k].gi !== gi) continue; if (p.roll != null || p.memo) continue; t++; if (p.ok) r++; } return {r, t}; };
+const score = (gi) => { let r = 0, t = 0; for (const [k, p] of Object.entries(picks)) { if (gi != null && slides[k].gi !== gi) continue; if (p.roll != null || p.memo) continue; t++; if (p.ok) r++; } for (const [k, m] of Object.entries(moms)) { if (gi != null && slides[k].gi !== gi) continue; if (!votes[k]) continue; t++; if (votes[k] === m) r++; } return {r, t}; };
 function normAns(s) {
   return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .replace(/&/g, " and ").replace(/['\u2019]/g, "").replace(/[^a-z0-9]+/g, " ")
@@ -332,6 +334,10 @@ function render(){
       h += `<div class="answer" id="ans"><b>${esc(q.reveal || "Your memories")}</b><div class="note">Share it out loud. It's saved for the keepsake at the end.</div>${q.by?`<div class="tag">Shared by ${esc(q.by)}</div>`:""}</div>`;
     } else if (q.confess) {
       h += `<div id="ans" class="answer" style="background:none;border:0;padding:0"><div id="cf"></div></div>`;
+    } else if (q.pct && q.mom) {
+      h += `<div class="answer" id="ans"><b>${moms[i] != null ? `Mom picked ${esc(moms[i])}` : "Mom, which one is it?"}</b>
+        <div class="momrow">${q.names.map((n, k) => `<button class="${n === moms[i] ? "primary" : "ghost"}" onclick="momSolo(${k})">${esc(n)}</button>`).join("")}</div>
+        <div class="note">${moms[i] != null ? (votes[i] ? (votes[i] === moms[i] ? "You matched Mom!" : "Not Mom's pick this time.") : "") : "Tap Mom's pick to see who matched."}</div>${q.by?`<div class="tag">Shared by ${esc(q.by)}</div>`:""}</div>`;
     } else if (q.pct) {
       h += `<div class="answer" id="ans">${q.ans?esc(q.ans):"<b>Thanks for voting!</b>"}${q.note?`<div class="note">${esc(q.note)}</div>`:""}${q.by?`<div class="tag">Shared by ${esc(q.by)}</div>`:""}</div>`;
     } else if (q.vote && q.names) {
@@ -353,11 +359,12 @@ function render(){
     h = `<div class="round">That's the game${all.t ? ` · ${all.r} of ${all.t} right overall` : ""}</div><h1>We love you, Mom and Dad.</h1>
       <p class="sub">Thank you for raising ten kids who survived the Pit, the crickets, the couch fire and each other.<br><br>Merry Christmas.</p>
       ${slides.some((x, k) => x.q && x.q.memory && picks[k]) ? `<div class="btns"><button class="primary" onclick="saveMine()">See our memories</button></div><p class="sub" style="font-size:15px;margin-top:-6px">Turns your memories into keepsake pictures to download.</p>` : ""}
-      <div class="btns"><button class="ghost" onclick="for (const k in picks) delete picks[k]; for (const k in votes) delete votes[k]; buildSolo(); i=0; render()">Play again</button></div>`;
+      <div class="btns"><button class="ghost" onclick="for (const k in picks) delete picks[k]; for (const k in votes) delete votes[k]; for (const k in moms) delete moms[k]; buildSolo(); i=0; render()">Play again</button></div>`;
   }
   card.innerHTML = h;
   if (picks[i]) showResult();
   if (votes[i]) showVote();
+  else if (moms[i] != null) reveal();
 }
 function saveMine(){
   const out = {};
@@ -365,6 +372,8 @@ function saveMine(){
   localStorage.setItem("trivia_solo_memories", JSON.stringify(out));
   location.href = "keepsake.html?solo=1";
 }
+const moms = {};   // slide index -> Mom's pick on the votes where Mom makes the call
+function momSolo(k){ moms[i] = slides[i].q.names[k]; render(); }
 function castVote(n){ if (revealed || votes[i]) return; votes[i] = n; render(); }
 function showVote(){
   const r = document.getElementById("res");

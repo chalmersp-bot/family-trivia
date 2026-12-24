@@ -141,7 +141,9 @@ function rollCount(q, text) {
   return n;
 }
 const rollName = e => e.split("|")[0];
-const ROLL_PTS = 25;   // points for each right name on the "Name them all" questions
+const ROLL_PTS = 25;
+// Mom's call on a vote: the host's pick (room.correct), or the choice that already carries points
+function momChoice(room, answers) { return (room && room.correct) || ((answers || []).find(a => a.points > 0) || {}).choice || null; }   // points for each right name on the "Name them all" questions
 // Answer picture(s): img can be one path or a list shown side by side.
 function picsHTML(img, maxh, mt) {
   const a = Array.isArray(img) ? img : [img];

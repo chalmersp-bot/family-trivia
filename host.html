@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Host: Chalmers Family Trivia</title>
-<link rel="stylesheet" href="game.css?v=roll1">
+<link rel="stylesheet" href="game.css?v=mom1">
 <style>
   .card { max-width:1200px; padding:36px 44px; }
   h1 { font-size:clamp(36px,5.5vw,72px); margin:0 0 12px; }
@@ -14,6 +14,8 @@
   .q { font-size:clamp(28px,3.6vw,50px); line-height:1.25; margin:6px 0 24px; }
   .btns { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-top:18px; }
   .btns button { font-size:20px; padding:14px 30px; }
+  .momrow { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin:12px 0 6px; }
+  .momrow button { font-size:20px; padding:10px 22px; }
   .cats { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:12px; margin:8px 0 6px; }
   .cat { display:flex; flex-direction:column; align-items:flex-start; gap:4px; text-align:left; padding:16px 18px; border-radius:12px; background:var(--accent); color:#fff; font-size:20px; }
   .cat .ct { font-weight:800; line-height:1.2; }
@@ -69,8 +71,8 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="data.js?v=roll1"></script>
-<script src="common.js?v=roll1"></script>
+<script src="data.js?v=mom1"></script>
+<script src="common.js?v=mom1"></script>
 <script>
 const card = document.getElementById("card");
 const BASE = location.origin + location.pathname.replace(/host\.html.*$/, "");
@@ -246,7 +248,7 @@ function render() {
     if (s.q.qimg) h += `<img src="${esc(s.q.qimg)}" alt="" style="display:block;max-width:100%;max-height:30vh;border-radius:10px;margin:-6px auto 18px">`;
     if (s.kind === "mc") h += `<div class="opts">${s.q.opts.map((o, k) => `<div class="opt opt${L[k]}" data-k="${k}"><span class="L">${L[k]}</span><span>${esc(o)}</span><span class="cnt" style="display:none"></span><div class="pk"></div></div>`).join("")}</div>`;
     if (s.kind === "open" && r.phase === "question") h += `<p class="sub">${s.q.memory ? "Everyone's memories show here when you reveal them." : s.q.roll ? `Type or say every name on your phone. Nicknames and small typos count. You get ${ROLL_PTS} points for every name you get right.` : "Type your answer on your phone. Everyone's answers show when it's revealed."}</p>`;
-    if (s.kind === "vote" && r.phase === "question") h += `<p class="sub">${s.q.confess ? "Vote " + orList(s.q.names) + " on your phone. Whoever gets the most votes earns 500 points for coming clean." : s.q.names ? (s.q.names.length > 5 ? "Pick a name on your phone. No points, just bragging rights." : s.q.names.some(n => n.length > 12) ? "Pick one on your phone. No points, just bragging rights." : "Vote " + orList(s.q.names) + " on your phone. No points, just bragging rights.") : "Pick a sibling on your phone."}</p>`;
+    if (s.kind === "vote" && r.phase === "question") h += `<p class="sub">${s.q.mom ? "Vote on your phone. Mom makes the call, and everyone who picks what Mom picks gets 500 points." : s.q.confess ? "Vote " + orList(s.q.names) + " on your phone. Whoever gets the most votes earns 500 points for coming clean." : s.q.names ? (s.q.names.length > 5 ? "Pick a name on your phone. No points, just bragging rights." : s.q.names.some(n => n.length > 12) ? "Pick one on your phone. No points, just bragging rights." : "Vote " + orList(s.q.names) + " on your phone. No points, just bragging rights.") : "Pick a sibling on your phone."}</p>`;
     if (r.phase === "question" && s.q.pct) h += `<div id="pctBox"></div>`;
     if (r.phase === "question" && s.kind !== "vote") h += `<div class="plist" id="whoIn" style="justify-content:center;margin:0 0 16px"></div>`;
     h += `<div id="revealBox"></div>`;
@@ -325,6 +327,7 @@ function dynamic() {
       : `<p class="sub">${r.phase === "reveal" ? "No votes came in. Vote out loud on the count of three!" : "Waiting for votes..."}</p>`;
     if (r.phase !== "reveal") { setHTML(document.getElementById("pctBox"), html); return; }
     if (s.q.confess) { const w = confessWinners(st.answers, s.q.names); setHTML(document.getElementById("revealBox"), html + confessHTML(w)); awardConfess(w, s.key); return; }
+    if (s.q.mom) { setHTML(document.getElementById("revealBox"), html + momBox(s)); return; }
     setHTML(document.getElementById("revealBox"), html + (s.q.ans || s.q.note ? answerBox(s) : (s.q.by ? `<div class="tag" style="font-size:18px">Shared by ${esc(s.q.by)}</div>` : ""))); return;
   }
   // Who picked a choice, fastest first
@@ -358,6 +361,20 @@ function dynamic() {
     setHTML(box, answerBox(s) + `<div class="small muted" style="margin:6px 0">${s.q.roll ? `${ROLL_PTS} points for every right name. Tap anyone to take their name points away or give them back.` : s.q.noauto ? "Tap everyone who got it right or close enough to give them 500 points. Tap again to take it back." : "Green answers matched and got 500 points. Tap any answer to give or take back 500 points."}</div><div class="tlist" id="award"></div>`);
     renderAward();
   }
+}
+// Mom's pick: the host taps what Mom says; everyone who voted it gets 500 (tap another to move the points, Clear to take them back)
+function momBox(s) {
+  const pick = momChoice(st.room, st.answers);
+  const who = pick ? st.answers.filter(a => a.choice === pick).map(a => (st.players.find(p => p.id === a.player_id) || {}).name).filter(Boolean) : [];
+  return `<div class="answer" style="text-align:center"><b>${pick ? `Mom picked ${esc(pick)}` : "Mom, which one is it?"}</b>
+    <div class="momrow">${s.q.names.map((n, k) => `<button class="${n === pick ? "primary" : "ghost"}" onclick="momPick(${k})">${esc(n)}</button>`).join("")}${pick ? `<button class="ghost" onclick="momPick(-1)">Clear</button>` : ""}</div>
+    <div class="note">${pick ? (who.length ? `${who.map(esc).join(", ")} ${who.length === 1 ? "gets" : "get"} 500 points.` : "Nobody voted for that one.") : "Tap Mom's pick. Everyone who voted for it gets 500 points."}</div>${s.q.by ? `<div class="tag">Shared by ${esc(s.q.by)}</div>` : ""}</div>`;
+}
+async function momPick(k) {
+  const s = slide(); if (busy || !s.q || !s.q.mom) return;
+  busy = true;
+  await call("trivia_mom_pick", { p_q_key: s.key, p_choice: k < 0 ? null : s.q.names[k] });
+  busy = false; refresh();
 }
 function renderAward() {
   const el = document.getElementById("award"); if (!el) return;

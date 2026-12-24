@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chalmers Family Trivia</title>
-<link rel="stylesheet" href="game.css?v=roll1">
+<link rel="stylesheet" href="game.css?v=mom1">
 <style>
   .wrap { justify-content:flex-start; padding:16px 14px 28px; }
   .card { max-width:560px; padding:24px 18px; }
@@ -74,9 +74,9 @@
   <div class="links" id="links" style="display:none"><a href="./">Back to the start page</a></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="data.js?v=roll1"></script>
-<script src="common.js?v=roll1"></script>
-<script src="face.js?v=roll1"></script>
+<script src="data.js?v=mom1"></script>
+<script src="common.js?v=mom1"></script>
+<script src="face.js?v=mom1"></script>
 <script>
 const card = document.getElementById("card"), topBar = document.getElementById("top");
 let me = JSON.parse(localStorage.getItem("trivia_player") || "null");
@@ -256,7 +256,7 @@ function render() {
   const rk = ranked(st.players).find(p => p.id === me.id);
   topBar.innerHTML = `<span>${esc(me.name)} &middot; Room ${esc(me.code)}</span><span>${fmt(my.score)} pts${rk && st.players.length > 1 && r.phase !== "lobby" ? " &middot; " + ord(rk.rank) : ""}</span>`;
   const live = r.phase === "reveal" || r.phase === "leaderboard" || r.phase === "end" || r.phase === "lobby";
-  const key = r.phase + ":" + r.step + ":" + (mine() ? "a" : "") + (r.phase === "lobby" ? ":" + st.players.map(p => p.id.slice(0, 4) + (p.avatar_v || 0)).join(",") : "") + ":" + sel.join("") + (live ? ":" + st.players.map(p => p.score).join(",") + ":" + st.answers.length + ":" + JSON.stringify(st.answers.map(a => a.points)) : "");
+  const key = r.phase + ":" + r.step + ":" + (r.correct || "") + ":" + (mine() ? "a" : "") + (r.phase === "lobby" ? ":" + st.players.map(p => p.id.slice(0, 4) + (p.avatar_v || 0)).join(",") : "") + ":" + sel.join("") + (live ? ":" + st.players.map(p => p.score).join(",") + ":" + st.answers.length + ":" + JSON.stringify(st.answers.map(a => a.points)) : "");
   if (key === viewKey) return;
   viewKey = key;
   let h = "";
@@ -292,6 +292,7 @@ function render() {
       } else if (s.kind === "vote") {
         const names = s.q.names || (r.names && r.names.length ? r.names : DEFAULT_NAMES);
         h += `<div class="choices names">${names.map(n => `<button class="choice ${a ? (a.choice === n ? "picked" : "dim") : ""}" data-c="${esc(n)}" ${a ? "disabled" : ""} onclick="pick(this.dataset.c)">${esc(n)}</button>`).join("")}</div>`;
+        if (s.q.mom) h += `<p class="sub" style="margin-top:8px">Mom makes the call. Pick what Mom picks for 500 points.</p>`;
       } else {
         h += a
           ? `<div class="answer"><b>Your answer:</b> ${esc(a.choice)}</div>`
@@ -309,7 +310,10 @@ function render() {
       if (s.q.pct) {
         const rows = pctRows(st.answers, s.q.names);
         h += rows.length && rows[0].total ? `<div class="lb">${rows.map(x => `<div class="${a && a.choice === x.n ? "mine" : ""}"><span>${esc(x.n)}</span><span>${x.p}%</span></div>`).join("")}</div>` : `<p class="sub">No votes came in.</p>`;
-        if (s.q.confess) h += confessHTML(confessWinners(st.answers, s.q.names));
+        const mp = s.q.mom ? momChoice(r, st.answers) : null;
+        if (s.q.mom && mp) h += `<div class="answer">Mom picked <b>${esc(mp)}</b></div>` + (a ? `<div class="result ${a.choice === mp ? "good" : "bad"}">${a.choice === mp ? "You matched Mom! +500" : "Not Mom's pick"}</div>` : "");
+        else if (s.q.mom) h += `<div class="answer">Waiting for Mom's pick...</div>`;
+        else if (s.q.confess) h += confessHTML(confessWinners(st.answers, s.q.names));
         else if (s.q.ans || s.q.note) h += `<div class="answer">${esc(s.q.ans || "")}${s.q.note ? `<div class="note">${esc(s.q.note)}</div>` : ""}</div>`;
       } else if (s.kind === "vote") {
         const t = Object.entries(tally(st.answers)).sort((x, y) => y[1] - x[1]);
