@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Host: Chalmers Family Trivia</title>
-<link rel="stylesheet" href="game.css?v=wed1">
+<link rel="stylesheet" href="game.css?v=cat1">
 <style>
   .card { max-width:1200px; padding:36px 44px; }
   h1 { font-size:clamp(36px,5.5vw,72px); margin:0 0 12px; }
@@ -14,6 +14,11 @@
   .q { font-size:clamp(28px,3.6vw,50px); line-height:1.25; margin:6px 0 24px; }
   .btns { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-top:18px; }
   .btns button { font-size:20px; padding:14px 30px; }
+  .cats { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:12px; margin:8px 0 6px; }
+  .cat { display:flex; flex-direction:column; align-items:flex-start; gap:4px; text-align:left; padding:16px 18px; border-radius:12px; background:var(--accent); color:#fff; font-size:20px; }
+  .cat .ct { font-weight:800; line-height:1.2; }
+  .cat .cn { font-size:15px; opacity:.85; }
+  .cat.done { background:#e9e6df; color:var(--ink); }
   .lobby { display:grid; grid-template-columns: 1.2fr 1fr; gap:28px; text-align:left; align-items:start; }
   .code { font-family:Helvetica,Arial,sans-serif; font-size:clamp(64px,10vw,140px); font-weight:800; letter-spacing:.12em; color:var(--accent); line-height:1; margin:6px 0 10px; }
   .url { font-family:Helvetica,Arial,sans-serif; font-size:clamp(18px,2vw,28px); }
@@ -64,8 +69,8 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="data.js?v=wed1"></script>
-<script src="common.js?v=wed1"></script>
+<script src="data.js?v=cat1"></script>
+<script src="common.js?v=cat1"></script>
 <script>
 const card = document.getElementById("card");
 const BASE = location.origin + location.pathname.replace(/host\.html.*$/, "");
@@ -122,7 +127,7 @@ async function setStep(n) {
   if (busy) return; n = Math.max(0, Math.min(SLIDES.length - 1, n));
   busy = true;
   const s = SLIDES[n];
-  const phase = s.type === "q" ? "question" : (s.type === "board" ? "leaderboard" : s.type);
+  const phase = s.type === "q" ? "question" : (s.type === "board" ? "leaderboard" : s.type === "pick" ? "round" : s.type);
   awarded = {};
   await call("trivia_set_state", { p_phase: phase, p_step: n, p_q_key: s.type === "q" ? s.key : null, p_duration: s.type === "q" ? (DUR[s.kind] || null) : null });
   busy = false; refresh();
@@ -146,7 +151,8 @@ async function reveal() {
   busy = false; refresh();
 }
 async function back() {
-  const n = st.room.step - 1; if (n < 0 || busy) return;
+  const cur = SLIDES[st.room.step] || {};
+  const n = (cur.type === "round" || cur.type === "end") ? PICK : st.room.step - 1; if (n < 0 || busy) return;
   const s = SLIDES[n];
   if (s.type === "q") {   // step back to a question already played: show its answer, no re-scoring
     busy = true;
@@ -159,6 +165,9 @@ function next() {
   if (!st.room) return;
   if (st.room.phase === "lobby") return setStep(0);
   if (st.room.phase === "question") return reveal();
+  const s = slide();
+  if (s.type === "pick") { const p = playedRounds(st.room), g = p.indexOf(false); return setStep(g < 0 ? END_STEP : ROUND_START[g]); }
+  if (s.type === "board") return setStep(playedRounds(st.room).every(Boolean) ? END_STEP : PICK);
   setStep(st.room.step + 1);
 }
 async function toggleAward(pid) {
@@ -214,12 +223,17 @@ function render() {
     h = `<img src="cover.jpg" alt="The Chalmers family" class="cover" style="max-width:620px;max-height:42vh">
       <div class="kicker">Merry Christmas, Mom and Dad</div><h1>The Chalmers Family Trivia</h1>
       <div class="star">Starring Mom (Sweet Sally) and Dad (Big Al)</div>
-      <p class="sub">${TOTAL_Q} questions from your kids, in ${GAMES.length} rounds of about ${ROUND_SIZE}. Every story is true. Some are still disputed.<br>Answer on your phone. Faster right answers score more.</p>${nav("Let's go")}`;
+      <p class="sub">${TOTAL_Q} questions from your kids, in ${GAMES.length} categories. Pick a category to play, in any order. Every story is true. Some are still disputed.<br>Answer on your phone. Faster right answers score more.</p>${nav("Let's go")}`;
+  } else if (s.type === "pick") {
+    const played = playedRounds(r), left = played.filter(x => !x).length;
+    h = `<div class="kicker">${left === GAMES.length ? "Pick the first round" : left ? `Pick the next round &middot; ${left} left` : "Every round is played"}</div><h2>Choose a category</h2>
+      <div class="cats">${GAMES.map((g, gi) => `<button class="cat ${played[gi] ? "done" : ""}" onclick="setStep(ROUND_START[${gi}])"><span class="ct">${esc(ROUNDS[gi].title)}</span><span class="cn">${g.length} question${g.length === 1 ? "" : "s"}${played[gi] ? " &middot; Played" : ""}</span></button>`).join("")}</div>
+      <div class="btns"><button class="ghost" onclick="back()">Back</button>${left < GAMES.length ? `<button class="ghost" onclick="if(confirm('End the game now and show the final results?')) setStep(END_STEP)">End the game</button>` : ""}</div>`;
   } else if (s.type === "round") {
     const how = s.r.vote ? "Vote on your phone. Results show on the TV. No points this round, just bragging rights." : "";
-    h = `<div class="kicker">${s.first ? `Round ${s.gi + 1} of ${GAMES.length} &middot; ${GAMES[s.gi].length} questions` : "Next up"}</div><h2>${esc(s.r.title)}</h2><p class="sub">${esc(s.r.blurb)}${how ? "<br>" + how : ""}</p>${nav(s.first ? `Start round ${s.gi + 1}` : "Let's go")}`;
+    h = `<div class="kicker">${playedRounds(r)[s.gi] ? "Played already &middot; " : ""}${GAMES[s.gi].length} question${GAMES[s.gi].length === 1 ? "" : "s"}</div><h2>${esc(s.r.title)}</h2><p class="sub">${esc(s.r.blurb)}${how ? "<br>" + how : ""}</p><div class="btns"><button class="ghost" onclick="back()">Pick a different round</button><button class="primary" id="main" onclick="next()">Start this round</button></div>`;
   } else if (s.type === "q") {
-    h = `<div class="status"><span>Round ${s.gi + 1} &middot; ${esc(s.r.title)} &middot; Question ${s.gn} of ${s.gsize}</span><span id="answered"></span><span class="timer" id="timer"></span></div>
+    h = `<div class="status"><span>${esc(s.r.title)} &middot; Question ${s.gn} of ${s.gsize}</span><span id="answered"></span><span class="timer" id="timer"></span></div>
       <p class="q">${esc(s.q.q)}</p>`;
     if (s.q.list) h += `<div class="plist" style="justify-content:center;margin:-8px 0 20px">${s.q.list.map(n => `<span class="chip">${esc(n)}</span>`).join("")}</div>`;
     if (s.q.sub) h += `<p class="sub" style="margin-top:-10px">${esc(s.q.sub)}</p>`;
@@ -237,10 +251,10 @@ function render() {
     const pts = roundPoints(code, s, () => { if (viewKey === st.room.phase + ":" + st.room.step) { viewKey = null; render(); } });
     const all = ranked(st.players);
     const scored = pts && Object.values(pts).some(v => v > 0);
-    h = `<div class="kicker">End of round ${s.gi + 1} of ${GAMES.length}</div><h2>${!pts ? "Adding up the round..." : scored ? `Round ${s.gi + 1} winner` : "No points this round"}</h2>
+    h = `<div class="kicker">End of ${esc(ROUNDS[s.gi].title)}</div><h2>${!pts ? "Adding up the round..." : scored ? "Round winner" : "No points this round"}</h2>
       ${scored ? podium(roundRanked(st.players, pts), true) : ""}
       <div class="kicker" style="margin:12px 0 8px">Overall standings</div>${overall(all)}
-      <div class="btns"><button class="ghost" onclick="back()">Back</button>${s.last ? `<button class="primary" id="main" onclick="next()">See the final results</button>` : `<button class="ghost" onclick="if(confirm('End the game now and show the final results?')) setStep(SLIDES.length - 1)">End the game</button><button class="primary" id="main" onclick="next()">Start round ${s.gi + 2}</button>`}</div>`;
+      <div class="btns"><button class="ghost" onclick="back()">Back</button>${playedRounds(r).every(Boolean) ? `<button class="primary" id="main" onclick="next()">See the final results</button>` : `<button class="ghost" onclick="if(confirm('End the game now and show the final results?')) setStep(END_STEP)">End the game</button><button class="primary" id="main" onclick="next()">Pick the next round</button>`}</div>`;
   } else if (s.type === "end") {
     const top = ranked(st.players);
     h = `<div class="kicker">That's the game &middot; Overall winner</div><h1>We love you, Mom and Dad.</h1>

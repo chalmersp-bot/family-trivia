@@ -40,6 +40,11 @@
   .note { font-size: clamp(15px, 2vw, 21px); color:var(--muted); font-style:italic; margin-top:6px; }
   .tag { font-family:Helvetica,Arial,sans-serif; font-size:14px; color:var(--muted); margin-top:4px; }
   .btns { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+  .cats { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px; margin:6px 0 18px; }
+  .cat { display:flex; flex-direction:column; align-items:flex-start; gap:3px; text-align:left; border-radius:12px; padding:14px 16px; background:var(--accent); color:#fff; font-size:18px; }
+  .cat .ct { font-weight:800; line-height:1.2; }
+  .cat .cn { font-size:14px; opacity:.85; }
+  .cat.done { background:#e9e6df; color:var(--ink); }
   button { font-family: Helvetica, Arial, sans-serif; font-size:18px; border:0; border-radius:999px; padding:14px 26px; cursor:pointer; }
   .primary { background:var(--accent); color:#fff; }
   .ghost { background:transparent; color:var(--ink); border:2px solid #cfc7b2; }
@@ -141,6 +146,13 @@ const ROUNDS = [
     {q:"Who was so messy when they ate that it was a good idea to wear protection when you sat by them?", opts:["Kent","Larry","Paul","Keith"], a:1, note:"Splash zone.", img:"img/messy.jpg", by:"Michelle"},
     {q:"While hiking at Brighton Ski Resort one summer, the trail got too steep. What did Dad do to make sure Mom got down safely?", opts:["Carried her down piggyback","Held her hand and slid down first","Looped his belt through her belt loop and lowered her down slowly","Flagged down the ski lift"], a:2, note:"Big Al's leash method.", img:"img/brighton.jpg", by:"Keith"},
     {q:"When cross-country road trips got down to just Mom, Dad and Keith, what would Keith blurt out whenever Mom and Dad started losing patience with each other?", opts:['"Are we there yet?"','"I have to go to the bathroom!"','"Liar!"','"I\'m telling Grandma!"'], a:2, note:"Peacekeeping, Keith style.", img:"img/liar.jpg", by:"Keith"},
+  {q:"On a trip to Mexico, what did a restaurant have to send someone out to buy because our family ran them out of it?", opts:["Tortillas","Water","Ice","Limes"], a:1, fixed:true, by:"Becky"},
+  {q:"After a long day at Disney World, what did we do as a family while waiting in line?", opts:["Played I Spy","Started everyone in line singing Christmas carols","Had a dance-off","Played the quiet game"], a:1, fixed:true, img:"img/disneycarols.jpg", by:"Becky"},
+  {q:"On which girls' trip did we give each other nicknames like Shark Bait and Barbie?", opts:["Bear Lake","St. George","Carolina Beach","San Diego"], a:2, fixed:true, by:"Becky"},
+  {q:"What's your favorite memory with Mom and Dad?", memory:"family", sub:"Type or say it on your phone. No points, just memories.", reveal:"Your favorite memories with Mom and Dad", by:"Becky"},
+  {link:true, q:"What's your favorite Christmas memory as a family?", memory:"christmas", sub:"Type or say it on your phone. No points, just memories.", reveal:"Your favorite Christmas memories as a family"}
+ ]},
+ { title:"Picture This", blurb:"Every picture tells a story.", qs:[
     {q:"What science experiment was done on these glasses?", opts:["Frozen in the freezer","Put in the microwave","Run through the dishwasher","Left on the dashboard in the sun"], a:1, note:"Don't try this at home.", qimg:"img/glasses.jpg", img:"img/glasses_answer.jpg", by:"Scott"},
     {q:"Which grandkid looks best in glasses?", vote:true, pct:true, names:["A","B","C","D"], qimg:"img/grandkids_glasses.jpg", by:"Scott"},
     {q:"Who wears the outfit better, Keith or Kent?", vote:true, pct:true, names:["Keith","Kent"], qimg:"img/outfit.jpg", by:"Scott"},
@@ -160,11 +172,6 @@ const ROUNDS = [
     {q:"Which two brothers pulled over the car and got in a fist fight in front of it on the side of the road?", sub:"Pick two. You need both for the points.", opts:["Scott","Larry","Paul","Kent","Keith"], a:[0,1], fixed:true, by:"Kent"},
     {q:"What was the favorite activity on Sunday drives with the kids in West Bountiful?", opts:["Going to Dairy Queen","Getting pizza from Little Caesars","Seeing how much air we could get over the railroad tracks","All of the above"], a:3, fixed:true, note:"Sunday best.", img:"img/tracks.jpg", by:"Lynette"},
     {q:"In West Bountiful, who forgot to put the little car in park, so it rolled out of our driveway and into the Devores' fence?", vote:true, pct:true, names:["Michelle","Becky","Jenni","Kim","Lynette"], ans:"Who's ready to confess?", note:"Michelle chased it and tried to jump in but couldn't. It stopped when it hit the Devores' fence and broke a sprinkler, which went off. Going over to apologize was humiliating, but he was so kind.", qimg:"img/runawaycar.jpg", by:"Michelle"},
-  {q:"On a trip to Mexico, what did a restaurant have to send someone out to buy because our family ran them out of it?", opts:["Tortillas","Water","Ice","Limes"], a:1, fixed:true, by:"Becky"},
-  {q:"After a long day at Disney World, what did we do as a family while waiting in line?", opts:["Played I Spy","Started everyone in line singing Christmas carols","Had a dance-off","Played the quiet game"], a:1, fixed:true, img:"img/disneycarols.jpg", by:"Becky"},
-  {q:"On which girls' trip did we give each other nicknames like Shark Bait and Barbie?", opts:["Bear Lake","St. George","Carolina Beach","San Diego"], a:2, fixed:true, by:"Becky"},
-  {q:"What's your favorite memory with Mom and Dad?", memory:"family", sub:"Type or say it on your phone. No points, just memories.", reveal:"Your favorite memories with Mom and Dad", by:"Becky"},
-  {link:true, q:"What's your favorite Christmas memory as a family?", memory:"christmas", sub:"Type or say it on your phone. No points, just memories.", reveal:"Your favorite Christmas memories as a family"}
  ]},
  { title:"Most Likely To", blurb:"On the count of three, everyone points. Mom and Dad break ties.", vote:true, qs:[
   {q:"Which sibling is most likely to remember your birthday?", pct:true, names:["Michelle","Becky","Jenni","Scott","Larry","Kim","Lynette","Paul","Kent","Keith"]},
@@ -177,7 +184,7 @@ const ROUNDS = [
   {q:"Which sibling is most likely to give the longest talk in sacrament meeting?", pct:true, names:["Michelle","Becky","Jenni","Scott","Larry","Kim","Lynette","Paul","Kent","Keith"]},
     {q:"Who is Mom's favorite child?", pct:true, names:["Michelle","Becky","Jenni","Scott","Larry","Kim","Lynette","Paul","Kent","Keith"], ans:"Mom, the floor is yours."}
  ]},
- { title:"How Well Do You Know Your Family?", blurb:"Grandkids and great-grandkids.", qs:[
+ { title:"How Well Do You Know Your Family?", blurb:"Mom and Dad's wedding, the grandkids and the great-grandkids.", qs:[
     {q:"What date did Mom and Dad get married?", opts:["May 31, 1969","June 14, 1969","May 31, 1968","August 22, 1969"], a:0},
     {link:true, q:"How many years have Mom and Dad been married?", opts:["52","55","57","60"], a:2, fixed:true, note:"Married May 31, 1969. They hit 57 years this May."},
     {q:"How many grandkids are there, not counting great-grandkids and including significant others?", ans:"54", accept:["54", "fifty four"]},
@@ -202,27 +209,28 @@ ROUNDS.forEach(r => r.qs.forEach(q => {
   q.opts = others; q.a = target;
 }));
 
-// Build slide list. The order is shuffled for every game: questions marked link:true stay right
-// after the one before them, and the Final Question always comes last. Then the order is cut into
-// rounds of about 20 (a little more when a linked block runs over).
-const ROUND_SIZE = 20;
-const ROUND_NAMES = ["Warm Up", "Turning Up the Heat", "Family Secrets", "No Holding Back", "For All the Marbles", "Bonus Round"];
-let GAMES = [], slides = [], TOTAL = 0;
+// Build slide list. Each category is its own round, picked from a list at the start and after each
+// round. Questions are shuffled within a category every game; questions marked link:true stay right
+// after the one before them.
+let GAMES = [], slides = [], TOTAL = 0, PICK = 1, ROUND_START = [], END_STEP = 0;
+const playedSolo = new Set();
 function buildSolo() {
-  const blocks = [], lastRi = ROUNDS.length - 1;
-  ROUNDS.forEach((r, ri) => r.qs.forEach(q => { const x = {r, ri, q}; if (q.link && blocks.length) blocks[blocks.length - 1].push(x); else blocks.push([x]); }));
-  const body = blocks.filter(b => b[0].ri !== lastRi), tail = blocks.filter(b => b[0].ri === lastRi);
-  for (let a = body.length - 1; a > 0; a--) { const b = Math.floor(Math.random() * (a + 1)); [body[a], body[b]] = [body[b], body[a]]; }
-  GAMES = []; let cur = [];
-  body.concat(tail).flat().forEach(x => { if (cur.length >= ROUND_SIZE && !x.q.link) { GAMES.push(cur); cur = []; } cur.push(x); });
-  if (cur.length) GAMES.push(cur);
-  slides = [{type:"title"}];
+  playedSolo.clear();
+  GAMES = ROUNDS.map((r, ri) => {
+    const blocks = [];
+    r.qs.forEach(q => { const x = {r, ri, q}; if (q.link && blocks.length) blocks[blocks.length - 1].push(x); else blocks.push([x]); });
+    for (let a = blocks.length - 1; a > 0; a--) { const b = Math.floor(Math.random() * (a + 1)); [blocks[a], blocks[b]] = [blocks[b], blocks[a]]; }
+    return blocks.flat();
+  });
+  slides = [{type:"title"}, {type:"pick"}]; ROUND_START = [];
   let qn = 0;
   GAMES.forEach((g, gi) => {
-    slides.push({type:"round", r: {title: ROUND_NAMES[gi % ROUND_NAMES.length], blurb: gi === GAMES.length - 1 ? "The last round, and it ends with the final question." : "Questions come in a new order every game."}, gi, first: true});
+    ROUND_START.push(slides.length);
+    slides.push({type:"round", r: ROUNDS[gi], gi, first: true});
     g.forEach((x, k) => slides.push({type:"q", r: x.r, q: x.q, n: ++qn, gi, gn: k + 1, gsize: g.length}));
-    slides.push({type:"gend", gi, last: gi === GAMES.length - 1});
+    slides.push({type:"gend", gi});
   });
+  END_STEP = slides.length;
   slides.push({type:"end"});
   TOTAL = qn;
 }
@@ -293,18 +301,24 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":
 
 function render(){
   const s = slides[i]; revealed = false;
+  if (s.type === "q") playedSolo.add(s.gi);
   bar.style.width = (i/(slides.length-1)*100) + "%";
   let h = "";
   if (s.type === "title") {
     h = `<img src="cover.jpg" alt="The Chalmers family" style="max-width:100%;max-height:45vh;width:auto;height:auto;border-radius:12px;margin:0 auto 18px;display:block"><div class="round">Merry Christmas, Mom and Dad</div><h1>The Chalmers Family Trivia</h1><div class="star">Starring Mom (Sweet Sally) and Dad (Big Al)</div>
-      <p class="sub">${TOTAL} questions from your kids, in ${GAMES.length} rounds of about ${ROUND_SIZE}. Every story is true. Some are still disputed.</p>
+      <p class="sub">${TOTAL} questions from your kids, in ${GAMES.length} categories. Pick a category to play, in any order. Every story is true. Some are still disputed.</p>
       <div class="btns"><button class="primary" onclick="go(1)">Start</button></div>`;
+  } else if (s.type === "pick") {
+    const left = GAMES.filter((g, gi) => !playedSolo.has(gi)).length;
+    h = `<div class="round">${left === GAMES.length ? "Pick the first round" : left ? `Pick the next round · ${left} left` : "Every round is played"}</div><h2>Choose a category</h2>
+      <div class="cats">${GAMES.map((g, gi) => `<button class="cat${playedSolo.has(gi) ? " done" : ""}" onclick="i = ROUND_START[${gi}]; render()"><span class="ct">${esc(ROUNDS[gi].title)}</span><span class="cn">${g.length} question${g.length === 1 ? "" : "s"}${playedSolo.has(gi) ? " · Played" : ""}</span></button>`).join("")}</div>
+      <div class="btns"><button class="ghost" onclick="go(-1)">Back</button>${left < GAMES.length ? `<button class="ghost" onclick="i = END_STEP; render()">End the game</button>` : `<button class="primary" onclick="i = END_STEP; render()">See the final results</button>`}</div>`;
   } else if (s.type === "round") {
-    h = `<div class="round">${s.first ? `Round ${s.gi+1} of ${GAMES.length} · ${GAMES[s.gi].length} questions` : "Next up"}</div><h2>${esc(s.r.title)}</h2>
-      <p class="sub">${esc(s.r.blurb)}</p>${nav(true)}`;
+    h = `<div class="round">${playedSolo.has(s.gi) ? "Played already · " : ""}${GAMES[s.gi].length} question${GAMES[s.gi].length === 1 ? "" : "s"}</div><h2>${esc(s.r.title)}</h2>
+      <p class="sub">${esc(s.r.blurb)}</p><div class="btns"><button class="ghost" onclick="i = PICK; render()">Pick a different round</button><button class="primary" onclick="go(1)">Start this round</button></div>`;
   } else if (s.type === "q") {
     const q = s.q;
-    h = `<div class="round">${esc(s.r.title)}</div><div class="num">Round ${s.gi+1} · Question ${s.gn} of ${s.gsize}${score().t ? ` · <span class="score">${score().r} of ${score().t} right</span>` : ""}</div>
+    h = `<div class="round">${esc(s.r.title)}</div><div class="num">Question ${s.gn} of ${s.gsize}${score().t ? ` · <span class="score">${score().r} of ${score().t} right</span>` : ""}</div>
       <p class="q">${esc(q.q)}</p>${q.sub ? `<p class="sub" style="margin-top:-10px">${esc(q.sub)}</p>` : ""}`;
     if (q.list) h += `<div class="namelist">${q.list.map(n=>`<span>${esc(n)}</span>`).join("")}</div>`;
     if (q.qimg) h += `<img src="${esc(q.qimg)}" alt="" style="display:block;max-width:100%;max-height:30vh;width:auto;height:auto;border-radius:10px;margin:0 auto 18px">`;
@@ -330,9 +344,9 @@ function render(){
     h += nav(false);
   } else if (s.type === "gend") {
     const sc = score(s.gi), all = score();
-    h = `<div class="round">End of round ${s.gi+1} of ${GAMES.length}</div><h2>${sc.t ? `You got ${sc.r} of ${sc.t} right this round` : "Round done!"}</h2>
+    h = `<div class="round">End of ${esc(ROUNDS[s.gi].title)}</div><h2>${sc.t ? `You got ${sc.r} of ${sc.t} right this round` : "Round done!"}</h2>
       ${all.t ? `<p class="sub">Overall: ${all.r} of ${all.t} right.</p>` : ""}
-      <div class="btns"><button class="ghost" onclick="go(-1)">Back</button>${s.last ? `<button class="primary" onclick="go(1)">See the final results</button>` : `<button class="ghost" onclick="i = slides.length - 1; render()">End the game</button><button class="primary" onclick="go(1)">Start round ${s.gi+2}</button>`}</div>`;
+      <div class="btns"><button class="ghost" onclick="go(-1)">Back</button>${GAMES.every((g, gi) => playedSolo.has(gi)) ? `<button class="primary" onclick="i = END_STEP; render()">See the final results</button>` : `<button class="ghost" onclick="i = END_STEP; render()">End the game</button><button class="primary" onclick="i = PICK; render()">Pick the next round</button>`}</div>`;
   } else {
     const all = score();
     h = `<div class="round">That's the game${all.t ? ` · ${all.r} of ${all.t} right overall` : ""}</div><h1>We love you, Mom and Dad.</h1>
@@ -405,7 +419,14 @@ function showResult(){
   reveal();
 }
 function step(){ revealed ? go(1) : reveal(); }
-function go(d){ i = Math.max(0, Math.min(slides.length-1, i+d)); render(); }
+function go(d){
+  const s = slides[i];
+  if (d < 0 && (s.type === "round" || s.type === "end")) i = PICK;
+  else if (d > 0 && s.type === "gend") i = GAMES.every((g, gi) => playedSolo.has(gi)) ? END_STEP : PICK;
+  else if (d > 0 && s.type === "pick") { const g = GAMES.findIndex((x, gi) => !playedSolo.has(gi)); i = g < 0 ? END_STEP : ROUND_START[g]; }
+  else i = Math.max(0, Math.min(slides.length-1, i+d));
+  render();
+}
 document.addEventListener("keydown", e => {
   if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
   if (e.key==="ArrowRight"||e.key===" ") { e.preventDefault(); slides[i].type==="q" ? step() : go(1); }

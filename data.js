@@ -69,6 +69,13 @@ const ROUNDS = [
     {q:"Who was so messy when they ate that it was a good idea to wear protection when you sat by them?", opts:["Kent","Larry","Paul","Keith"], a:1, note:"Splash zone.", img:"img/messy.jpg", by:"Michelle"},
     {q:"While hiking at Brighton Ski Resort one summer, the trail got too steep. What did Dad do to make sure Mom got down safely?", opts:["Carried her down piggyback","Held her hand and slid down first","Looped his belt through her belt loop and lowered her down slowly","Flagged down the ski lift"], a:2, note:"Big Al's leash method.", img:"img/brighton.jpg", by:"Keith"},
     {q:"When cross-country road trips got down to just Mom, Dad and Keith, what would Keith blurt out whenever Mom and Dad started losing patience with each other?", opts:['"Are we there yet?"','"I have to go to the bathroom!"','"Liar!"','"I\'m telling Grandma!"'], a:2, note:"Peacekeeping, Keith style.", img:"img/liar.jpg", by:"Keith"},
+  {q:"On a trip to Mexico, what did a restaurant have to send someone out to buy because our family ran them out of it?", opts:["Tortillas","Water","Ice","Limes"], a:1, fixed:true, by:"Becky"},
+  {q:"After a long day at Disney World, what did we do as a family while waiting in line?", opts:["Played I Spy","Started everyone in line singing Christmas carols","Had a dance-off","Played the quiet game"], a:1, fixed:true, img:"img/disneycarols.jpg", by:"Becky"},
+  {q:"On which girls' trip did we give each other nicknames like Shark Bait and Barbie?", opts:["Bear Lake","St. George","Carolina Beach","San Diego"], a:2, fixed:true, by:"Becky"},
+  {q:"What's your favorite memory with Mom and Dad?", memory:"family", sub:"Type or say it on your phone. No points, just memories.", reveal:"Your favorite memories with Mom and Dad", by:"Becky"},
+  {link:true, q:"What's your favorite Christmas memory as a family?", memory:"christmas", sub:"Type or say it on your phone. No points, just memories.", reveal:"Your favorite Christmas memories as a family"}
+ ]},
+ { title:"Picture This", blurb:"Every picture tells a story.", qs:[
     {q:"What science experiment was done on these glasses?", opts:["Frozen in the freezer","Put in the microwave","Run through the dishwasher","Left on the dashboard in the sun"], a:1, note:"Don't try this at home.", qimg:"img/glasses.jpg", img:"img/glasses_answer.jpg", by:"Scott"},
     {q:"Which grandkid looks best in glasses?", vote:true, pct:true, names:["A","B","C","D"], qimg:"img/grandkids_glasses.jpg", by:"Scott"},
     {q:"Who wears the outfit better, Keith or Kent?", vote:true, pct:true, names:["Keith","Kent"], qimg:"img/outfit.jpg", by:"Scott"},
@@ -88,11 +95,6 @@ const ROUNDS = [
     {q:"Which two brothers pulled over the car and got in a fist fight in front of it on the side of the road?", sub:"Pick two. You need both for the points.", opts:["Scott","Larry","Paul","Kent","Keith"], a:[0,1], fixed:true, by:"Kent"},
     {q:"What was the favorite activity on Sunday drives with the kids in West Bountiful?", opts:["Going to Dairy Queen","Getting pizza from Little Caesars","Seeing how much air we could get over the railroad tracks","All of the above"], a:3, fixed:true, note:"Sunday best.", img:"img/tracks.jpg", by:"Lynette"},
     {q:"In West Bountiful, who forgot to put the little car in park, so it rolled out of our driveway and into the Devores' fence?", vote:true, pct:true, names:["Michelle","Becky","Jenni","Kim","Lynette"], ans:"Who's ready to confess?", note:"Michelle chased it and tried to jump in but couldn't. It stopped when it hit the Devores' fence and broke a sprinkler, which went off. Going over to apologize was humiliating, but he was so kind.", qimg:"img/runawaycar.jpg", by:"Michelle"},
-  {q:"On a trip to Mexico, what did a restaurant have to send someone out to buy because our family ran them out of it?", opts:["Tortillas","Water","Ice","Limes"], a:1, fixed:true, by:"Becky"},
-  {q:"After a long day at Disney World, what did we do as a family while waiting in line?", opts:["Played I Spy","Started everyone in line singing Christmas carols","Had a dance-off","Played the quiet game"], a:1, fixed:true, img:"img/disneycarols.jpg", by:"Becky"},
-  {q:"On which girls' trip did we give each other nicknames like Shark Bait and Barbie?", opts:["Bear Lake","St. George","Carolina Beach","San Diego"], a:2, fixed:true, by:"Becky"},
-  {q:"What's your favorite memory with Mom and Dad?", memory:"family", sub:"Type or say it on your phone. No points, just memories.", reveal:"Your favorite memories with Mom and Dad", by:"Becky"},
-  {link:true, q:"What's your favorite Christmas memory as a family?", memory:"christmas", sub:"Type or say it on your phone. No points, just memories.", reveal:"Your favorite Christmas memories as a family"}
  ]},
  { title:"Most Likely To", blurb:"On the count of three, everyone points. Mom and Dad break ties.", vote:true, qs:[
   {q:"Which sibling is most likely to remember your birthday?", pct:true, names:["Michelle","Becky","Jenni","Scott","Larry","Kim","Lynette","Paul","Kent","Keith"]},
@@ -105,7 +107,7 @@ const ROUNDS = [
   {q:"Which sibling is most likely to give the longest talk in sacrament meeting?", pct:true, names:["Michelle","Becky","Jenni","Scott","Larry","Kim","Lynette","Paul","Kent","Keith"]},
     {q:"Who is Mom's favorite child?", pct:true, names:["Michelle","Becky","Jenni","Scott","Larry","Kim","Lynette","Paul","Kent","Keith"], ans:"Mom, the floor is yours."}
  ]},
- { title:"How Well Do You Know Your Family?", blurb:"Grandkids and great-grandkids.", qs:[
+ { title:"How Well Do You Know Your Family?", blurb:"Mom and Dad's wedding, the grandkids and the great-grandkids.", qs:[
     {q:"What date did Mom and Dad get married?", opts:["May 31, 1969","June 14, 1969","May 31, 1968","August 22, 1969"], a:0},
     {link:true, q:"How many years have Mom and Dad been married?", opts:["52","55","57","60"], a:2, fixed:true, note:"Married May 31, 1969. They hit 57 years this May."},
     {q:"How many grandkids are there, not counting great-grandkids and including significant others?", ans:"54", accept:["54", "fifty four"]},
@@ -131,50 +133,47 @@ ROUNDS.forEach(r => r.qs.forEach(q => {
 }));
 
 
-// Question order is shuffled for each game. Questions marked link:true stay right after the one
-// before them, and the Final Question always comes last. The shuffle is seeded with the room code,
+// Each category is its own round, named for the category. The host picks which category to play,
+// at the start and after each round. Questions are shuffled within a category for each game; questions
+// marked link:true stay right after the one before them. The shuffle is seeded with the room code,
 // so the TV and every phone in a room build the same order, and a new room gets a new order.
-// Then the order is cut into rounds of about 20 (a little more when a linked block runs over).
-const ROUND_SIZE = 20;
-const ROUND_NAMES = ["Warm Up", "Turning Up the Heat", "Family Secrets", "No Holding Back", "For All the Marbles", "Bonus Round"];
-let GAMES = [], SLIDES = [], TOTAL_Q = 0, GAME_SEED = undefined;
+// Slide list: title, the category picker (PICK), then for each category its intro, its questions and
+// its scores, then the end. The host jumps from the picker to a category's intro (ROUND_START).
+let GAMES = [], SLIDES = [], TOTAL_Q = 0, GAME_SEED = undefined, PICK = 1, ROUND_START = [], END_STEP = 0;
 function seededRand(seed) {
   let h = 1779033703 ^ String(seed).length;
   for (const c of String(seed)) { h = Math.imul(h ^ c.charCodeAt(0), 3432918353); h = (h << 13) | (h >>> 19); }
   return () => { h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
 }
-function questionOrder(rand) {
-  const blocks = [], last = ROUNDS.length - 1;
-  ROUNDS.forEach((r, ri) => r.qs.forEach((q, qi) => {
-    const x = { r, ri, q, qi };
-    if (q.link && blocks.length) blocks[blocks.length - 1].push(x); else blocks.push([x]);
-  }));
-  const body = blocks.filter(b => b[0].ri !== last), tail = blocks.filter(b => b[0].ri === last);
-  if (rand) for (let i = body.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [body[i], body[j]] = [body[j], body[i]]; }
-  return body.concat(tail).flat();
+function categoryOrder(r, ri, rand) {
+  const blocks = [];
+  r.qs.forEach((q, qi) => { const x = { r, ri, q, qi }; if (q.link && blocks.length) blocks[blocks.length - 1].push(x); else blocks.push([x]); });
+  if (rand) for (let i = blocks.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [blocks[i], blocks[j]] = [blocks[j], blocks[i]]; }
+  return blocks.flat();
 }
-function cutRounds(order) {
-  const games = []; let cur = [];
-  order.forEach(x => { if (cur.length >= ROUND_SIZE && !x.q.link) { games.push(cur); cur = []; } cur.push(x); });
-  if (cur.length) games.push(cur);
-  return games;
+// Categories already played in a room: any of their questions has been revealed.
+function playedRounds(room) {
+  const sc = (room && room.scored) || [];
+  return GAMES.map(g => g.some(x => sc.includes(x.ri + "-" + x.qi)));
 }
-function roundIntro(gi, n) { return { title: ROUND_NAMES[gi % ROUND_NAMES.length], blurb: gi === n - 1 ? "The last round, and it ends with the final question." : "Questions come in a new order every game." }; }
-// Group-game slide list: title; for each round an intro, its questions, then that round's scores; then the end.
 function buildGame(seed) {
   if (seed === GAME_SEED && SLIDES.length) return;
   GAME_SEED = seed;
-  GAMES = cutRounds(questionOrder(seed ? seededRand(seed) : null));
-  SLIDES = [{type:"title"}];
+  const rand = seed ? seededRand(seed) : null;
+  GAMES = ROUNDS.map((r, ri) => categoryOrder(r, ri, rand));
+  SLIDES = [{type:"title"}, {type:"pick"}];
+  PICK = 1; ROUND_START = [];
   let qn = 0;
   GAMES.forEach((g, gi) => {
-    SLIDES.push({type:"round", r: roundIntro(gi, GAMES.length), gi, first: true});
+    ROUND_START.push(SLIDES.length);
+    SLIDES.push({type:"round", r: ROUNDS[gi], gi, first: true});
     g.forEach((x, k) => {
       const kind = (x.r.vote || x.q.vote) ? "vote" : (x.q.opts ? "mc" : "open");
       SLIDES.push({type:"q", r: x.r, ri: x.ri, q: x.q, qi: x.qi, n: ++qn, gi, gn: k + 1, gsize: g.length, kind, key: x.ri + "-" + x.qi});
     });
-    SLIDES.push({type:"board", gi, last: gi === GAMES.length - 1, keys: g.map(x => x.ri + "-" + x.qi)});
+    SLIDES.push({type:"board", gi, keys: g.map(x => x.ri + "-" + x.qi)});
   });
+  END_STEP = SLIDES.length;
   SLIDES.push({type:"end"});
   TOTAL_Q = qn;
 }
