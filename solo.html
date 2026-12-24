@@ -302,7 +302,8 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":
 function render(){
   const s = slides[i]; revealed = false;
   if (s.type === "q") playedSolo.add(s.gi);
-  bar.style.width = (i/(slides.length-1)*100) + "%";
+  const doneQ = GAMES.reduce((t, g, gi) => t + (playedSolo.has(gi) ? g.length : 0), 0);
+  bar.style.width = (s.type === "end" ? 100 : doneQ / TOTAL * 100) + "%";
   let h = "";
   if (s.type === "title") {
     h = `<img src="cover.jpg" alt="The Chalmers family" style="max-width:100%;max-height:45vh;width:auto;height:auto;border-radius:12px;margin:0 auto 18px;display:block"><div class="round">Merry Christmas, Mom and Dad</div><h1>The Chalmers Family Trivia</h1><div class="star">Starring Mom (Sweet Sally) and Dad (Big Al)</div>
@@ -312,7 +313,7 @@ function render(){
     const left = GAMES.filter((g, gi) => !playedSolo.has(gi)).length;
     h = `<div class="round">${left === GAMES.length ? "Pick the first round" : left ? `Pick the next round · ${left} left` : "Every round is played"}</div><h2>Choose a category</h2>
       <div class="cats">${GAMES.map((g, gi) => `<button class="cat${playedSolo.has(gi) ? " done" : ""}" onclick="i = ROUND_START[${gi}]; render()"><span class="ct">${esc(ROUNDS[gi].title)}</span><span class="cn">${g.length} question${g.length === 1 ? "" : "s"}${playedSolo.has(gi) ? " · Played" : ""}</span></button>`).join("")}</div>
-      <div class="btns"><button class="ghost" onclick="go(-1)">Back</button>${left < GAMES.length ? `<button class="ghost" onclick="i = END_STEP; render()">End the game</button>` : `<button class="primary" onclick="i = END_STEP; render()">See the final results</button>`}</div>`;
+      <div class="btns"><button class="ghost" onclick="go(-1)">Back</button>${left === GAMES.length ? "" : left ? `<button class="ghost" onclick="i = END_STEP; render()">End the game</button>` : `<button class="primary" onclick="i = END_STEP; render()">See the final results</button>`}</div>`;
   } else if (s.type === "round") {
     h = `<div class="round">${playedSolo.has(s.gi) ? "Played already · " : ""}${GAMES[s.gi].length} question${GAMES[s.gi].length === 1 ? "" : "s"}</div><h2>${esc(s.r.title)}</h2>
       <p class="sub">${esc(s.r.blurb)}</p><div class="btns"><button class="ghost" onclick="i = PICK; render()">Pick a different round</button><button class="primary" onclick="go(1)">Start this round</button></div>`;

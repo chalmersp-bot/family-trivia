@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Host: Chalmers Family Trivia</title>
-<link rel="stylesheet" href="game.css?v=cat2">
+<link rel="stylesheet" href="game.css?v=cat3">
 <style>
   .card { max-width:1200px; padding:36px 44px; }
   h1 { font-size:clamp(36px,5.5vw,72px); margin:0 0 12px; }
@@ -69,8 +69,8 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="data.js?v=cat2"></script>
-<script src="common.js?v=cat2"></script>
+<script src="data.js?v=cat3"></script>
+<script src="common.js?v=cat3"></script>
 <script>
 const card = document.getElementById("card");
 const BASE = location.origin + location.pathname.replace(/host\.html.*$/, "");
@@ -228,7 +228,7 @@ function render() {
     const played = playedRounds(r), left = played.filter(x => !x).length;
     h = `<div class="kicker">${left === GAMES.length ? "Pick the first round" : left ? `Pick the next round &middot; ${left} left` : "Every round is played"}</div><h2>Choose a category</h2>
       <div class="cats">${GAMES.map((g, gi) => `<button class="cat ${played[gi] ? "done" : ""}" onclick="setStep(ROUND_START[${gi}])"><span class="ct">${esc(ROUNDS[gi].title)}</span><span class="cn">${g.length} question${g.length === 1 ? "" : "s"}${played[gi] ? " &middot; Played" : ""}</span></button>`).join("")}</div>
-      <div class="btns"><button class="ghost" onclick="back()">Back</button>${left < GAMES.length ? `<button class="ghost" onclick="if(confirm('End the game now and show the final results?')) setStep(END_STEP)">End the game</button>` : ""}</div>`;
+      <div class="btns"><button class="ghost" onclick="back()">Back</button>${left === GAMES.length ? "" : left ? `<button class="ghost" onclick="if(confirm('End the game now and show the final results?')) setStep(END_STEP)">End the game</button>` : `<button class="primary" id="main" onclick="setStep(END_STEP)">See the final results</button>`}</div>`;
   } else if (s.type === "round") {
     const how = s.r.vote ? "Vote on your phone. Results show on the TV. No points this round, just bragging rights." : "";
     h = `<div class="kicker">${playedRounds(r)[s.gi] ? "Played already &middot; " : ""}${GAMES[s.gi].length} question${GAMES[s.gi].length === 1 ? "" : "s"}</div><h2>${esc(s.r.title)}</h2><p class="sub">${esc(s.r.blurb)}${how ? "<br>" + how : ""}</p><div class="btns"><button class="ghost" onclick="back()">Pick a different round</button><button class="primary" id="main" onclick="next()">Start this round</button></div>`;
