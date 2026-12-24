@@ -172,3 +172,24 @@ function roundPoints(code, s, onReady) {
   return null;
 }
 function roundRanked(players, pts) { return ranked(players.map(p => Object.assign({}, p, { score: pts[p.id] || 0 }))); }
+
+// Amusement park question: each player types one park per kid; the answer is sent as a JSON list in kid order
+function parkList(q, choice) {
+  try { const a = JSON.parse(choice); if (Array.isArray(a)) return q.list.map((_, k) => String(a[k] == null ? "" : a[k]).trim()); } catch (e) {}
+  return q.list.map((_, k) => k === 0 ? String(choice || "") : "");
+}
+function parksWall(q, answers, players, meId) {
+  return `<div class="parks">${q.list.map((kid, k) => {
+    const rows = answers.map(a => ({ p: players.find(x => x.id === a.player_id), t: parkList(q, a.choice)[k] })).filter(x => x.p && x.t);
+    return `<div class="pkid"><div class="kid">${esc(kid)}</div>${rows.length ? rows.map(x => `<div class="g${meId && x.p.id === meId ? " mine" : ""}"><span class="by">${esc(x.p.name)}:</span> ${esc(x.t)}</div>`).join("") : `<div class="g none">No guesses</div>`}</div>`;
+  }).join("")}</div>`;
+}
+// Big 3, 2, 1 over the screen, then run fn
+let counting = false;
+function countdown(fn) {
+  if (counting) return; counting = true;
+  const el = document.createElement("div"); el.className = "countdown"; document.body.appendChild(el);
+  let n = 3; const show = () => { el.innerHTML = `<span>${n}</span>`; };
+  show();
+  const t = setInterval(() => { n--; if (n > 0) return show(); clearInterval(t); el.remove(); counting = false; fn(); }, 1000);
+}

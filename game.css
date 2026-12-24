@@ -60,3 +60,17 @@ textarea#typed { width:100%; min-height:38vh; font-size:18px; padding:12px; bord
 @keyframes podUp { from { opacity:0; transform:translateY(60px); } to { opacity:1; transform:none; } }
 @keyframes podFade { from { opacity:0; } to { opacity:1; } }
 @media (prefers-reduced-motion: reduce) { .pcol, .podrest { animation:none; opacity:1; } }
+
+.parks { display:grid; grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); gap:12px; text-align:left; margin:6px 0 10px; max-height:58vh; overflow:auto; }
+.pkid { background:#fff7e6; border-left:5px solid var(--accent, #c0392b); border-radius:10px; padding:10px 12px; }
+.pkid .kid { font-family:system-ui, sans-serif; font-weight:800; font-size:clamp(17px,1.9vw,22px); margin-bottom:4px; }
+.pkid .g { font-size:clamp(15px,1.6vw,19px); line-height:1.3; margin:2px 0; }
+.pkid .g .by { font-family:system-ui, sans-serif; font-weight:700; }
+.pkid .g.none { color:#888; font-style:italic; }
+.pkid .g.mine { color:var(--accent, #c0392b); }
+.parkform { display:grid; grid-template-columns:auto 1fr; gap:8px 10px; align-items:center; text-align:left; margin:4px 0 12px; }
+.parkform label { font-family:system-ui, sans-serif; font-weight:700; font-size:17px; }
+.parkform input { font-size:17px; padding:10px 12px; border:2px solid #cfc7b2; border-radius:10px; font-family:inherit; min-width:0; width:100%; box-sizing:border-box; background:#fff; }
+.countdown { position:fixed; inset:0; z-index:50; display:flex; align-items:center; justify-content:center; background:rgba(17,30,58,.82); }
+.countdown span { color:#fff; font-family:system-ui, sans-serif; font-weight:900; font-size:min(48vh, 60vw); line-height:1; animation:cdpop 1s ease-out; }
+@keyframes cdpop { from { transform:scale(1.6); opacity:0 } 30% { opacity:1 } to { transform:scale(1); opacity:1 } }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Host: Chalmers Family Trivia</title>
-<link rel="stylesheet" href="game.css?v=rounds8">
+<link rel="stylesheet" href="game.css?v=parks1">
 <style>
   .card { max-width:1200px; padding:36px 44px; }
   h1 { font-size:clamp(36px,5.5vw,72px); margin:0 0 12px; }
@@ -74,8 +74,8 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="data.js?v=rounds8"></script>
-<script src="common.js?v=rounds8"></script>
+<script src="data.js?v=parks1"></script>
+<script src="common.js?v=parks1"></script>
 <script>
 const card = document.getElementById("card");
 const BASE = location.origin + location.pathname.replace(/host\.html.*$/, "");
@@ -169,7 +169,7 @@ async function back() {
 function next() {
   if (!st.room) return;
   if (st.room.phase === "lobby") return setStep(0);
-  if (st.room.phase === "question") return reveal();
+  if (st.room.phase === "question") return slide().q && slide().q.parks ? countdown(reveal) : reveal();
   const s = slide();
   if (s.type === "pick") { const p = playedRounds(st.room), g = p.indexOf(false); return setStep(g < 0 ? END_STEP : ROUND_START[g]); }
   if (s.type === "board") return setStep(playedRounds(st.room).every(Boolean) ? END_STEP : PICK);
@@ -250,13 +250,13 @@ function render() {
     if (s.q.sub) h += `<p class="sub" style="margin-top:-10px">${esc(s.q.sub)}</p>`;
     if (s.q.qimg) h += `<img src="${esc(s.q.qimg)}" alt="" style="display:block;max-width:100%;max-height:30vh;border-radius:10px;margin:-6px auto 18px">`;
     if (s.kind === "mc") h += `<div class="opts">${s.q.opts.map((o, k) => `<div class="opt opt${L[k]}" data-k="${k}"><span class="L">${L[k]}</span><span>${esc(o)}</span><span class="cnt" style="display:none"></span><div class="pk"></div></div>`).join("")}</div>`;
-    if (s.kind === "open" && r.phase === "question") h += `<p class="sub">${s.q.memory ? "Everyone's memories show here when you reveal them." : s.q.roll ? `Type or say every name on your phone. Nicknames and small typos count. You get ${ROLL_PTS} points for every name you get right.` : "Type your answer on your phone. Everyone's answers show when it's revealed."}</p>`;
+    if (s.kind === "open" && r.phase === "question") h += `<p class="sub">${s.q.parks ? "Type the park for each kid on your phone. Then Mom and Dad guess out loud before you reveal." : s.q.memory ? "Everyone's memories show here when you reveal them." : s.q.roll ? `Type or say every name on your phone. Nicknames and small typos count. You get ${ROLL_PTS} points for every name you get right.` : "Type your answer on your phone. Everyone's answers show when it's revealed."}</p>`;
     if (s.kind === "vote" && r.phase === "question") h += `<p class="sub">${s.q.mom ? "Vote on your phone. Mom makes the call, and everyone who picks what Mom picks gets 500 points." : s.q.confess ? "Vote " + orList(s.q.names) + " on your phone. Whoever gets the most votes earns 500 points for coming clean." : s.q.names ? (s.q.names.length > 5 ? "Pick a name on your phone. No points, just bragging rights." : s.q.names.some(n => n.length > 12) ? "Pick one on your phone. No points, just bragging rights." : "Vote " + orList(s.q.names) + " on your phone. No points, just bragging rights.") : "Pick a sibling on your phone."}</p>`;
     if (r.phase === "question" && s.q.pct) h += `<div id="pctBox"></div>`;
     if (r.phase === "question" && s.kind !== "vote") h += `<div class="plist" id="whoIn" style="justify-content:center;margin:0 0 16px"></div>`;
     h += `<div id="revealBox"></div>`;
     h += r.phase === "question"
-      ? nav(s.q.memory ? "Show everyone's memories" : s.kind === "open" ? "Reveal answer" : "Reveal now")
+      ? nav(s.q.parks ? "Reveal everyone's answers" : s.q.memory ? "Show everyone's memories" : s.kind === "open" ? "Reveal answer" : "Reveal now")
       : nav(st.room.step + 1 < SLIDES.length && SLIDES[st.room.step + 1].type === "board" ? "Show scores" : "Next");
   } else if (s.type === "board") {
     const pts = roundPoints(code, s, () => { if (viewKey === st.room.phase + ":" + st.room.step) { viewKey = null; render(); } });
@@ -358,6 +358,8 @@ function dynamic() {
     const list = Object.entries(t).sort((x, y) => y[1] - x[1]);
     const max = Math.max(1, ...list.map(x => x[1]));
     setHTML(box, list.length ? `<div class="bars">${list.map(([n, c], i) => `<div class="barrow ${c === max ? "top" : ""}"><span class="nm">${esc(n)}</span><span class="track"><span class="fill" style="display:block;width:${c / max * 100}%"></span></span><span class="val">${c} vote${c === 1 ? "" : "s"}</span></div>`).join("")}</div>` : `<p class="sub">${s.q.names ? "No votes came in. Vote out loud on the count of three!" : "No votes came in. On the count of three, everyone point!"}</p>`);
+  } else if (s.q.parks) {
+    setHTML(box, `<div class="memtitle">Everyone's answers, kid by kid</div>` + parksWall(s.q, st.answers, st.players) + `<div class="tag" style="font-size:18px">${esc(s.q.note || "")}${s.q.by ? ` Shared by ${esc(s.q.by)}.` : ""}</div>`);
   } else if (s.q.memory) {
     setHTML(box, `<div class="memtitle">${esc(s.q.reveal || "Your memories")}</div>` + memoryWall(st.answers, st.players));
   } else {

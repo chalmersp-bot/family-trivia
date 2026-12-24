@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chalmers Family Trivia</title>
-<link rel="stylesheet" href="game.css?v=rounds8">
+<link rel="stylesheet" href="game.css?v=parks1">
 <style>
   .wrap { justify-content:flex-start; padding:16px 14px 28px; }
   .card { max-width:560px; padding:24px 18px; }
@@ -74,9 +74,9 @@
   <div class="links" id="links" style="display:none"><a href="./">Back to the start page</a></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="data.js?v=rounds8"></script>
-<script src="common.js?v=rounds8"></script>
-<script src="face.js?v=rounds8"></script>
+<script src="data.js?v=parks1"></script>
+<script src="common.js?v=parks1"></script>
+<script src="face.js?v=parks1"></script>
 <script>
 const card = document.getElementById("card"), topBar = document.getElementById("top");
 let me = JSON.parse(localStorage.getItem("trivia_player") || "null");
@@ -199,6 +199,12 @@ function tick() {
   el.style.width = (left / (st.room.duration_s || 20) * 100) + "%";
   if (sec) sec.textContent = Math.ceil(left) + "s";
 }
+function sendParks() {
+  const q = slide().q, v = q.list.map((_, k) => { const el = document.getElementById("pk" + k); return el ? el.value.trim() : ""; });
+  if (!v.some(Boolean)) { const el = document.getElementById("pk0"); if (el) el.focus(); return; }
+  document.activeElement && document.activeElement.blur();
+  pick(JSON.stringify(v));
+}
 function sendTyped() {
   const el = document.getElementById("typed"); const v = el ? el.value.trim() : "";
   if (!v) { if (el) el.focus(); return; }
@@ -279,7 +285,7 @@ function render() {
     if (r.phase === "question" && s.kind !== "open") h += `<div class="tbar"><div class="tfill" id="tfill"></div></div>`;
     h += `<p class="q">${esc(s.q.q)}</p>`;
     if (s.q.sub && r.phase === "question") h += `<p class="sub" style="margin-top:-6px">${esc(s.q.sub)}</p>`;
-    if (s.q.list) h += `<p class="sub" style="margin-top:-6px">${s.q.list.map(esc).join(", ")}</p>`;
+    if (s.q.list && !s.q.parks) h += `<p class="sub" style="margin-top:-6px">${s.q.list.map(esc).join(", ")}</p>`;
     if (s.q.qimg) h += `<img src="${esc(s.q.qimg)}" alt="" style="display:block;max-width:100%;max-height:24vh;width:auto;height:auto;border-radius:10px;margin:0 auto 12px">`;
     const a = mine();
     if (r.phase === "question") {
@@ -293,6 +299,11 @@ function render() {
         const names = s.q.names || (r.names && r.names.length ? r.names : DEFAULT_NAMES);
         h += `<div class="choices names">${names.map(n => `<button class="choice ${a ? (a.choice === n ? "picked" : "dim") : ""}" data-c="${esc(n)}" ${a ? "disabled" : ""} onclick="pick(this.dataset.c)">${esc(n)}</button>`).join("")}</div>`;
         if (s.q.mom) h += `<p class="sub" style="margin-top:8px">Mom makes the call. Pick what Mom picks for 500 points.</p>`;
+      } else if (s.q.parks) {
+        h += a
+          ? `<div class="answer"><b>Your answers:</b>${s.q.list.map((n, k) => parkList(s.q, a.choice)[k] ? `<div class="note" style="font-style:normal">${esc(n)}: ${esc(parkList(s.q, a.choice)[k])}</div>` : "").join("")}</div>`
+          : `<form onsubmit="event.preventDefault();sendParks()"><div class="parkform">${s.q.list.map((n, k) => `<label for="pk${k}">${esc(n)}</label><input id="pk${k}" type="text" maxlength="60" autocomplete="off" placeholder="Which park?">`).join("")}</div><button type="submit" class="choice optD" style="justify-content:center;width:100%">Send</button></form>
+             <p class="sub" style="margin-top:8px">Leave a box empty if you don't know. Mom and Dad guess before the TV reveals everyone's answers. No points on this one.</p>`;
       } else {
         h += a
           ? `<div class="answer"><b>Your answer:</b> ${esc(a.choice)}</div>`
@@ -318,6 +329,8 @@ function render() {
       } else if (s.kind === "vote") {
         const t = Object.entries(tally(st.answers)).sort((x, y) => y[1] - x[1]);
         h += t.length ? `<div class="lb">${t.slice(0, 5).map(([n, c]) => `<div class="${a && a.choice === n ? "mine" : ""}"><span>${esc(n)}</span><span>${c} vote${c === 1 ? "" : "s"}</span></div>`).join("")}</div>` : `<p class="sub">No votes came in.</p>`;
+      } else if (s.q.parks) {
+        h += `<div class="memtitle">Everyone's answers, kid by kid</div>` + parksWall(s.q, st.answers, st.players, me.id);
       } else if (s.q.memory) {
         h += `<div class="memtitle">${esc(s.q.reveal || "Your memories")}</div>` + memoryWall(st.answers, st.players, me.id);
       } else {

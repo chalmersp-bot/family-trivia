@@ -71,6 +71,19 @@
   .guess.roll textarea { width:100%; min-height:34vh; font-size:18px; padding:12px; border:2px solid #cfc7b2; border-radius:12px; font-family:inherit; box-sizing:border-box; }
   .home { text-align:center; margin-top:14px; }
   .home a { display:inline-block; color:#fff; border:2px solid rgba(255,255,255,.7); border-radius:999px; padding:12px 26px; font-family:Helvetica,Arial,sans-serif; font-size:17px; text-decoration:none; }
+.parks { display:grid; grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); gap:12px; text-align:left; margin:6px 0 10px; max-height:58vh; overflow:auto; }
+.pkid { background:#fff7e6; border-left:5px solid var(--accent, #c0392b); border-radius:10px; padding:10px 12px; }
+.pkid .kid { font-family:system-ui, sans-serif; font-weight:800; font-size:clamp(17px,1.9vw,22px); margin-bottom:4px; }
+.pkid .g { font-size:clamp(15px,1.6vw,19px); line-height:1.3; margin:2px 0; }
+.pkid .g .by { font-family:system-ui, sans-serif; font-weight:700; }
+.pkid .g.none { color:#888; font-style:italic; }
+.pkid .g.mine { color:var(--accent, #c0392b); }
+.parkform { display:grid; grid-template-columns:auto 1fr; gap:8px 10px; align-items:center; text-align:left; margin:4px 0 12px; }
+.parkform label { font-family:system-ui, sans-serif; font-weight:700; font-size:17px; }
+.parkform input { font-size:17px; padding:10px 12px; border:2px solid #cfc7b2; border-radius:10px; font-family:inherit; min-width:0; width:100%; box-sizing:border-box; background:#fff; }
+.countdown { position:fixed; inset:0; z-index:50; display:flex; align-items:center; justify-content:center; background:rgba(17,30,58,.82); }
+.countdown span { color:#fff; font-family:system-ui, sans-serif; font-weight:900; font-size:min(48vh, 60vw); line-height:1; animation:cdpop 1s ease-out; }
+@keyframes cdpop { from { transform:scale(1.6); opacity:0 } 30% { opacity:1 } to { transform:scale(1); opacity:1 } }
 </style>
 </head>
 <body>
@@ -125,10 +138,9 @@ const ROUNDS = [
  { title:"Family Firsts", pic:"img/van.jpg", blurb:"Somebody had to go first.", qs:[
   {q:"Which of the kids was the first to get married?", ans:"Jenni", accept:["jenni", "jenny"]},
   {link:true, q:"And which of the kids was the first to have a baby?", ans:"Jenni", note:"Jenni, leading the way.", accept:["jenni", "jenny"]},
-  {q:"Mom and Dad took each of the kids to an amusement park, just Mom, Dad and one kid. Which park did each kid go to?", list:["Michelle","Becky","Jenni","Scott","Larry","Kim","Lynette","Paul","Kent","Keith"], ans:"Go down the list and have each kid say which park was theirs.", note:"One kid, two parents, a whole day of rides.", by:"Scott", noauto:true},
+  {q:"Mom and Dad took each of the kids to an amusement park, just Mom, Dad and one kid. Which park did each kid go to?", list:["Michelle","Becky","Jenni","Scott","Larry","Kim","Lynette","Paul","Kent","Keith"], parks:true, ans:"Mom and Dad, which park was each kid's?", note:"One kid, two parents, a whole day of rides.", by:"Scott", noauto:true},
   {q:"Which child would never eat a sandwich with mustard on it?", opts:["Kent","Larry","Scott","Keith"], a:2, note:"Hold the mustard.", by:"Scott"},
   {link:true, q:"Which child would never eat a sandwich with mayonnaise?", opts:["Scott","Kent","Larry","Keith"], a:3, note:"Hold the mayo."},
-  {q:"What was Scott's favorite family Christmas vacation?", opts:["Disneyland","Disney World","Hawaii","St. George"], a:1, note:"The whole family, the Magic Kingdom, at Christmas.", by:"Scott"},
   {q:"What Christmas movie did the whole family have to leave mid-movie because of an inappropriate scene?", opts:["Home Alone","A Christmas Story","National Lampoon's Christmas Vacation","Gremlins"], a:1, fixed:true, img:"img/christmasstory.jpg"},
   {q:"Counting spouses and grandkids, how many in the family followed Grandpa's example and became teachers?", opts:["4","5","7","9"], a:2, fixed:true, note:"Scott, Jenni, Marcia, Kim, Nate, Michelle and Kent.", by:"Scott"},
     {link:true, q:"Counting spouses and grandkids, how many in the family followed Grandma's example into the medical field?", opts:["3","5","7","8"], a:2, fixed:true, note:"Michelle, Lynette, Stacy, Lauren, Hannah, Kaley and Dennis.", by:"Scott"},
@@ -313,14 +325,17 @@ function render(){
     const q = s.q;
     h = `<div class="round">${esc(s.r.title)}</div><div class="num">Question ${s.gn} of ${s.gsize}${score().t ? ` · <span class="score">${score().r} of ${score().t} right</span>` : ""}</div>
       <p class="q">${esc(q.q)}</p>${q.sub ? `<p class="sub" style="margin-top:-10px">${esc(q.sub)}</p>` : ""}`;
-    if (q.list) h += `<div class="namelist">${q.list.map(n=>`<span>${esc(n)}</span>`).join("")}</div>`;
+    if (q.list && !q.parks) h += `<div class="namelist">${q.list.map(n=>`<span>${esc(n)}</span>`).join("")}</div>`;
     if (q.qimg) h += `<img src="${esc(q.qimg)}" alt="" style="display:block;max-width:100%;max-height:30vh;width:auto;height:auto;border-radius:10px;margin:0 auto 18px">`;
     if (q.opts && canPick(s)) h += `<div class="opts">${q.opts.map((o,k)=>`<button class="opt${Array.isArray(q.a) && sel2i === i && sel2.includes(k) ? " sel" : ""}" data-k="${k}" onclick="${Array.isArray(q.a) ? "pick2" : "pick"}(${k})"><b>${L[k]}</b>${esc(o)}</button>`).join("")}</div>`;
     else if (q.opts) h += `<div class="opts">${q.opts.map((o,k)=>`<div class="opt" data-k="${k}"><b>${L[k]}</b>${esc(o)}</div>`).join("")}</div>`;
     if (canVote(s)) h += `<div class="opts${q.names.length > 5 ? " two" : ""}">${q.names.map((n,k)=>`<button class="opt" data-n="${esc(n)}" onclick="castVote(this.dataset.n)">${n === L[k] ? `<b>${L[k]}</b>` : (q.names.length <= L.length ? `<b>${L[k]}</b>${esc(n)}` : esc(n))}</button>`).join("")}</div><div class="result" id="res"></div>`;
     if (canType(s)) h += `<form class="guess${q.roll || q.memory ? " roll" : ""}" id="guess" onsubmit="event.preventDefault();check()">${q.memory ? `<textarea id="gin" placeholder="Type or say your memory" maxlength="1500"></textarea>` : q.roll ? `<textarea id="gin" placeholder="Type or say every name you can think of" maxlength="1500"></textarea>` : `<input id="gin" type="text" placeholder="Type your answer" autocomplete="off" autocapitalize="sentences" maxlength="120">`}<button type="submit">${q.memory ? "Save" : "Check"}</button></form>`;
     if (canPick(s) || canType(s)) h += `<div class="result" id="res"></div>`;
-    if (q.memory) {
+    if (q.parks) {
+      if (!picks[i]) h += `<form id="guess" onsubmit="event.preventDefault();saveParks()"><div class="parkform">${q.list.map((n, k) => `<label for="pk${k}">${esc(n)}</label><input id="pk${k}" type="text" maxlength="60" autocomplete="off" placeholder="Which park?">`).join("")}</div><div class="btns" style="margin-top:0"><button class="primary" type="submit">Save my answers</button></div></form>`;
+      h += `<div class="result" id="res"></div><div class="answer" id="ans"><b>${esc(q.ans)}</b><div class="parks" style="margin-top:10px">${q.list.map((n, k) => `<div class="pkid"><div class="kid">${esc(n)}</div><div class="g${picks[i] && picks[i].parks[k] ? "" : " none"}">${picks[i] && picks[i].parks[k] ? esc(picks[i].parks[k]) : "No guess"}</div></div>`).join("")}</div>${q.note?`<div class="note">${esc(q.note)}</div>`:""}${q.by?`<div class="tag">Shared by ${esc(q.by)}</div>`:""}</div>`;
+    } else if (q.memory) {
       h += `<div class="answer" id="ans"><b>${esc(q.reveal || "Your memories")}</b><div class="note">Share it out loud. It's saved for the keepsake at the end.</div>${q.by?`<div class="tag">Shared by ${esc(q.by)}</div>`:""}</div>`;
     } else if (q.confess) {
       h += `<div id="ans" class="answer" style="background:none;border:0;padding:0"><div id="cf"></div></div>`;
@@ -412,13 +427,29 @@ function showResult(){
   const p = picks[i], r = document.getElementById("res");
   if (r && p) {
     r.className = "result show " + (p.ok ? "good" : "bad");
+    if (p.parks) { r.className = "result show good"; r.textContent = "Saved. Mom and Dad, make your guesses out loud, then tap Reveal."; return; }
     if (p.memo) { r.className = "result show good"; r.innerHTML = `Saved.<div class="yours">${esc(p.text)}</div>`; reveal(); return; }
     if (p.roll != null) { r.className = "result show good"; r.textContent = `You named ${p.roll} of ${slides[i].q.roll.length}! That's ${(p.roll * 25).toLocaleString("en-US")} points at 25 a name.`; reveal(); return; }
     r.innerHTML = (p.ok ? "Correct!" : "Not quite.") + (p.text != null ? `<div class="yours">You said: ${esc(p.text)}</div>` : "");
   }
   reveal();
 }
-function step(){ revealed ? go(1) : reveal(); }
+function step(){ revealed ? go(1) : (slides[i].q && slides[i].q.parks ? countdown(reveal) : reveal()); }
+function saveParks(){
+  const s = slides[i]; if (revealed || picks[i]) return;
+  const v = s.q.list.map((_, k) => { const el = document.getElementById("pk" + k); return el ? el.value.trim() : ""; });
+  if (!v.some(Boolean)) return;
+  picks[i] = {parks: v, memo: true};
+  render();
+}
+let counting = false;
+function countdown(fn){
+  if (counting) return; counting = true;
+  const el = document.createElement("div"); el.className = "countdown"; document.body.appendChild(el);
+  let n = 3; const show = () => { el.innerHTML = `<span>${n}</span>`; };
+  show();
+  const t = setInterval(() => { n--; if (n > 0) return show(); clearInterval(t); el.remove(); counting = false; fn(); }, 1000);
+}
 function go(d){
   const s = slides[i];
   if (d < 0 && (s.type === "round" || s.type === "end")) i = PICK;

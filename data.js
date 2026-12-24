@@ -43,10 +43,9 @@ const ROUNDS = [
  { title:"Family Firsts", pic:"img/van.jpg", blurb:"Somebody had to go first.", qs:[
   {q:"Which of the kids was the first to get married?", ans:"Jenni", accept:["jenni", "jenny"]},
   {link:true, q:"And which of the kids was the first to have a baby?", ans:"Jenni", note:"Jenni, leading the way.", accept:["jenni", "jenny"]},
-  {q:"Mom and Dad took each of the kids to an amusement park, just Mom, Dad and one kid. Which park did each kid go to?", list:["Michelle","Becky","Jenni","Scott","Larry","Kim","Lynette","Paul","Kent","Keith"], ans:"Go down the list and have each kid say which park was theirs.", note:"One kid, two parents, a whole day of rides.", by:"Scott", noauto:true},
+  {q:"Mom and Dad took each of the kids to an amusement park, just Mom, Dad and one kid. Which park did each kid go to?", list:["Michelle","Becky","Jenni","Scott","Larry","Kim","Lynette","Paul","Kent","Keith"], parks:true, ans:"Mom and Dad, which park was each kid's?", note:"One kid, two parents, a whole day of rides.", by:"Scott", noauto:true},
   {q:"Which child would never eat a sandwich with mustard on it?", opts:["Kent","Larry","Scott","Keith"], a:2, note:"Hold the mustard.", by:"Scott"},
   {link:true, q:"Which child would never eat a sandwich with mayonnaise?", opts:["Scott","Kent","Larry","Keith"], a:3, note:"Hold the mayo."},
-  {q:"What was Scott's favorite family Christmas vacation?", opts:["Disneyland","Disney World","Hawaii","St. George"], a:1, note:"The whole family, the Magic Kingdom, at Christmas.", by:"Scott"},
   {q:"What Christmas movie did the whole family have to leave mid-movie because of an inappropriate scene?", opts:["Home Alone","A Christmas Story","National Lampoon's Christmas Vacation","Gremlins"], a:1, fixed:true, img:"img/christmasstory.jpg"},
   {q:"Counting spouses and grandkids, how many in the family followed Grandpa's example and became teachers?", opts:["4","5","7","9"], a:2, fixed:true, note:"Scott, Jenni, Marcia, Kim, Nate, Michelle and Kent.", by:"Scott"},
     {link:true, q:"Counting spouses and grandkids, how many in the family followed Grandma's example into the medical field?", opts:["3","5","7","8"], a:2, fixed:true, note:"Michelle, Lynette, Stacy, Lauren, Hannah, Kaley and Dennis.", by:"Scott"},
