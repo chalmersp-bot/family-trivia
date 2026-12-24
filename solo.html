@@ -42,14 +42,15 @@
   .btns { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
   .momrow { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:10px 0 4px; }
   .momrow button { font-size:16px; padding:8px 16px; }
-  .cats { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px; margin:6px 0 18px; }
-  .cat { display:flex; flex-direction:row; align-items:center; gap:12px; text-align:left; border-radius:12px; padding:8px 12px 8px 8px; background:var(--accent); color:#fff; font-size:18px; }
-  .cat .cimg { width:64px; height:64px; object-fit:cover; border-radius:8px; flex:none; background:#fff; }
-  .cat .ctx { display:flex; flex-direction:column; gap:3px; }
-  .cat.done .cimg { opacity:.6; }
-  .cat .ct { font-weight:800; line-height:1.2; }
-  .cat .cn { font-size:14px; opacity:.85; }
-  .cat.done { background:#e9e6df; color:var(--ink); }
+  .cats { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr)); gap:14px; margin:8px 0 18px; }
+  .cat { position:relative; display:flex; flex-direction:column; padding:0; overflow:hidden; text-align:center; border-radius:16px; border:3px solid var(--accent); background:var(--accent); color:#fff; box-shadow:0 6px 14px rgba(0,0,0,.2); cursor:pointer; }
+  .cat .cimg { display:block; width:100%; aspect-ratio:4/3; object-fit:cover; background:#fff; }
+  .cat .ctx { display:flex; flex-direction:column; align-items:center; gap:3px; padding:10px 8px 12px; }
+  .cat .ct { font-weight:800; font-size:clamp(19px,2.6vw,26px); line-height:1.15; }
+  .cat .cn { font-size:16px; font-weight:600; opacity:.95; }
+  .cat .pbadge { position:absolute; top:8px; left:8px; background:#14213d; color:#fff; font:800 13px/1 system-ui,sans-serif; letter-spacing:.08em; text-transform:uppercase; padding:6px 10px; border-radius:999px; }
+  .cat.done { background:#ddd8cc; border-color:#b8b0a0; color:#4a4a4a; box-shadow:none; }
+  .cat.done .cimg { filter:grayscale(1); opacity:.5; }
   button { font-family: Helvetica, Arial, sans-serif; font-size:18px; border:0; border-radius:999px; padding:14px 26px; cursor:pointer; }
   .primary { background:var(--accent); color:#fff; }
   .ghost { background:transparent; color:var(--ink); border:2px solid #cfc7b2; }
@@ -93,7 +94,7 @@
   <div class="hint">Tap a choice or type your answer, or tap Just show me. Arrow keys work too.</div>
   <div class="home"><a href="./">Back to the start page</a></div>
 </div>
-<script src="music.js?v=music1"></script>
+<script src="music.js?v=cards1"></script>
 <script>
 // opts: list of choices; a = index of correct choice in opts (as written). Options are reordered at build time so the right letter varies.
 const ROUNDS = [
@@ -318,7 +319,7 @@ function render(){
   } else if (s.type === "pick") {
     const left = GAMES.filter((g, gi) => !playedSolo.has(gi)).length;
     h = `<div class="round">${left === GAMES.length ? "Pick the first round" : left ? `Pick the next round · ${left} left` : "Every round is played"}</div><h2>Choose a round</h2>
-      <div class="cats">${GAMES.map((g, gi) => `<button class="cat${playedSolo.has(gi) ? " done" : ""}" onclick="i = ROUND_START[${gi}]; render()">${ROUNDS[gi].pic ? `<img class="cimg" src="${esc(ROUNDS[gi].pic)}" alt="">` : ""}<span class="ctx"><span class="ct">${esc(ROUNDS[gi].title)}</span><span class="cn">${g.length} question${g.length === 1 ? "" : "s"}${playedSolo.has(gi) ? " · Played" : ""}</span></span></button>`).join("")}</div>
+      <div class="cats">${GAMES.map((g, gi) => `<button class="cat${playedSolo.has(gi) ? " done" : ""}" onclick="i = ROUND_START[${gi}]; render()">${playedSolo.has(gi) ? `<span class="pbadge">Played</span>` : ""}${ROUNDS[gi].pic ? `<img class="cimg" src="${esc(ROUNDS[gi].pic)}" alt="">` : ""}<span class="ctx"><span class="ct">${esc(ROUNDS[gi].title)}</span><span class="cn">${g.length} question${g.length === 1 ? "" : "s"}${playedSolo.has(gi) ? " · Played" : ""}</span></span></button>`).join("")}</div>
       <div class="btns"><button class="ghost" onclick="go(-1)">Back</button>${left === GAMES.length ? "" : left ? `<button class="ghost" onclick="i = END_STEP; render()">End the game</button>` : `<button class="primary" onclick="i = END_STEP; render()">See the final results</button>`}</div>`;
   } else if (s.type === "round") {
     h = `<div class="round">${playedSolo.has(s.gi) ? "Played already · " : ""}${GAMES[s.gi].length} question${GAMES[s.gi].length === 1 ? "" : "s"}</div>${s.r.pic ? `<img src="${esc(s.r.pic)}" alt="" style="display:block;max-width:100%;max-height:30vh;width:auto;height:auto;border-radius:12px;margin:0 auto 14px">` : ""}<h2>${esc(s.r.title)}</h2>
